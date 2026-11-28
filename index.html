@@ -41,10 +41,11 @@
     <div class="container nav-inner">
       <a class="wordmark" href="/" aria-label="VertexLab inicio">VERTEX<span class="brand-accent">LAB</span></a>
       <nav class="nav-links" aria-label="Navegación principal">
-        <a href="#experiencia">Experiencia</a>
-        <a href="#como-funciona">Cómo funciona</a>
-        <a href="#descargar">Descargar</a>
-        <a href="#apoyar">Apoyar</a>
+        <span id="nav-indicator" class="nav-indicator" aria-hidden="true"></span>
+        <a href="#experiencia" data-nav-slide="2">Experiencia</a>
+        <a href="#como-funciona" data-nav-slide="3">Cómo funciona</a>
+        <a href="#descargar" data-nav-slide="4">Descargar</a>
+        <a href="#apoyar" data-nav-slide="5">Apoyar</a>
       </nav>
       <div class="nav-actions">
         <a class="btn-plate btn-plate--dark btn-plate--sm" data-link="app" href="https://app.vertexlab.racing" target="_blank" rel="noopener noreferrer">
@@ -57,10 +58,10 @@
       </div>
     </div>
     <nav id="mobile-nav" class="mobile-nav" aria-label="Navegación móvil">
-      <a href="#experiencia">Experiencia</a>
-      <a href="#como-funciona">Cómo funciona</a>
-      <a href="#descargar">Descargar para Windows</a>
-      <a href="#apoyar">Apoyar el proyecto</a>
+      <a href="#experiencia" data-nav-slide="2">Experiencia</a>
+      <a href="#como-funciona" data-nav-slide="3">Cómo funciona</a>
+      <a href="#descargar" data-nav-slide="4">Descargar para Windows</a>
+      <a href="#apoyar" data-nav-slide="5">Apoyar el proyecto</a>
       <a href="privacy.html" target="_blank" rel="noopener noreferrer">Política de Privacidad</a>
     </nav>
   </header>
@@ -879,21 +880,88 @@
     </section>
   </main>
 
-  <!-- FINAL FULL-VIEWPORT SLIDE: BUY ME A COFFEE + FOOTER -->
-  <div id="cierre" class="deck-slide deck-slide--final">
+  <!-- FINAL FULL-VIEWPORT SLIDE: PIT-STOP SUPPORT + FOOTER -->
+  <div id="cierre" class="deck-slide deck-slide--final sup-section" data-sup-pos="below" data-sup-state="waiting">
+    <div class="sup-focus-veil" aria-hidden="true"></div>
     <section id="apoyar" class="section section--support">
-      <div class="container">
-        <div class="support-panel reveal">
-          <div class="support-copy">
-            <span class="eyebrow">PROYECTO INDEPENDIENTE</span>
-            <h2>¿TE AYUDÓ A BAJAR TUS TIEMPOS?</h2>
-            <p>VertexLab nace de la pasión por el sim-racing y se mantiene gratuito para la comunidad. Si disfrutas analizar tus vueltas con la app, puedes invitar un café para apoyar el dominio, mejoras y nuevas funciones.</p>
+      <div class="container sup-stage">
+        <div class="sup-bay">
+          <span class="sup-laser" aria-hidden="true"></span>
+
+          <!-- LEFT: VISUAL PIT-STOP COFFEE & FUEL IMPACT -->
+          <div class="sup-visual" aria-hidden="true">
+            <div class="sup-pit-scene">
+              <div class="sup-mug-wrap">
+                <span class="sup-mug-glow"></span>
+                <svg class="sup-mug-svg" viewBox="0 0 88 88">
+                  <path class="sup-steam sup-steam--1" d="M30 26 C28 19, 34 15, 31 8"/>
+                  <path class="sup-steam sup-steam--2" d="M42 24 C40 16, 46 12, 43 4"/>
+                  <path class="sup-steam sup-steam--3" d="M54 26 C52 19, 58 15, 55 8"/>
+                  <path d="M18 34 h44 v24 a16 16 0 0 1 -16 16 h-12 a16 16 0 0 1 -16 -16 Z" fill="#1c1510" stroke="#f5b84b" stroke-width="2.4" stroke-linejoin="round"/>
+                  <path d="M62 40 h7 a9 9 0 0 1 0 18 h-7" fill="none" stroke="#f5b84b" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M23 44 h34 v12 a11 11 0 0 1 -11 11 h-12 a11 11 0 0 1 -11 -11 Z" fill="url(#sup-coffee-fill)"/>
+                  <defs>
+                    <linearGradient id="sup-coffee-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#f5b84b" stop-opacity=".55"/>
+                      <stop offset="100%" stop-color="#a8561e" stop-opacity=".35"/>
+                    </linearGradient>
+                  </defs>
+                  <line x1="20" y1="79" x2="60" y2="79" stroke="#f5b84b66" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span class="sup-pb-pill">−0.414s PB</span>
+              </div>
+
+              <div class="sup-pit-meta">
+                <span class="sup-pit-tag">COMBUSTIBLE EN BOXES</span>
+                <strong>HECHO POR UN PILOTO,<br>PARA PILOTOS.</strong>
+                <div class="sup-fuel-bar">
+                  <i></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="sup-perks">
+              <div class="sup-perk sup-perk--1">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                <div>
+                  <strong>vertexlab.racing</strong>
+                  <small>Dominio y visor web</small>
+                </div>
+              </div>
+              <div class="sup-perk sup-perk--2">
+                <svg viewBox="0 0 24 24"><path d="M13 2 3 14h8l-1 8 10-12h-8Z"/></svg>
+                <div>
+                  <strong>Más funciones</strong>
+                  <small>Métricas y mejoras</small>
+                </div>
+              </div>
+              <div class="sup-perk sup-perk--3">
+                <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9-9.2C1.6 8.3 4.2 5 7.6 5c2 0 3.5 1 4.4 2.4C12.9 6 14.4 5 16.4 5 19.8 5 22.4 8.3 21 11.8 19 16.5 12 21 12 21Z"/></svg>
+                <div>
+                  <strong>Gratis siempre</strong>
+                  <small>Sin anuncios ni pagos</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: WARM INVITATION + GOLDEN CTA -->
+          <div class="sup-copy">
+            <span class="eyebrow sup-eyebrow">PARADA EN BOXES · APOYA EL PROYECTO</span>
+            <h2 class="sup-title">¿BAJASTE TUS <span class="sup-gold">TIEMPOS</span>?</h2>
+            <p class="sup-lead">VertexLab es 100% gratuito para toda la comunidad. Si te ayuda a encontrar décimas en pista, invítame un café en boxes.</p>
+
+            <div class="sup-actions">
+              <a class="btn-plate btn-plate--coffee sup-coffee-btn" data-link="coffee" href="#apoyar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg>
+                <span class="btn-stack">
+                  <small>APOYO VOLUNTARIO · SIN SUSCRIPCIÓN</small>
+                  <strong>BUY ME A COFFEE</strong>
+                </span>
+              </a>
+            </div>
             <p id="coffee-pending-note" class="support-note" hidden></p>
           </div>
-          <a class="btn-plate btn-plate--coffee" data-link="coffee" href="#apoyar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg>
-            <span>BUY ME A COFFEE</span>
-          </a>
         </div>
       </div>
     </section>

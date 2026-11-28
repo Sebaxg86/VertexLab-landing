@@ -139,8 +139,13 @@
     const choreoSlides = [
       { el: slideEls[2], idx: 2, posKey: 'expPos', stateKey: 'expState', glideMs: 1550, glideTimer: 0, enterTimer: 0 },
       { el: slideEls[3], idx: 3, posKey: 'howPos', stateKey: 'howState', glideMs: 1650, glideTimer: 0, enterTimer: 0 },
-      { el: slideEls[4], idx: 4, posKey: 'dlPos', stateKey: 'dlState', glideMs: 1400, glideTimer: 0, enterTimer: 0 }
+      { el: slideEls[4], idx: 4, posKey: 'dlPos', stateKey: 'dlState', glideMs: 1400, glideTimer: 0, enterTimer: 0 },
+      { el: slideEls[5], idx: 5, posKey: 'supPos', stateKey: 'supState', glideMs: 1450, glideTimer: 0, enterTimer: 0 }
     ];
+    const navIndicator = document.getElementById('nav-indicator');
+    const navLinks = Array.from(document.querySelectorAll('.nav-links a[data-nav-slide]'));
+    const mobileNavLinks = Array.from(document.querySelectorAll('#mobile-nav a[data-nav-slide]'));
+    const headerWordmark = document.querySelector('.site-header .wordmark');
     const anchorToSlide = {
       '#inicio': 0,
       '#experiencia': 2,
@@ -199,6 +204,36 @@
       if (perfState.panelsVisible !== visible) {
         perfState.panelsVisible = visible;
         if (perfState.onVisibilityChange) perfState.onVisibilityChange(visible);
+      }
+    }
+
+    // Live active navbar pill + sliding crimson/gold laser underline indicator
+    function updateActiveNav(idx) {
+      if (headerWordmark) headerWordmark.classList.toggle('is-home', idx <= 1);
+      let activeDesktop = null;
+      for (const a of navLinks) {
+        const match = Number(a.dataset.navSlide) === idx;
+        a.classList.toggle('is-active', match);
+        if (match) {
+          a.setAttribute('aria-current', 'location');
+          activeDesktop = a;
+        } else {
+          a.removeAttribute('aria-current');
+        }
+      }
+      for (const a of mobileNavLinks) {
+        const match = Number(a.dataset.navSlide) === idx;
+        a.classList.toggle('is-active', match);
+      }
+      if (navIndicator) {
+        if (activeDesktop && activeDesktop.offsetWidth > 0) {
+          navIndicator.style.transform = `translate3d(${activeDesktop.offsetLeft}px, 0, 0)`;
+          navIndicator.style.width = `${activeDesktop.offsetWidth}px`;
+          navIndicator.classList.add('is-visible');
+          navIndicator.classList.toggle('is-gold', idx === 5);
+        } else {
+          navIndicator.classList.remove('is-visible', 'is-gold');
+        }
       }
     }
 
@@ -297,6 +332,7 @@
       if (slideIndex >= 2) parkHeroBlurred();
       else applyPanelsClass(slideIndex === 1);
       syncChoreoSlides(slideIndex, slideIndex, false);
+      updateActiveNav(slideIndex);
       if (moveScroll) instantScrollY(slideTop(slideIndex));
       revealSlide(slideIndex);
       updatePanelsActivity();
@@ -336,6 +372,7 @@
       const prev = slideIndex;
       slideIndex = next;
       isAnimating = true;
+      updateActiveNav(next);
 
       // Case 1: Hero (0) <-> Dual Panels (1) — 100% GPU CSS transition (ZERO JS style mutations per frame!)
       if ((prev === 0 && next === 1) || (prev === 1 && next === 0)) {
@@ -442,11 +479,14 @@
           if (slideIndex >= 2) parkHeroBlurred();
           else applyPanelsClass(slideIndex === 1);
           syncChoreoSlides(slideIndex, prevSlide, true, 620);
+          updateActiveNav(slideIndex);
           revealSlide(slideIndex);
           updatePanelsActivity();
         }
         return;
       }
+      const detectedMobile = detectCurrentSlide();
+      updateActiveNav(detectedMobile);
       if (dual) {
         const dRect = dual.getBoundingClientRect();
         const vh = window.innerHeight || 800;
@@ -520,6 +560,17 @@
       if (target >= 0 && target < slideEls.length) goToSlide(target);
     });
 
+    if (headerWordmark) {
+      headerWordmark.addEventListener('click', e => {
+        if (desktopMq.matches && !reduced.matches) {
+          e.preventDefault();
+          if (slideIndex === 0) return;
+          if (isAnimating) snapToSlide(0, true);
+          else goToSlide(0);
+        }
+      });
+    }
+
     document.querySelectorAll('a[href^="#"]').forEach(link => {
       link.addEventListener('click', e => {
         const href = link.getAttribute('href');
@@ -553,13 +604,18 @@
     window.addEventListener('scroll', scheduleSync, { passive: true });
     window.addEventListener('resize', () => {
       scheduleSync();
+      updateActiveNav(slideIndex);
       if (desktopMq.matches && !reduced.matches && !isAnimating) {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
           if (desktopMq.matches && !isAnimating) instantScrollY(slideTop(slideIndex));
+          updateActiveNav(slideIndex);
         }, 120);
       }
     }, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => updateActiveNav(slideIndex));
+    }
 
     desktopMq.addEventListener('change', () => {
       if (!desktopMq.matches) {
