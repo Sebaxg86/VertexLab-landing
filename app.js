@@ -81,6 +81,30 @@
     });
   }
 
+  // Always start on the full-screen Hero when opening without a #hash or reloading
+  function initTopOnReload() {
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    const isReload = nav ? nav.type === 'reload' : (performance.navigation && performance.navigation.type === 1);
+    if (!isReload && location.hash) return;
+
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (isReload && location.hash) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    const snapTop = () => {
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      } catch {
+        window.scrollTo(0, 0);
+      }
+    };
+
+    snapTop();
+    window.addEventListener('pageshow', snapTop, { once: true });
+    requestAnimationFrame(snapTop);
+  }
+
   // Scroll-driven cinematic unblur & reveal for the Hero + Dual Stage
   function initHeroScroll() {
     const hero = document.getElementById('inicio');
@@ -428,6 +452,7 @@
       .catch(() => {});
   }
 
+  initTopOnReload();
   bindConfig();
   initMobileNav();
   initHeroScroll();
