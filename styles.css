@@ -32,6 +32,11 @@
   --font-body: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --max-w: 1280px;
   --nav-h: 74px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --header-total: calc(var(--nav-h) + var(--safe-top));
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -61,7 +66,7 @@ html.is-deck::-webkit-scrollbar {
   height: 0;
 }
 html.is-deck body {
-  padding-top: var(--nav-h);
+  padding-top: var(--header-total);
   overscroll-behavior: none;
 }
 html.is-deck .site-header {
@@ -71,8 +76,8 @@ html.is-deck .site-header {
   right: 0;
 }
 img, svg, video, canvas { display: block; max-width: 100%; }
-a { color: inherit; }
-button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 
 /* Subtle motorsport structural grid */
@@ -92,7 +97,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 .container {
-  width: min(var(--max-w), calc(100% - 40px));
+  width: min(var(--max-w), calc(100% - 40px - var(--safe-left) - var(--safe-right)));
   margin-inline: auto;
 }
 
@@ -246,7 +251,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid #2a212a;
-  padding-top: env(safe-area-inset-top, 0px);
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
 }
 .nav-inner {
   height: var(--nav-h);
@@ -378,7 +383,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero-cinematic {
   --ease-cinematic: cubic-bezier(.22, 1, .36, 1);
   position: relative;
-  height: max(620px, calc(100dvh - var(--nav-h)));
+  height: max(620px, calc(100dvh - var(--header-total)));
   border-bottom: 1px solid #2b2129;
   overflow: hidden;
 }
@@ -2066,7 +2071,7 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   border-top: 1px solid #231c23;
 }
 html.is-deck .deck-slide {
-  min-height: calc(100dvh - var(--nav-h));
+  min-height: calc(100dvh - var(--header-total));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2085,7 +2090,7 @@ html.is-deck .deck-slide--final .section--support {
   padding: clamp(28px, 4vh, 52px) 0;
 }
 html.is-deck #experiencia.exp-section {
-  height: calc(100dvh - var(--nav-h));
+  height: calc(100dvh - var(--header-total));
   min-height: 520px;
   padding: clamp(16px, 2.4vh, 30px) 0 clamp(50px, 5.8vh, 64px);
   overflow: hidden;
@@ -2194,7 +2199,7 @@ html.is-deck #experiencia .exp-bento {
 
 /* CÓMO FUNCIONA — Full-Viewport Motorsport F1 Starting Lights & 3-Sector Launch */
 html.is-deck #como-funciona.how-section {
-  height: calc(100dvh - var(--nav-h));
+  height: calc(100dvh - var(--header-total));
   min-height: 520px;
   padding: clamp(18px, 2.8vh, 36px) 0 clamp(52px, 6vh, 66px);
   overflow: hidden;
@@ -2327,7 +2332,7 @@ html.is-deck #como-funciona.is-gliding .how-focus-veil {
 
 /* DESCARGAR — Full-Viewport Pit-Lane Launch Bay & Spotlight Lock-In */
 html.is-deck #descargar.dl-section {
-  height: calc(100dvh - var(--nav-h));
+  height: calc(100dvh - var(--header-total));
   min-height: 520px;
   padding: clamp(20px, 3vh, 40px) 0 clamp(54px, 6.2vh, 68px);
   overflow: hidden;
@@ -2440,7 +2445,7 @@ html.is-deck #descargar.is-gliding .dl-focus-veil {
 
 /* APOYAR + FOOTER — Full-Viewport Pit-Stop Finale & Warm Gold Spotlight Reveal */
 html.is-deck #cierre.sup-section {
-  height: calc(100dvh - var(--nav-h));
+  height: calc(100dvh - var(--header-total));
   min-height: 520px;
   overflow: hidden;
 }
@@ -4412,7 +4417,7 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   z-index: 120;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
   opacity: 0;
   transition: opacity .28s ease;
 }
@@ -5204,7 +5209,7 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   display: none;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 20px 20px;
+  padding: 14px calc(20px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));
   border-top: 1px solid #2b212a;
   background: #0b090ef5;
 }
@@ -5241,7 +5246,7 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
 
   /* Full-screen Hero + Unblurring Interactive Mobile LIVE / ANÁLISIS Switcher */
   .hero-cinematic {
-    height: calc(100dvh - var(--nav-h));
+    height: calc(100dvh - var(--header-total));
     min-height: 520px;
   }
   .hero-overlay {
@@ -5302,14 +5307,14 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   }
 
   .dual-stage-layer {
-    padding: clamp(54px, 8.2dvh, 78px) 0 calc(38px + env(safe-area-inset-bottom, 0px));
+    padding: clamp(54px, 8.2dvh, 78px) 0 calc(44px + var(--safe-bottom));
   }
   .dual-stage-wrap {
     height: 100%;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: calc(100% - 24px);
+    width: calc(100% - 24px - var(--safe-left) - var(--safe-right));
   }
 
   /* Mobile Segmented Switcher Pill (LIVE <-> ANÁLISIS) */
@@ -5428,7 +5433,7 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   /* Mobile Horizontal Snap Carousel for Experiencia (4 full-focus cards) & Cómo funciona (3 full-focus cards) */
   html.is-deck #experiencia.exp-section,
   html.is-deck #como-funciona.how-section {
-    padding: clamp(12px, 1.8dvh, 20px) 0 calc(38px + env(safe-area-inset-bottom, 0px));
+    padding: clamp(12px, 1.8dvh, 20px) 0 calc(44px + var(--safe-bottom));
   }
   html.is-deck #experiencia .exp-stage,
   html.is-deck #como-funciona .how-stage {
@@ -5571,7 +5576,7 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
 
   /* Compact Zero-Overflow Mobile Descargar Bay (Slide 4) */
   html.is-deck #descargar.dl-section {
-    padding: 12px 0 calc(38px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 0 calc(44px + var(--safe-bottom));
   }
   .dl-bay {
     grid-template-columns: 1fr;
@@ -5661,7 +5666,7 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   html.is-deck #cierre .footer-bottom span:last-child { display: none; }
 
   .section-next-cue {
-    bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(10px + var(--safe-bottom));
     width: 40px;
     height: 30px;
   }
@@ -5671,7 +5676,7 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
 
 @media (max-width: 600px) {
   :root { --nav-h: 58px; }
-  .container { width: calc(100% - 24px); }
+  .container { width: calc(100% - 24px - var(--safe-left) - var(--safe-right)); }
   .wordmark { font-size: 24px; }
   .nav-actions .btn-plate--sm { padding: 7px 11px; font-size: 13.5px; }
   .hero-game-sep { display: none; }
