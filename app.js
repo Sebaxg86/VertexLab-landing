@@ -81,7 +81,73 @@
     });
   }
 
-  // Scroll reveal
+  // Scroll-driven cinematic unblur & reveal for the Hero + Dual Stage
+  function initHeroScroll() {
+    const hero = document.getElementById('inicio');
+    const cue = document.getElementById('hero-scroll-cue');
+    const dual = document.querySelector('.dual-stage');
+    if (!hero) return;
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const desktopMq = matchMedia('(min-width: 1081px)');
+    let raf = 0;
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function update() {
+      raf = 0;
+      if (reduced.matches) {
+        hero.style.setProperty('--p', '1');
+        hero.classList.add('is-revealed');
+        return;
+      }
+
+      if (desktopMq.matches) {
+        const rect = hero.getBoundingClientRect();
+        const stickyH = Math.max(1, window.innerHeight - 74);
+        const runway = Math.max(1, hero.offsetHeight - stickyH);
+        const scrolled = Math.max(0, -rect.top);
+        // Complete unblur in first 68% of the runway, leaving 32% breathing hold zone
+        const raw = Math.max(0, Math.min(1, scrolled / (runway * 0.68)));
+        const p = easeOutCubic(raw);
+        hero.style.setProperty('--p', p.toFixed(4));
+        hero.classList.toggle('is-revealed', p > 0.72);
+      } else if (dual) {
+        const dRect = dual.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const raw = Math.max(0, Math.min(1, (vh - dRect.top) / (vh * 0.42)));
+        hero.style.setProperty('--mp', easeOutCubic(raw).toFixed(4));
+        hero.classList.add('is-revealed');
+      }
+    }
+
+    function schedule() {
+      if (!raf) raf = requestAnimationFrame(update);
+    }
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    desktopMq.addEventListener('change', schedule);
+    reduced.addEventListener('change', schedule);
+    update();
+
+    if (cue) {
+      cue.addEventListener('click', () => {
+        if (desktopMq.matches) {
+          const stickyH = Math.max(1, window.innerHeight - 74);
+          const runway = Math.max(1, hero.offsetHeight - stickyH);
+          const targetY = hero.offsetTop + Math.round(runway * 0.74);
+          window.scrollTo({ top: targetY, behavior: reduced.matches ? 'auto' : 'smooth' });
+        } else if (dual) {
+          dual.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+        }
+      });
+    }
+  }
+
+  // Scroll reveal for below-the-fold sections
   function initReveal() {
     const nodes = document.querySelectorAll('.reveal');
     if (!nodes.length) return;
@@ -100,42 +166,113 @@
     nodes.forEach(n => io.observe(n));
   }
 
-  // Interactive Showcase Tabs + Real GR86 Telemetry Playback
-  function initShowcase() {
-    const tabs = [...document.querySelectorAll('.stage-tab')];
-    const panels = {
-      live: document.getElementById('panel-live'),
-      analysis: document.getElementById('panel-analysis'),
-      mobile: document.getElementById('panel-mobile')
-    };
-    if (!tabs.length || !panels.live) return;
-
-    let activeTab = 'live';
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        activeTab = tab.dataset.tab;
-        tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
-        Object.entries(panels).forEach(([k, el]) => { if (el) el.hidden = k !== activeTab; });
-      });
-    });
-
-    // Build 16 shift LEDs
+  // Continuous Real GR86 Telemetry Playback powering BOTH LIVE (left) + Analysis (right) simultaneously
+  function initDualTelemetry() {
     const ledsWrap = document.getElementById('demo-leds');
+    if (!ledsWrap) return;
+
     const ledEls = [];
-    if (ledsWrap) {
-      for (let i = 0; i < 16; i++) {
-        const el = document.createElement('i');
-        const pair = Math.min(i, 15 - i);
-        el.dataset.color = pair < 4 ? '#59e2ba' : pair < 6 ? '#ffc66e' : '#f77d94';
-        ledsWrap.append(el);
-        ledEls.push(el);
-      }
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement('i');
+      const pair = Math.min(i, 15 - i);
+      el.dataset.color = pair < 4 ? '#59e2ba' : pair < 6 ? '#ffc66e' : '#f77d94';
+      ledsWrap.append(el);
+      ledEls.push(el);
     }
 
-    // DOM handles
     const $ = id => document.getElementById(id);
     const speedCanvas = $('demo-chart-speed');
     const pedalCanvas = $('demo-chart-pedals');
+    const trackCanvas = $('demo-track-map');
+
+    // Integrate lateral G & speed from real GR86 telemetry to reconstruct the actual circuit trace
+    function buildTrackPoints(samples) {
+      let x = 0, y = 0, heading = -Math.PI * 0.35;
+      const pts = [];
+      for (let i = 0; i < samples.length; i++) {
+        const s = samples[i];
+        const dt = i > 0 ? Math.max(0.01, Math.min(0.25, (s.t || 0) - (samples[i - 1].t || 0))) : 0.05;
+        const v = Math.max(0, (s.speed || 0) / 3.6);
+        const yawRate = v > 2 ? ((s.accelX || 0) / Math.max(v, 8)) * 0.85 : 0;
+        heading += yawRate * dt;
+        x += Math.cos(heading) * v * dt;
+        y += Math.sin(heading) * v * dt;
+        pts.push({ x, y, brake: s.brake || 0, throttle: s.throttle || 0 });
+      }
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const p of pts) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+      const spanX = Math.max(1, maxX - minX);
+      const spanY = Math.max(1, maxY - minY);
+      return { pts, minX, minY, spanX, spanY };
+    }
+
+    function drawTrack(canvas, track, activeIdx) {
+      if (!canvas || !track?.pts?.length) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const pad = 9;
+      const scale = Math.min((rect.width - pad * 2) / track.spanX, (rect.height - pad * 2) / track.spanY);
+      const ox = (rect.width - track.spanX * scale) * 0.5;
+      const oy = (rect.height - track.spanY * scale) * 0.5;
+      const px = p => ox + (p.x - track.minX) * scale;
+      const py = p => oy + (p.y - track.minY) * scale;
+
+      // Base muted track ribbon
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#332734';
+      ctx.beginPath();
+      for (let i = 0; i < track.pts.length; i++) {
+        const p = track.pts[i];
+        if (i === 0) ctx.moveTo(px(p), py(p));
+        else ctx.lineTo(px(p), py(p));
+      }
+      ctx.stroke();
+
+      // Driven segment colored by brake / throttle
+      ctx.lineWidth = 2.1;
+      for (let i = 1; i <= activeIdx && i < track.pts.length; i++) {
+        const prev = track.pts[i - 1];
+        const cur = track.pts[i];
+        ctx.strokeStyle = cur.brake > 12 ? '#ff4b62' : cur.throttle > 70 ? '#59e2ba' : '#ffc66e';
+        ctx.beginPath();
+        ctx.moveTo(px(prev), py(prev));
+        ctx.lineTo(px(cur), py(cur));
+        ctx.stroke();
+      }
+
+      // Glowing live car marker
+      const head = track.pts[Math.min(activeIdx, track.pts.length - 1)];
+      const hx = px(head), hy = py(head);
+      ctx.fillStyle = '#ff4b6255';
+      ctx.beginPath();
+      ctx.arc(hx, hy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#ff4b62';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
 
     function drawChart(canvas, samples, elapsed, duration, series) {
       if (!canvas || !samples.length) return;
@@ -156,7 +293,6 @@
       const cw = rect.width - pad.l - pad.r;
       const ch = rect.height - pad.t - pad.b;
 
-      // Grid baseline
       ctx.strokeStyle = '#25202b';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -181,7 +317,6 @@
         ctx.stroke();
       }
 
-      // Live playhead cursor
       const cx = pad.l + (elapsed / duration) * cw;
       ctx.strokeStyle = '#e5fff2cc';
       ctx.lineWidth = 1.4;
@@ -204,6 +339,7 @@
         const samples = data.samples;
         const duration = Math.max(1, Number(data.duration) || 35.99);
         const maxSpeed = samples.reduce((m, s) => Math.max(m, s.speed || 0), 200);
+        const track = buildTrackPoints(samples);
         const start = performance.now();
         let lastFrame = 0;
 
@@ -226,72 +362,65 @@
           const lonG = (s.accelZ || 0) / 9.80665;
           const totG = Math.hypot(latG, lonG);
           const steerNorm = Math.max(-1, Math.min(1, (s.steer || 0) / 127));
+          const speedInt = Math.round(s.speed || 0);
+          const throttleInt = Math.round(s.throttle || 0);
+          const brakeInt = Math.round(s.brake || 0);
 
-          // Update LIVE panel
-          if (activeTab === 'live') {
-            const shift = ratio >= 0.88 && s.gear > 0 && s.speed > 15;
-            for (let i = 0; i < ledEls.length; i++) {
-              const pair = Math.min(i, 15 - i);
-              const lit = shift ? true : (ratio / 0.85) * 8 > pair;
-              const col = shift ? '#5ec8ff' : ledEls[i].dataset.color;
-              ledEls[i].style.background = lit ? col : '#232d39';
-              ledEls[i].style.boxShadow = lit ? `0 0 8px ${col}99` : 'none';
-            }
-            $('demo-gear').textContent = gearLabel;
-            $('demo-rpm').textContent = Math.round(s.rpm || 0).toLocaleString('en-US');
-            $('demo-speed').textContent = String(Math.round(s.speed || 0));
-            $('demo-rpm-fill').style.transform = `scaleX(${ratio.toFixed(3)})`;
+          // 1) Update LEFT panel: LIVE Dashboard (always running!)
+          const shift = ratio >= 0.88 && s.gear > 0 && s.speed > 15;
+          for (let i = 0; i < ledEls.length; i++) {
+            const pair = Math.min(i, 15 - i);
+            const lit = shift ? true : (ratio / 0.85) * 8 > pair;
+            const col = shift ? '#5ec8ff' : ledEls[i].dataset.color;
+            ledEls[i].style.background = lit ? col : '#232d39';
+            ledEls[i].style.boxShadow = lit ? `0 0 8px ${col}99` : 'none';
+          }
+          $('demo-gear').textContent = gearLabel;
+          $('demo-rpm').textContent = Math.round(s.rpm || 0).toLocaleString('en-US');
+          $('demo-speed').textContent = String(speedInt);
+          $('demo-rpm-fill').style.transform = `scaleX(${ratio.toFixed(3)})`;
 
-            $('demo-g-total').textContent = totG.toFixed(2) + ' G';
-            $('demo-g-lat').textContent = (latG >= 0 ? '+' : '') + latG.toFixed(2) + ' G';
-            $('demo-g-lon').textContent = (lonG >= 0 ? '+' : '') + lonG.toFixed(2) + ' G';
-            const gDot = $('demo-g-dot');
-            if (gDot) gDot.setAttribute('transform', `translate(${(Math.max(-2, Math.min(2, latG)) / 2 * 36).toFixed(1)},${(-Math.max(-2, Math.min(2, lonG)) / 2 * 36).toFixed(1)})`);
+          $('demo-g-total').textContent = totG.toFixed(2) + ' G';
+          $('demo-g-lat').textContent = (latG >= 0 ? '+' : '') + latG.toFixed(2) + ' G';
+          $('demo-g-lon').textContent = (lonG >= 0 ? '+' : '') + lonG.toFixed(2) + ' G';
+          const gDot = $('demo-g-dot');
+          if (gDot) gDot.setAttribute('transform', `translate(${(Math.max(-2, Math.min(2, latG)) / 2 * 36).toFixed(1)},${(-Math.max(-2, Math.min(2, lonG)) / 2 * 36).toFixed(1)})`);
 
-            const wheel = $('demo-steer-wheel');
-            if (wheel) wheel.setAttribute('transform', `rotate(${(steerNorm * 135).toFixed(1)} 60 60)`);
-            $('demo-steer-val').textContent = Math.round(steerNorm * 100) + '%';
-            $('demo-throttle-bar').style.transform = `scaleX(${((s.throttle || 0) / 100).toFixed(3)})`;
-            $('demo-throttle-val').textContent = Math.round(s.throttle || 0) + '%';
-            $('demo-brake-bar').style.transform = `scaleX(${((s.brake || 0) / 100).toFixed(3)})`;
-            $('demo-brake-val').textContent = Math.round(s.brake || 0) + '%';
+          const wheel = $('demo-steer-wheel');
+          if (wheel) wheel.setAttribute('transform', `rotate(${(steerNorm * 135).toFixed(1)} 60 60)`);
+          $('demo-steer-val').textContent = Math.round(steerNorm * 100) + '%';
+          $('demo-throttle-bar').style.transform = `scaleX(${(throttleInt / 100).toFixed(3)})`;
+          $('demo-throttle-val').textContent = throttleInt + '%';
+          $('demo-brake-bar').style.transform = `scaleX(${(brakeInt / 100).toFixed(3)})`;
+          $('demo-brake-val').textContent = brakeInt + '%';
 
-            for (let i = 0; i < 4; i++) {
-              const tile = $('demo-tire-' + i);
-              if (!tile) continue;
-              const temp = s.tireTempsC?.[i];
-              const slip = Math.abs(s.tireSlipCombined?.[i] || 0);
-              const hue = temp == null ? 210 : Math.max(0, Math.min(210, 210 - (temp - 40) / 100 * 210));
-              tile.style.setProperty('--tc', `hsl(${hue.toFixed(0)} 76% 64%)`);
-              tile.dataset.slip = slip > 1 ? 'true' : 'false';
-              tile.querySelector('.t-temp').textContent = temp == null ? '—' : Math.round(temp) + '°C';
-              tile.querySelector('.t-bar i').style.transform = `scaleX(${Math.min(1, slip / 2).toFixed(3)})`;
-            }
+          for (let i = 0; i < 4; i++) {
+            const tile = $('demo-tire-' + i);
+            if (!tile) continue;
+            const temp = s.tireTempsC?.[i];
+            const slip = Math.abs(s.tireSlipCombined?.[i] || 0);
+            const hue = temp == null ? 210 : Math.max(0, Math.min(210, 210 - (temp - 40) / 100 * 210));
+            tile.style.setProperty('--tc', `hsl(${hue.toFixed(0)} 76% 64%)`);
+            tile.dataset.slip = slip > 1 ? 'true' : 'false';
+            tile.querySelector('.t-temp').textContent = temp == null ? '—' : Math.round(temp) + '°C';
+            tile.querySelector('.t-bar i').style.transform = `scaleX(${Math.min(1, slip / 2).toFixed(3)})`;
           }
 
-          // Update Analysis panel
-          if (activeTab === 'analysis') {
-            $('demo-clock').textContent = formatClock(elapsed);
-            $('demo-duration').textContent = formatClock(duration);
-            $('demo-scrub-fill').style.width = ((elapsed / duration) * 100).toFixed(2) + '%';
-            $('demo-chart-speed-val').textContent = Math.round(s.speed || 0) + ' km/h';
-            $('demo-chart-pedal-val').textContent = `A ${Math.round(s.throttle || 0)}% · F ${Math.round(s.brake || 0)}%`;
-            drawChart(speedCanvas, samples, elapsed, duration, [{ key: 'speed', max: maxSpeed * 1.05, color: '#ff4b62' }]);
-            drawChart(pedalCanvas, samples, elapsed, duration, [
-              { key: 'throttle', max: 100, color: '#59e2ba' },
-              { key: 'brake', max: 100, color: '#f77d94' }
-            ]);
-          }
+          // 2) Update RIGHT panel: Analysis Session (always running!)
+          $('demo-clock').textContent = formatClock(elapsed);
+          $('demo-duration').textContent = formatClock(duration);
+          $('demo-scrub-fill').style.width = ((elapsed / duration) * 100).toFixed(2) + '%';
+          $('analysis-speed-pill').textContent = speedInt + ' km/h';
+          $('analysis-gear-pill').textContent = 'M' + gearLabel;
+          $('demo-chart-speed-val').textContent = speedInt + ' km/h';
+          $('demo-chart-pedal-val').textContent = `${throttleInt}% · ${brakeInt}%`;
 
-          // Update Mobile PWA panel
-          if (activeTab === 'mobile') {
-            $('iphone-gear').textContent = gearLabel;
-            $('iphone-speed').textContent = Math.round(s.speed || 0) + ' km/h';
-            $('iphone-rpm').textContent = Math.round(s.rpm || 0).toLocaleString('en-US') + ' RPM';
-            $('iphone-g').textContent = totG.toFixed(2) + ' G';
-            $('iphone-steer').textContent = Math.round(steerNorm * 100) + '%';
-            $('iphone-clock').textContent = formatClock(elapsed);
-          }
+          drawTrack(trackCanvas, track, lo);
+          drawChart(speedCanvas, samples, elapsed, duration, [{ key: 'speed', max: maxSpeed * 1.05, color: '#ff4b62' }]);
+          drawChart(pedalCanvas, samples, elapsed, duration, [
+            { key: 'throttle', max: 100, color: '#59e2ba' },
+            { key: 'brake', max: 100, color: '#f77d94' }
+          ]);
         }
 
         requestAnimationFrame(render);
@@ -301,6 +430,7 @@
 
   bindConfig();
   initMobileNav();
+  initHeroScroll();
   initReveal();
-  initShowcase();
+  initDualTelemetry();
 })();
