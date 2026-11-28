@@ -1072,7 +1072,7 @@
       setText(dom.gLat, (latG >= 0 ? '+' : '') + latG.toFixed(2) + ' G');
       setText(dom.gLon, (lonG >= 0 ? '+' : '') + lonG.toFixed(2) + ' G');
       const gScale = Math.max(2, totG);
-      dom.gDot.style.transform = `translate(${(latG / gScale * 55).toFixed(1)}px, ${(-lonG / gScale * 55).toFixed(1)}px)`;
+      dom.gDot.style.transform = `translate(${(-latG / gScale * 55).toFixed(1)}px, ${(lonG / gScale * 55).toFixed(1)}px)`;
 
       // Steering + Pedals
       const steer = Math.max(-1, Math.min(1, steerRaw / 127));
