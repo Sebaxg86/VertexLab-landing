@@ -68,23 +68,33 @@
           <div class="container dual-stage-wrap">
             <div class="dual-stage" aria-label="Vista previa en vivo del tablero LIVE y una sesión de análisis">
 
-              <!-- LEFT PANEL: TABLERO LIVE -->
-              <section class="stage-shell stage-shell--live" aria-label="Vista previa del tablero LIVE">
-                <div class="stage-top">
-                  <div class="stage-car">
-                    <i class="live-dot" aria-hidden="true"></i>
-                    <span class="stage-kicker">TABLERO LIVE</span>
-                    <strong>2022 Toyota GR86</strong>
+              <!-- LEFT PANEL: AUTHENTIC VERTEXLAB LIVE SHOWCASE (2022 Toyota GR86.vrtx) -->
+              <section class="stage-shell stage-shell--live" aria-label="Showcase real del modo LIVE de VertexLab">
+                <div class="mini-app-header mini-app-header--live">
+                  <div class="mini-header-id">
+                    <span class="mini-logo" aria-hidden="true">VERTEX<b>LAB</b></span>
+                    <div class="mini-header-status">
+                      <span class="mini-eyebrow">SEGUNDO MONITOR</span>
+                      <span class="mini-live-title"><strong>LIVE</strong><i class="mini-live-dot" aria-hidden="true"></i></span>
+                    </div>
                   </div>
-                  <span class="stage-pi stage-pi--b"><b>B</b><span>613</span></span>
+                  <span class="mini-auto-ind"><i aria-hidden="true"></i><span>Detección automática: <b>Activa</b></span></span>
                 </div>
-                <div class="stage-body">
+
+                <div class="stage-body stage-body--live">
+                  <div class="mini-live-intro">
+                    <span class="mini-live-kicker">TELEMETRÍA AL VOLANTE</span>
+                    <div class="mini-live-vehicle">
+                      <img class="mini-vehicle-brand" src="assets/emblem-toyota.svg" alt="Toyota" width="32" height="32">
+                      <span class="mini-vehicle-name">2022 Toyota GR86</span>
+                      <span class="live-performance" data-class="A" aria-label="Clase A, 613 puntos"><b>A</b><span>613</span></span>
+                    </div>
+                  </div>
+
                   <div class="demo-live-grid">
+                    <!-- MOTOR -->
                     <article class="demo-card demo-motor">
-                      <div class="demo-card-head">
-                        <h3>MOTOR</h3>
-                        <span class="demo-badge-live">60 HZ UDP</span>
-                      </div>
+                      <h3>MOTOR</h3>
                       <div id="demo-leds" class="demo-leds" aria-hidden="true"></div>
                       <div class="demo-motor-main">
                         <div class="demo-gear-wrap">
@@ -93,47 +103,62 @@
                         </div>
                         <span class="demo-motor-divider" aria-hidden="true"></span>
                         <div class="demo-rpm-speed">
-                          <output id="demo-rpm" class="demo-rpm">6,931</output>
+                          <output id="demo-rpm" class="demo-rpm">6,775</output>
                           <span class="demo-rpm-unit">RPM</span>
                           <div class="demo-speed-line">
-                            <output id="demo-speed" class="demo-speed">160</output>
+                            <output id="demo-speed" class="demo-speed">157</output>
                             <small>km/h</small>
                           </div>
                         </div>
                       </div>
                       <div class="demo-rpm-bar"><i id="demo-rpm-fill"></i></div>
+                      <small id="demo-rpm-scale" class="demo-rpm-scale">Máximo del motor · 9,000 RPM</small>
                     </article>
 
-                    <article class="demo-card">
+                    <!-- FUERZAS G -->
+                    <article class="demo-card demo-g-card">
                       <h3>FUERZAS G</h3>
                       <div class="demo-g-wrap">
-                        <svg viewBox="0 0 100 100" aria-hidden="true">
-                          <circle cx="50" cy="50" r="40" class="demo-g-ring"/>
-                          <circle cx="50" cy="50" r="20" class="demo-g-ring"/>
-                          <path d="M10 50h80M50 10v80" class="demo-g-axis"/>
-                          <circle id="demo-g-dot" cx="50" cy="50" r="4.5" class="demo-g-dot"/>
+                        <svg viewBox="0 0 140 140" role="img" aria-label="Aceleración lateral y longitudinal, escala de dos G">
+                          <circle cx="70" cy="70" r="55" class="demo-g-ring"/>
+                          <circle cx="70" cy="70" r="27.5" class="demo-g-ring"/>
+                          <path d="M15 70h110M70 15v110" class="demo-g-axis"/>
+                          <text x="76" y="22">2G</text>
+                          <text x="76" y="49">1G</text>
+                          <circle id="demo-g-dot" cx="70" cy="70" r="5" class="demo-g-dot"/>
                         </svg>
                         <output id="demo-g-total" class="demo-g-total">0.00 G</output>
                       </div>
                       <div class="demo-g-cards">
-                        <span>Lat. <b id="demo-g-lat">0.00 G</b></span>
-                        <span>Lon. <b id="demo-g-lon">0.00 G</b></span>
+                        <span>Lateral <b id="demo-g-lat">0.00 G</b></span>
+                        <span>Longitudinal <b id="demo-g-lon">0.00 G</b></span>
                       </div>
                     </article>
 
-                    <article class="demo-card">
+                    <!-- DIRECCIÓN (exact Tabler steering wheel from VertexLab app) -->
+                    <article class="demo-card demo-steer-card">
                       <h3>DIRECCIÓN</h3>
                       <div class="demo-steer-wrap">
-                        <svg viewBox="0 0 120 120" aria-hidden="true">
-                          <circle cx="60" cy="60" r="52" fill="none" stroke="#362b36" stroke-width="1.5"/>
+                        <svg id="demo-steer-svg" viewBox="0 0 120 120" role="img" aria-label="Entrada de dirección">
+                          <defs>
+                            <linearGradient id="demo-wheel-finish" x1="0" y1="0" x2="1" y2="1">
+                              <stop stop-color="#e1e4eb"/>
+                              <stop offset=".5" stop-color="#818895"/>
+                              <stop offset="1" stop-color="#bdc4d0"/>
+                            </linearGradient>
+                          </defs>
+                          <circle cx="60" cy="60" r="55" class="demo-wheel-guide"/>
+                          <path d="M60 1v7M1 60h7M112 60h7" class="demo-wheel-ref"/>
                           <g id="demo-steer-wheel">
-                            <circle cx="60" cy="60" r="42" fill="none" stroke="#b9c0cc" stroke-width="7"/>
-                            <path d="M22 60h76M60 60v38" stroke="#858c99" stroke-width="6" stroke-linecap="round"/>
-                            <path d="M54 18h12" stroke="#ff4657" stroke-width="6" stroke-linecap="round"/>
-                            <circle cx="60" cy="60" r="7" fill="#23222b" stroke="#ff4657" stroke-width="2"/>
+                            <g transform="scale(5)" fill="url(#demo-wheel-finish)">
+                              <path d="M17 3.34a10 10 0 1 1 -15 8.66l.005 -.324a10 10 0 0 1 14.995 -8.336m-13 8.66a8 8 0 0 0 7 7.937v-5.107a3 3 0 0 1 -1.898 -2.05l-5.07 -1.504q -.031 .36 -.032 .725m15.967 -.725l-5.069 1.503a3 3 0 0 1 -1.897 2.051v5.108a8 8 0 0 0 6.985 -8.422zm-11.967 -6.204a8 8 0 0 0 -3.536 4.244l4.812 1.426a3 3 0 0 1 5.448 0l4.812 -1.426a8 8 0 0 0 -11.536 -4.244"/>
+                            </g>
+                            <path d="M55 11h10" stroke="#ff4657" stroke-width="5" stroke-linecap="round"/>
+                            <circle cx="60" cy="60" r="5" fill="#252832"/>
+                            <circle cx="60" cy="60" r="2" fill="#ff4657"/>
                           </g>
                         </svg>
-                        <output id="demo-steer-val" class="demo-steer-val">0%</output>
+                        <output id="demo-steer-val" class="demo-steer-val">Centrado · 0%</output>
                       </div>
                       <div class="demo-pedals">
                         <div class="demo-pedal demo-pedal--throttle">
@@ -149,100 +174,124 @@
                       </div>
                     </article>
 
+                    <!-- NEUMÁTICOS (exact racing tire SVGs from VertexLab app) -->
                     <article class="demo-card demo-tires-card">
-                      <h3>NEUMÁTICOS</h3>
-                      <div class="demo-tires">
-                        <div id="demo-tire-0" class="demo-tire">
-                          <svg viewBox="0 0 24 44" aria-hidden="true"><rect x="2" y="2" width="20" height="40" rx="6" fill="#09090c" stroke="currentColor" stroke-width="2"/><path d="M9 5v34M15 5v34" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>
-                          <span class="t-pos">DI</span><output class="t-temp">—</output><div class="t-bar"><i></i></div>
+                      <div class="demo-card-head">
+                        <h3>NEUMÁTICOS</h3>
+                        <small class="demo-tire-unit">°C · slip combinado</small>
+                      </div>
+                      <div id="demo-tires" class="demo-tires"></div>
+                      <small class="demo-tire-key"><span></span>Slip &gt; 1: exceso de deslizamiento</small>
+                    </article>
+                  </div>
+                </div>
+              </section>
+
+              <!-- RIGHT PANEL: INTERACTIVE ANALYSIS LITE (Vuelta 5 vs Vuelta 6 · 1:02 – 1:09) -->
+              <section class="stage-shell stage-shell--analysis" aria-label="Comparador interactivo de sesión: Vuelta 5 vs Vuelta 6">
+                <div class="mini-app-header mini-app-header--analysis">
+                  <div class="mini-analysis-id">
+                    <img class="mini-header-brand" src="assets/emblem-toyota.svg" alt="Toyota" width="26" height="26">
+                    <div class="mini-analysis-meta">
+                      <span class="mini-eyebrow">ANÁLISIS DE SESIÓN</span>
+                      <div class="mini-analysis-carline">
+                        <strong>2022 Toyota GR86</strong>
+                        <span class="live-performance compact-performance" data-class="A"><b>A</b><span>613</span></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div id="cmp-lap-tabs" class="mini-lap-tabs" role="group" aria-label="Comparar vueltas">
+                    <button type="button" class="mini-lap-tab fastest-lap" data-lap="4" aria-pressed="true" style="--lap-color:#bc91ff">
+                      <span>Vuelta 5 <em class="mini-best-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 17V3m0 0h12v9H4"/><path d="M4 3h4v3H4Zm8 0h4v3h-4ZM8 6h4v3H8Zm-4 3h4v3H4Zm8 0h4v3h-4Z" fill="currentColor" stroke="none"/></svg>BEST</em></span>
+                      <small>1:40.242</small>
+                    </button>
+                    <button type="button" class="mini-lap-tab" data-lap="5" aria-pressed="true" style="--lap-color:#ff414c">
+                      <span>Vuelta 6</span>
+                      <small>1:40.656</small>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="stage-body stage-body--analysis">
+                  <!-- DUAL SYNCHRONIZED SILENT COCKPIT VIDEOS -->
+                  <div id="cmp-video-split" class="cmp-video-split two-videos">
+                    <div id="cmp-vpane-4" class="cmp-video-pane">
+                      <video id="cmp-vid-4" src="assets/media/gr86-v5.mp4" muted playsinline preload="auto" disablepictureinpicture aria-label="Video sincronizado Vuelta 5"></video>
+                      <span class="cmp-video-label" style="--lap-color:#bc91ff"><i></i>Vuelta 5 · BEST</span>
+                    </div>
+                    <div id="cmp-vpane-5" class="cmp-video-pane">
+                      <video id="cmp-vid-5" src="assets/media/gr86-v6.mp4" muted playsinline preload="auto" disablepictureinpicture aria-label="Video sincronizado Vuelta 6"></video>
+                      <span class="cmp-video-label" style="--lap-color:#ff414c"><i></i>Vuelta 6</span>
+                    </div>
+                  </div>
+
+                  <!-- INTERACTIVE TELEMETRY (ACEL / FRENO) + TRACK MAP (RECORRIDO) -->
+                  <div class="cmp-workspace-row">
+                    <div class="cmp-telemetry-col">
+                      <article class="cmp-metric-card">
+                        <div class="cmp-metric-head">
+                          <h3>ACELERADOR</h3>
+                          <div class="cmp-metric-vals">
+                            <span class="cmp-val cmp-val--v5"><i aria-hidden="true"></i><output id="cmp-val-th-4">—</output></span>
+                            <span class="cmp-val cmp-val--v6"><i aria-hidden="true"></i><output id="cmp-val-th-5">—</output></span>
+                          </div>
                         </div>
-                        <div id="demo-tire-1" class="demo-tire">
-                          <svg viewBox="0 0 24 44" aria-hidden="true"><rect x="2" y="2" width="20" height="40" rx="6" fill="#09090c" stroke="currentColor" stroke-width="2"/><path d="M9 5v34M15 5v34" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>
-                          <span class="t-pos">DD</span><output class="t-temp">—</output><div class="t-bar"><i></i></div>
+                        <canvas id="cmp-chart-throttle" data-key="th" aria-label="Gráfica interactiva de acelerador, Vuelta 5 vs Vuelta 6"></canvas>
+                      </article>
+
+                      <article class="cmp-metric-card">
+                        <div class="cmp-metric-head">
+                          <h3>FRENO</h3>
+                          <div class="cmp-metric-vals">
+                            <span class="cmp-val cmp-val--v5"><i aria-hidden="true"></i><output id="cmp-val-br-4">—</output></span>
+                            <span class="cmp-val cmp-val--v6"><i aria-hidden="true"></i><output id="cmp-val-br-5">—</output></span>
+                          </div>
                         </div>
-                        <div id="demo-tire-2" class="demo-tire">
-                          <svg viewBox="0 0 24 44" aria-hidden="true"><rect x="2" y="2" width="20" height="40" rx="6" fill="#09090c" stroke="currentColor" stroke-width="2"/><path d="M9 5v34M15 5v34" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>
-                          <span class="t-pos">TI</span><output class="t-temp">—</output><div class="t-bar"><i></i></div>
+                        <canvas id="cmp-chart-brake" data-key="br" aria-label="Gráfica interactiva de freno, Vuelta 5 vs Vuelta 6"></canvas>
+                      </article>
+                    </div>
+
+                    <article class="cmp-map-panel">
+                      <div class="cmp-map-head">
+                        <h3>RECORRIDO</h3>
+                        <div class="cmp-map-tools">
+                          <output id="cmp-map-speed" class="cmp-reading-badge">— km/h</output>
+                          <button id="cmp-map-out" type="button" aria-label="Alejar recorrido">−</button>
+                          <output id="cmp-map-zoom" class="cmp-zoom-label">1×</output>
+                          <button id="cmp-map-in" type="button" aria-label="Acercar recorrido">+</button>
+                          <button id="cmp-map-fit" type="button">Encuadrar</button>
                         </div>
-                        <div id="demo-tire-3" class="demo-tire">
-                          <svg viewBox="0 0 24 44" aria-hidden="true"><rect x="2" y="2" width="20" height="40" rx="6" fill="#09090c" stroke="currentColor" stroke-width="2"/><path d="M9 5v34M15 5v34" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>
-                          <span class="t-pos">TD</span><output class="t-temp">—</output><div class="t-bar"><i></i></div>
+                      </div>
+                      <canvas id="cmp-map" aria-label="Trazada comparativa interactiva Vuelta 5 vs Vuelta 6"></canvas>
+                      <div class="cmp-map-foot">
+                        <div id="cmp-map-legend" class="cmp-map-legend">
+                          <button type="button" data-lap="4" style="--lap-color:#bc91ff"><i></i>V5</button>
+                          <button type="button" data-lap="5" style="--lap-color:#ff414c"><i></i>V6</button>
                         </div>
+                        <span>Clic: ir · Arrastra: mover</span>
                       </div>
                     </article>
                   </div>
                 </div>
-                <div class="stage-foot">
-                  <span>SEGUNDO MONITOR EN TIEMPO REAL</span>
-                  <a data-link="app" href="https://app.vertexlab.racing">Probar LIVE DEMO →</a>
-                </div>
-              </section>
 
-              <!-- RIGHT PANEL: SESIÓN DE ANÁLISIS -->
-              <section class="stage-shell stage-shell--analysis" aria-label="Vista previa de una sesión de análisis">
-                <div class="stage-top">
-                  <div class="stage-car">
-                    <span class="stage-kicker stage-kicker--red">ANÁLISIS DE SESIÓN</span>
-                    <strong>Circuito · Comparador</strong>
-                  </div>
-                  <div class="stage-laps" aria-hidden="true">
-                    <span class="lap-pill lap-pill--active">Vuelta 1 · BEST</span>
-                    <span class="lap-pill">Vuelta 2</span>
-                  </div>
-                </div>
-                <div class="stage-body stage-body--analysis">
-                  <div class="demo-analysis-stack">
-                    <div class="demo-video-box">
-                      <div id="demo-video-stage" class="demo-video-stage">
-                        <div class="demo-video-hud">
-                          <span class="demo-video-chip">OBS SYNC · DRIVE 206 STREAM</span>
-                          <span class="demo-video-telemetry">
-                            <output id="analysis-speed-pill">160 km/h</output>
-                            <output id="analysis-gear-pill">M4</output>
-                          </span>
-                        </div>
-                        <div class="demo-stage-mid">
-                          <div class="demo-video-overlay">
-                            <strong>VIDEO + TRAZADA AL MILISEGUNDO</strong>
-                            <p>Estudia cada frenada y trazada con doble video sincronizado desde tu Google Drive.</p>
-                          </div>
-                          <div class="demo-track-wrap" aria-label="Trazada en vivo reconstruida de la sesión">
-                            <canvas id="demo-track-map"></canvas>
-                            <span>TRAZADA LIVE</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="demo-scrub-bar">
-                        <div class="demo-scrub-times">
-                          <output id="demo-clock">0.00 s</output>
-                          <span class="demo-scrub-tag">REPRODUCCIÓN SINCRONIZADA</span>
-                          <span id="demo-duration">35.99 s</span>
-                        </div>
-                        <div class="demo-scrub-track"><i id="demo-scrub-fill"></i></div>
-                      </div>
+                <!-- AUTHENTIC MINI TRANSPORT BAR -->
+                <div class="mini-transport" role="group" aria-label="Controles de reproducción de la muestra">
+                  <button id="cmp-play" class="mini-play-btn" type="button" aria-label="Pausar comparación" title="Pausar / Reproducir">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6ZM14 4h4v16h-4Z"/></svg>
+                  </button>
+                  <div class="mini-timeline">
+                    <div class="mini-timeline-times">
+                      <output id="cmp-clock">1:02.000</output>
+                      <span>TRAMO 1:02 – 1:09 · V5 vs V6</span>
+                      <span>1:09.000</span>
                     </div>
-
-                    <div class="demo-charts-row">
-                      <div class="demo-chart-card">
-                        <div class="demo-chart-head">
-                          <span>VELOCIDAD</span>
-                          <output id="demo-chart-speed-val">— km/h</output>
-                        </div>
-                        <canvas id="demo-chart-speed" aria-label="Curva real de velocidad"></canvas>
-                      </div>
-                      <div class="demo-chart-card">
-                        <div class="demo-chart-head">
-                          <span>ACEL / FRENO</span>
-                          <output id="demo-chart-pedal-val">—</output>
-                        </div>
-                        <canvas id="demo-chart-pedals" aria-label="Curvas reales de acelerador y freno"></canvas>
-                      </div>
-                    </div>
+                    <input id="cmp-time" type="range" min="62" max="69" step="0.01" value="62" aria-label="Instante de comparación en el tramo 1:02 a 1:09">
                   </div>
-                </div>
-                <div class="stage-foot">
-                  <span>GOOGLE DRIVE · STREAMING SIN DESCARGAR</span>
-                  <a data-link="app" href="https://app.vertexlab.racing">Abrir visor web →</a>
+                  <select id="cmp-rate" aria-label="Velocidad de reproducción">
+                    <option value="0.5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                  </select>
+                  <a class="mini-open-visor" data-link="app" href="https://app.vertexlab.racing" title="Abrir el visor completo">Visor ↗</a>
                 </div>
               </section>
 
@@ -489,6 +538,8 @@
       </div>
     </div>
   </footer>
+
+  <output id="cmp-hover" class="cmp-hover" aria-live="off" hidden></output>
 
   <script src="config.js"></script>
   <script src="app.js"></script>

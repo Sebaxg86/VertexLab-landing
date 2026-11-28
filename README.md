@@ -4,7 +4,7 @@ Sitio web oficial de **VertexLab** (HTML + CSS + JS estático puro) diseñado pa
 
 ## Estructura
 
-- `index.html`: Landing oficial con vista previa interactiva impulsada por telemetría real (`assets/live-demo-gr86.json`), secciones de producto, descarga Windows y apoyo con Buy Me a Coffee.
+- `index.html`: Landing oficial con showcase dual real de VertexLab (`assets/showcase-gr86.json` + clips sincronizados `assets/media/gr86-v5.mp4` y `gr86-v6.mp4`), secciones de producto, descarga Windows y apoyo con Buy Me a Coffee.
 - `privacy.html`: Política de Privacidad pública lista para verificación de Google OAuth (`drive.file` + cláusula oficial *Limited Use*).
 - `terms.html`: Términos de Servicio.
 - `config.js`: Configuración central de URLs, correo de soporte, versión del instalador y medios opcionales.
