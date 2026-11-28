@@ -59,7 +59,7 @@
 
   <main>
     <!-- CINEMATIC FULL-SCREEN HERO + SCROLL-REVEAL DUAL LIVE & ANALYSIS STAGE -->
-    <section id="inicio" class="hero-cinematic" style="--p:0">
+    <section id="inicio" class="hero-cinematic">
       <div class="hero-sticky">
         <div class="hero-atmosphere" aria-hidden="true"></div>
 
@@ -301,45 +301,47 @@
         <!-- PROTECTIVE HERO VEIL (FADES OUT ON SCROLL SO PANELS SHINE SHARP) -->
         <div class="hero-veil" aria-hidden="true"></div>
 
-        <!-- FULL-SCREEN CENTERED HERO HEADLINE (GLIDES ABOVE THE DUAL PANELS ON SCROLL) -->
+        <!-- FULL-SCREEN CENTERED HERO HEADLINE (PURE GPU TRANSFORM ABOVE DUAL PANELS) -->
         <div class="hero-overlay">
           <div class="container hero-copy">
-            <div class="hero-game-badge">
-              <span class="hero-game-for">PARA</span>
-              <img class="hero-fh6-logo" src="assets/fh6-logo.svg" alt="Forza Horizon 6" width="152" height="31">
-              <span class="hero-game-sep" aria-hidden="true"></span>
-              <span class="hero-game-role">TELEMETRÍA Y ANÁLISIS</span>
+            <div class="hero-title-anchor">
+              <div class="hero-game-badge">
+                <span class="hero-game-for">PARA</span>
+                <img class="hero-fh6-logo" src="assets/fh6-logo.svg" alt="Forza Horizon 6" width="152" height="31">
+                <span class="hero-game-sep" aria-hidden="true"></span>
+                <span class="hero-game-role">TELEMETRÍA Y ANÁLISIS</span>
+              </div>
+              <h1 class="hero-title">
+                TELEMETRÍA EN TIEMPO REAL,
+                <span class="line-accent">ANÁLISIS DE CADA VUELTA.</span>
+              </h1>
+              <ul class="hero-points" aria-label="Características principales de VertexLab para Forza Horizon 6">
+                <li class="hero-point hero-point--live">
+                  <span class="hero-point-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.5"/></svg>
+                  </span>
+                  <span>Tablero de telemetría en tiempo real <strong>(LIVE)</strong></span>
+                </li>
+                <li class="hero-point hero-point--obs">
+                  <span class="hero-point-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3Z"/></svg>
+                  </span>
+                  <span>Grabación automática de la sesión con <strong>OBS</strong></span>
+                </li>
+                <li class="hero-point">
+                  <span class="hero-point-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M6.5 18a4 4 0 0 1-.4-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9Z"/><path d="M12 12v4m-2-2h4"/></svg>
+                  </span>
+                  <span>Biblioteca privada en <strong>Google Drive</strong></span>
+                </li>
+                <li class="hero-point">
+                  <span class="hero-point-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M3 16l4.5-5 4 3.5L16.5 8 21 11"/><path d="M3 20h18"/></svg>
+                  </span>
+                  <span>Visor web para analizar cada curva en <strong>escritorio o móvil</strong></span>
+                </li>
+              </ul>
             </div>
-            <h1 class="hero-title">
-              TELEMETRÍA EN TIEMPO REAL,
-              <span class="line-accent">ANÁLISIS DE CADA VUELTA.</span>
-            </h1>
-            <ul class="hero-points" aria-label="Características principales de VertexLab para Forza Horizon 6">
-              <li class="hero-point hero-point--live">
-                <span class="hero-point-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.5"/></svg>
-                </span>
-                <span>Tablero de telemetría en tiempo real <strong>(LIVE)</strong></span>
-              </li>
-              <li class="hero-point hero-point--obs">
-                <span class="hero-point-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3Z"/></svg>
-                </span>
-                <span>Grabación automática de la sesión con <strong>OBS</strong></span>
-              </li>
-              <li class="hero-point">
-                <span class="hero-point-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M6.5 18a4 4 0 0 1-.4-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9Z"/><path d="M12 12v4m-2-2h4"/></svg>
-                </span>
-                <span>Biblioteca privada en <strong>Google Drive</strong></span>
-              </li>
-              <li class="hero-point">
-                <span class="hero-point-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M3 16l4.5-5 4 3.5L16.5 8 21 11"/><path d="M3 20h18"/></svg>
-                </span>
-                <span>Visor web para analizar cada curva en <strong>escritorio o móvil</strong></span>
-              </li>
-            </ul>
             <div class="hero-ctas">
               <a class="btn-plate" data-link="app" href="https://app.vertexlab.racing">
                 <span class="btn-stack">

@@ -56,6 +56,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   inset: 0;
   z-index: -2;
   pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
   background-image:
     radial-gradient(ellipse 70% 45% at 75% 0%, #5c162626, transparent 70%),
     radial-gradient(ellipse 50% 40% at 10% 30%, #1d3a361a, transparent 70%),
@@ -289,10 +291,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nav-menu-btn svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; }
 
 /* =========================================================
-   FULL-SCREEN CINEMATIC HERO + ONE-SCROLL LOCKED DUAL STAGE
+   FULL-SCREEN CINEMATIC HERO + GPU COMPOSITOR 120FPS TRANSITION
    ========================================================= */
 .hero-cinematic {
-  --p: 0;
+  --ease-cinematic: cubic-bezier(.22, 1, .36, 1);
   position: relative;
   height: max(620px, calc(100dvh - var(--nav-h)));
   border-bottom: 1px solid #2b2129;
@@ -318,9 +320,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: absolute;
   inset: -4%;
   background: url('assets/live-night-track.webp') center / cover no-repeat;
-  opacity: calc(.24 - var(--p) * .1);
+  opacity: .24;
   filter: brightness(.7) saturate(1.1);
-  transform: scale(calc(1.02 + var(--p) * .05));
+  transform: scale(1.02);
+  transition: opacity .72s var(--ease-cinematic), transform .72s var(--ease-cinematic);
+}
+.hero-cinematic.is-panels .hero-atmosphere::before {
+  opacity: .14;
+  transform: scale(1.07);
 }
 .hero-atmosphere::after {
   content: '';
@@ -331,7 +338,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     linear-gradient(180deg, #08080a99 0%, #08080a44 45%, #08080aeb 100%);
 }
 
-/* Layer 1: Dual Live + Analysis Panels (ALWAYS running; unblurs & locks below hero headline on scroll) */
+/* Layer 1: Dual Live + Analysis Panels (ZERO filter:blur on subtree — pure GPU transform!) */
 .dual-stage-layer {
   position: absolute;
   inset: 0;
@@ -342,7 +349,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: clamp(208px, calc(130px + 11.2vh), 262px) 0 clamp(44px, 5.2vh, 64px);
   pointer-events: none;
 }
-.hero-cinematic.is-revealed .dual-stage-layer {
+.hero-cinematic.is-panels .dual-stage-layer {
   pointer-events: auto;
 }
 .dual-stage-wrap {
@@ -355,11 +362,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   gap: clamp(42px, 4.4vw, 72px);
   align-items: stretch;
   height: clamp(394px, 54vh, 585px);
-  filter: blur(calc((1 - var(--p)) * 13px)) brightness(calc(.74 + var(--p) * .26)) saturate(calc(1.22 - var(--p) * .22));
-  opacity: calc(.84 + var(--p) * .16);
-  transform: translateY(calc((1 - var(--p)) * -10vh)) scale(calc(1.07 - var(--p) * .07));
+  opacity: .88;
+  transform: translate3d(0, -9vh, 0) scale(1.06);
   transform-origin: center center;
-  will-change: transform, filter, opacity;
+  transition: transform .72s var(--ease-cinematic), opacity .6s var(--ease-cinematic);
+}
+.hero-cinematic.is-panels .dual-stage {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
 }
 .dual-stage::after {
   content: '';
@@ -372,42 +382,55 @@ button { font: inherit; color: inherit; cursor: pointer; }
   pointer-events: none;
   background: linear-gradient(180deg, transparent 0%, #5e2c3a 18%, #ff455d88 50%, #5e2c3a 82%, transparent 100%);
   box-shadow: 0 0 12px #ff394524;
-  opacity: var(--p);
+  opacity: 0;
+  transition: opacity .55s ease .15s;
 }
-/* Drop GPU filter & will-change once settled at p=1 so hardware videos + canvases never flash borders */
-.hero-cinematic.is-settled .dual-stage {
-  filter: none;
-  opacity: 1;
-  transform: none;
-  will-change: auto;
-}
-.hero-cinematic.is-settled .dual-stage::after {
+.hero-cinematic.is-panels .dual-stage::after {
   opacity: 1;
 }
 
-/* Layer 2: Protective radial vignette behind Hero headline at p=0 (lets blurred live telemetry glow through edges) */
+/* Layer 2: Frosted glass veil blurring the live panels behind Hero; fades cleanly via pure GPU opacity! */
 .hero-veil {
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
+  contain: strict;
   background:
-    radial-gradient(ellipse 62% 56% at 50% 47%, #08080acc 0%, #08080a7d 54%, #08080a26 100%);
-  opacity: calc(1 - var(--p) * 1.15);
-  will-change: opacity;
+    radial-gradient(ellipse 62% 56% at 50% 47%, #08080ad4 0%, #08080a88 54%, #08080a34 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .56s var(--ease-cinematic), visibility 0s linear 0s;
+}
+.hero-cinematic.is-panels .hero-veil {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .52s var(--ease-cinematic), visibility 0s linear .52s;
 }
 
-/* Layer 3: Full-screen centered Hero headline that glides cleanly to the top band above the dual panels */
+/* Promote animated hero layers to GPU ONLY during the 740ms glide (zero flicker & zero idle VRAM!) */
+.hero-cinematic.is-gliding .dual-stage,
+.hero-cinematic.is-gliding .hero-copy,
+.hero-cinematic.is-gliding .hero-title,
+.hero-cinematic.is-gliding .hero-ctas,
+.hero-cinematic.is-gliding .hero-game-badge,
+.hero-cinematic.is-gliding .hero-points,
+.hero-cinematic.is-gliding .hero-veil {
+  will-change: transform, opacity;
+}
+
+/* Layer 3: Full-screen centered Hero headline — 100% GPU transform & opacity, ZERO layout reflow! */
 .hero-overlay {
+  --title-fs: clamp(38px, 5.4vw, 80px);
   position: absolute;
   left: 0;
   right: 0;
-  top: calc((1 - var(--p)) * 47% + var(--p) * clamp(8px, calc(5.5vh - 28px), 24px));
+  top: clamp(10px, calc(5vh - 24px), 24px);
   z-index: 3;
   display: flex;
   justify-content: center;
-  transform: translateY(calc((1 - var(--p)) * -50%));
-  will-change: transform, top;
   pointer-events: none;
 }
 .hero-copy {
@@ -415,29 +438,43 @@ button { font: inherit; color: inherit; cursor: pointer; }
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0;
   max-width: 1120px;
   pointer-events: auto;
+  transform: translate3d(0, clamp(82px, calc(42vh - 205px), 220px), 0);
+  transition: transform .72s var(--ease-cinematic);
+}
+.hero-cinematic.is-panels .hero-copy {
+  transform: translate3d(0, 0, 0);
+}
+.hero-title-anchor {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
 .hero-game-badge {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 20px);
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
   justify-content: center;
   gap: 14px;
-  padding: calc((1 - min(1, var(--p) * 1.5)) * 10px) 22px calc((1 - min(1, var(--p) * 1.5)) * 10px) 18px;
-  border: calc((1 - min(1, var(--p) * 1.5)) * 1px) solid #5c2a3f;
+  padding: 10px 22px 10px 18px;
+  border: 1px solid #5c2a3f;
   clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%, 0 11px);
-  background: linear-gradient(125deg, #190e17f0 0%, #0e0a12eb 60%, #1d0d19f0 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(125deg, #190e17f5 0%, #0e0a12f2 60%, #1d0d19f5 100%);
   box-shadow: 0 12px 34px #000b, 0 0 32px #e8338226, inset 0 1px 0 #ffffff18;
-  margin-bottom: calc((1 - min(1, var(--p) * 1.5)) * 20px);
-  max-height: calc((1 - min(1, var(--p) * 1.5)) * 68px);
-  opacity: calc(1 - var(--p) * 1.7);
-  transform: translateY(calc(var(--p) * -10px));
-  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+  transition: opacity .36s ease, transform .52s var(--ease-cinematic);
+}
+.hero-cinematic.is-panels .hero-game-badge {
+  opacity: 0;
+  transform: translate3d(-50%, -26px, 0) scale(.94);
+  pointer-events: none;
 }
 .hero-game-badge::before {
   content: '';
@@ -447,7 +484,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   right: 0;
   height: 2px;
   background: linear-gradient(90deg, #ef6332 0%, #e83382 58%, transparent 100%);
-  opacity: calc(1 - min(1, var(--p) * 1.5));
   pointer-events: none;
 }
 .hero-game-for {
@@ -485,16 +521,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
-  font-size: clamp(38px, 5.4vw, 80px);
+  font-size: var(--title-fs);
   line-height: .96;
   letter-spacing: 1.6px;
   text-transform: uppercase;
   color: #fff;
   text-shadow: 0 12px 45px #000d;
-  transform: scale(calc(1 - var(--p) * .42));
+  transform: translateZ(0) scale(1);
   transform-origin: center top;
-  margin-bottom: calc(var(--p) * -.80em);
-  will-change: transform;
+  transition: transform .72s var(--ease-cinematic);
+}
+.hero-cinematic.is-panels .hero-title {
+  transform: translateZ(0) scale(.58);
 }
 .hero-title .line-accent {
   display: block;
@@ -502,20 +540,27 @@ button { font: inherit; color: inherit; cursor: pointer; }
   text-shadow: 0 0 38px #ff394548, 0 10px 40px #000d;
 }
 
-/* Racing 2x2 Feature Points Grid inside Hero */
+/* Racing 2x2 Feature Points Grid inside Hero (positioned cleanly below H1, pure GPU fade!) */
 .hero-points {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 20px);
   list-style: none;
   padding: 0;
-  margin: calc((1 - min(1, var(--p) * 1.5)) * 20px) 0 0;
+  margin: 0;
   width: min(760px, 100%);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   text-align: left;
-  opacity: calc(1 - var(--p) * 1.85);
-  max-height: calc((1 - min(1, var(--p) * 1.5)) * 175px);
-  transform: translateY(calc(var(--p) * -10px));
-  overflow: hidden;
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+  transition: opacity .34s ease, transform .48s var(--ease-cinematic);
+}
+.hero-cinematic.is-panels .hero-points {
+  opacity: 0;
+  transform: translate3d(-50%, -18px, 0) scale(.96);
+  pointer-events: none;
 }
 .hero-point {
   position: relative;
@@ -526,9 +571,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border: 1px solid #4d2f3c;
   border-left: 3px solid var(--crimson-bright);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
-  background: linear-gradient(125deg, #161018d9, #0c0910cc);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: linear-gradient(125deg, #161018f0, #0c0910eb);
   box-shadow: 0 10px 26px #0008;
   font-size: 13.5px;
   line-height: 1.32;
@@ -572,9 +615,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   align-items: center;
   justify-content: center;
   gap: 16px clamp(30px, 3.4vw, 52px);
-  margin-top: calc(30px - var(--p) * 8px);
-  transform: scale(calc(1 - var(--p) * .16));
+  margin-top: 0;
+  transform: translate3d(0, 174px, 0) scale(1);
   transform-origin: center top;
+  transition: transform .72s var(--ease-cinematic);
+}
+.hero-cinematic.is-panels .hero-ctas {
+  transform: translate3d(0, calc(var(--title-fs) * -.806 + 24px), 0) scale(.84);
 }
 
 /* Scroll cue at bottom of fullscreen hero */
@@ -583,8 +630,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   left: 50%;
   bottom: 22px;
   z-index: 4;
-  transform: translateX(-50%) translateY(calc(var(--p) * 18px));
-  opacity: calc(1 - var(--p) * 2.5);
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -598,10 +645,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: #d6becb;
   text-shadow: 0 2px 10px #000;
   pointer-events: auto;
-  transition: color .2s;
+  transition: color .2s, opacity .32s ease, transform .4s var(--ease-cinematic);
 }
 .hero-scroll-cue:hover { color: #fff; }
-.hero-cinematic.is-revealed .hero-scroll-cue { pointer-events: none; }
+.hero-cinematic.is-panels .hero-scroll-cue {
+  opacity: 0;
+  transform: translate3d(-50%, 16px, 0);
+  pointer-events: none;
+}
 .hero-scroll-cue svg {
   width: 22px;
   height: 22px;
@@ -662,11 +713,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 .panels-next-cue {
-  transform: translateX(-50%) translateY(calc((1 - var(--p)) * 14px));
-  opacity: clamp(0, calc((var(--p) - .72) * 3.6), 1);
+  transform: translate3d(-50%, 14px, 0);
+  opacity: 0;
   pointer-events: none;
+  transition: opacity .42s ease .25s, transform .48s var(--ease-cinematic) .22s, filter .2s ease;
 }
-.hero-cinematic.is-revealed .panels-next-cue {
+.hero-cinematic.is-panels .panels-next-cue {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
   pointer-events: auto;
 }
 
@@ -683,6 +737,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex;
   flex-direction: column;
   min-height: 0;
+  contain: layout style paint;
 }
 .stage-shell::before {
   content: '';
@@ -939,6 +994,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  contain: layout style paint;
 }
 .demo-card-head {
   display: flex;
@@ -1594,6 +1650,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  contain: layout style paint;
 }
 .cmp-metric-card {
   display: grid;
@@ -2390,16 +2447,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
     padding: 48px 0 74px;
     transform: none !important;
   }
-  .hero-copy { gap: 16px; }
+  .hero-copy { gap: 18px; transform: none !important; }
+  .hero-title-anchor { gap: 18px; }
   .hero-game-badge,
   .hero-points,
   .hero-title,
   .hero-ctas {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    bottom: auto !important;
     opacity: 1 !important;
     transform: none !important;
-    max-height: none !important;
     margin: 0 !important;
+    pointer-events: auto !important;
   }
+  .hero-game-badge { flex-wrap: wrap; white-space: normal; }
   .hero-ctas { margin-top: 8px !important; }
   .hero-veil { display: none; }
   .section-next-cue, .panels-next-cue { display: none; }
@@ -2421,9 +2484,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
     gap: 18px;
     height: auto;
     min-height: 0;
-    filter: blur(calc((1 - var(--mp, 1)) * 10px));
     opacity: calc(.65 + var(--mp, 1) * .35);
-    transform: translateY(calc((1 - var(--mp, 1)) * 18px));
+    transform: translate3d(0, calc((1 - var(--mp, 1)) * 18px), 0);
   }
   .dual-stage::after { display: none; }
   .cmp-video-split { height: clamp(160px, 34vw, 240px); }
@@ -2479,9 +2541,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .dual-stage-layer { order: 2 !important; position: relative !important; transform: none !important; padding: 0 !important; pointer-events: auto !important; }
   .dual-stage { filter: none !important; opacity: 1 !important; transform: none !important; height: auto !important; min-height: 0 !important; }
   .hero-veil, .hero-scroll-cue, .section-next-cue, .panels-next-cue { display: none !important; }
-  .hero-copy { gap: 16px !important; }
-  .hero-game-badge { padding: 10px 22px 10px 18px !important; border-width: 1px !important; }
-  .hero-game-badge, .hero-points, .hero-title, .hero-ctas { opacity: 1 !important; transform: none !important; max-height: none !important; margin: 0 !important; }
+  .hero-copy { gap: 18px !important; transform: none !important; }
+  .hero-title-anchor { gap: 18px !important; }
+  .hero-game-badge, .hero-points, .hero-title, .hero-ctas { position: relative !important; left: auto !important; top: auto !important; bottom: auto !important; opacity: 1 !important; transform: none !important; margin: 0 !important; transition: none !important; pointer-events: auto !important; }
   .live-dot, .mini-live-dot, .mini-live-dot::after, .demo-leds.shift-alert { animation: none !important; }
   .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
   .hero-atmosphere::before, .atmo-card::before, .download-panel::before, .btn-plate::before { transition: none !important; }

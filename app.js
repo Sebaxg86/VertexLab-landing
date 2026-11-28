@@ -90,6 +90,15 @@
     requestAnimationFrame(snapTop);
   }
 
+  // Shared runtime performance signals between slide deck & dual showcase
+  const perfState = {
+    panelsVisible: true,
+    slideTransitioning: false,
+    glidingHero: false,
+    onVisibilityChange: null,
+    onTransitionEnd: null
+  };
+
   // Full-Page Locked Slide Deck Navigation across ALL sections:
   // 0: Hero -> 1: Dual Panels -> 2: Experiencia -> 3: Cómo funciona -> 4: Descargar -> 5: Apoyar + Footer
   function initHeroScroll() {
@@ -113,15 +122,15 @@
     const desktopMq = matchMedia('(min-width: 1081px)');
 
     let slideIndex = 0; // 0..5
-    let currentP = 0;
     let isAnimating = false;
     let unlockAt = 0;
     let animRaf = 0;
+    let lockTimer = 0;
     let mobileRaf = 0;
     let touchStartY = 0;
 
-    function easeOutQuart(t) {
-      return 1 - Math.pow(1 - t, 4);
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     }
 
     function navHeight() {
@@ -151,30 +160,44 @@
       el.querySelectorAll('.reveal').forEach(n => n.classList.add('is-visible'));
     }
 
-    function applyP(p, settled = false) {
-      currentP = p;
-      hero.style.setProperty('--p', p.toFixed(4));
-      hero.classList.toggle('is-revealed', p > 0.72);
-      hero.classList.toggle('is-settled', settled && p >= 0.999);
+    function updatePanelsActivity() {
+      const visible = !desktopMq.matches || slideIndex <= 1;
+      if (perfState.panelsVisible !== visible) {
+        perfState.panelsVisible = visible;
+        if (perfState.onVisibilityChange) perfState.onVisibilityChange(visible);
+      }
+    }
+
+    function applyPanelsClass(on) {
+      hero.classList.toggle('is-panels', on);
+      hero.classList.toggle('is-revealed', on);
     }
 
     function snapToSlide(idx, moveScroll = false) {
-      if (animRaf) {
-        cancelAnimationFrame(animRaf);
-        animRaf = 0;
-      }
+      if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
+      clearTimeout(lockTimer);
       slideIndex = Math.max(0, Math.min(slideEls.length - 1, idx));
       isAnimating = false;
+      perfState.slideTransitioning = false;
+      perfState.glidingHero = false;
+      hero.classList.remove('is-gliding');
       unlockAt = 0;
-      applyP(slideIndex === 0 ? 0 : 1, slideIndex > 0);
+      applyPanelsClass(slideIndex > 0);
       if (moveScroll) instantScrollY(slideTop(slideIndex));
       revealSlide(slideIndex);
+      updatePanelsActivity();
     }
 
     function finishLock() {
+      perfState.slideTransitioning = false;
+      perfState.glidingHero = false;
+      hero.classList.remove('is-gliding');
+      updatePanelsActivity();
+      if (perfState.panelsVisible && perfState.onTransitionEnd) perfState.onTransitionEnd();
       const remaining = Math.max(0, unlockAt - performance.now());
+      clearTimeout(lockTimer);
       if (remaining > 0) {
-        setTimeout(() => { isAnimating = false; }, remaining);
+        lockTimer = setTimeout(() => { isAnimating = false; }, remaining);
       } else {
         isAnimating = false;
       }
@@ -188,57 +211,45 @@
       slideIndex = next;
       isAnimating = true;
 
-      // Case 1: Hero (0) <-> Dual Panels (1) at y=0
+      // Case 1: Hero (0) <-> Dual Panels (1) — 100% GPU CSS transition (ZERO JS style mutations per frame!)
       if ((prev === 0 && next === 1) || (prev === 1 && next === 0)) {
-        hero.classList.remove('is-settled');
-        const from = currentP;
-        const to = next === 1 ? 1 : 0;
-        const duration = next === 1 ? 840 : 760;
-        const startTime = performance.now();
-        unlockAt = startTime + duration + 180;
-
+        const duration = 740;
+        unlockAt = performance.now() + duration + 140;
         if (window.scrollY > 0) instantScrollY(0);
-
-        function tickP(now) {
-          const t = Math.max(0, Math.min(1, (now - startTime) / duration));
-          applyP(from + (to - from) * easeOutQuart(t), false);
-          if (t < 1) {
-            animRaf = requestAnimationFrame(tickP);
-          } else {
-            animRaf = 0;
-            applyP(to, next === 1);
-            finishLock();
-          }
-        }
-        animRaf = requestAnimationFrame(tickP);
+        perfState.glidingHero = true;
+        hero.classList.add('is-gliding');
+        applyPanelsClass(next === 1);
+        clearTimeout(lockTimer);
+        lockTimer = setTimeout(() => {
+          finishLock();
+        }, duration);
         return;
       }
 
-      // Case 2: Scroll transition between any full-screen slides (or jumping via nav links)
+      // Case 2: Smooth locked section scroll (pauses off-screen canvas/videos during glide for 120fps!)
       const fromY = window.scrollY;
       const toY = slideTop(next);
-      const fromP = currentP;
-      const toP = next === 0 ? 0 : 1;
       const dist = Math.abs(toY - fromY);
-      const duration = Math.min(920, Math.max(660, 620 + dist * 0.12));
+      const duration = Math.min(760, Math.max(560, 540 + dist * 0.1));
       const startTime = performance.now();
-      unlockAt = startTime + duration + 190;
+      unlockAt = startTime + duration + 150;
+      perfState.slideTransitioning = true;
+      if (next >= 2 && perfState.panelsVisible) {
+        perfState.panelsVisible = false;
+        if (perfState.onVisibilityChange) perfState.onVisibilityChange(false);
+      }
 
-      if (toP === 1 && fromP < 1) applyP(1, true);
-      if (toP === 0) hero.classList.remove('is-settled');
+      applyPanelsClass(next > 0);
       revealSlide(next);
 
       function tickY(now) {
         const t = Math.max(0, Math.min(1, (now - startTime) / duration));
-        const eased = easeOutQuart(t);
-        instantScrollY(Math.round(fromY + (toY - fromY) * eased));
-        if (toP === 0 && fromP > 0) applyP(fromP * (1 - eased), false);
+        instantScrollY(fromY + (toY - fromY) * easeInOutCubic(t));
         if (t < 1) {
           animRaf = requestAnimationFrame(tickY);
         } else {
           animRaf = 0;
           instantScrollY(toY);
-          applyP(toP, toP === 1);
           finishLock();
         }
       }
@@ -249,7 +260,6 @@
       return isAnimating || performance.now() < unlockAt;
     }
 
-    // Safety net: if a slide is taller than a tiny desktop window, allow reaching its edge before snapping
     function canAdvanceFromSlide(dir) {
       if (slideIndex <= 1) return true;
       const el = slideEls[slideIndex];
@@ -264,7 +274,7 @@
 
     function detectCurrentSlide() {
       const y = window.scrollY;
-      if (y <= 10) return currentP > 0.5 ? 1 : 0;
+      if (y <= 10) return hero.classList.contains('is-panels') ? 1 : 0;
       let best = 2;
       let bestDist = Infinity;
       for (let i = 2; i < slideEls.length; i++) {
@@ -280,7 +290,7 @@
     function updateScrollSync() {
       mobileRaf = 0;
       if (reduced.matches) {
-        applyP(1, true);
+        applyPanelsClass(true);
         return;
       }
       if (desktopMq.matches) {
@@ -288,8 +298,9 @@
         const detected = detectCurrentSlide();
         if (detected !== slideIndex) {
           slideIndex = detected;
-          applyP(slideIndex === 0 ? 0 : 1, slideIndex > 0);
+          applyPanelsClass(slideIndex > 0);
           revealSlide(slideIndex);
+          updatePanelsActivity();
         }
         return;
       }
@@ -299,34 +310,26 @@
         const raw = Math.max(0, Math.min(1, (vh - dRect.top) / (vh * 0.42)));
         const eased = 1 - Math.pow(1 - raw, 3);
         hero.style.setProperty('--mp', eased.toFixed(4));
-        hero.classList.add('is-revealed');
-        hero.classList.toggle('is-settled', eased >= 0.99);
+        applyPanelsClass(true);
       }
     }
 
-    // Locked wheel navigation across ALL slides
     window.addEventListener('wheel', e => {
       if (reduced.matches || !desktopMq.matches) return;
-
       if (isLocked()) {
         e.preventDefault();
         return;
       }
-
       const dy = e.deltaY;
       if (Math.abs(dy) < 2) return;
       const dir = dy > 0 ? 1 : -1;
-
       if (!canAdvanceFromSlide(dir)) return;
 
       e.preventDefault();
       const target = slideIndex + dir;
-      if (target >= 0 && target < slideEls.length) {
-        goToSlide(target);
-      }
+      if (target >= 0 && target < slideEls.length) goToSlide(target);
     }, { passive: false });
 
-    // Locked touch swipe on touch-enabled desktop/hybrid screens
     window.addEventListener('touchstart', e => {
       if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
     }, { passive: true });
@@ -347,7 +350,6 @@
       if (target >= 0 && target < slideEls.length) goToSlide(target);
     }, { passive: false });
 
-    // Locked keyboard navigation (ArrowDown/Up, PageDown/Up, Space, Home, End)
     window.addEventListener('keydown', e => {
       if (reduced.matches || !desktopMq.matches) return;
       const tag = document.activeElement?.tagName;
@@ -363,16 +365,8 @@
         e.preventDefault();
         return;
       }
-      if (isHome) {
-        e.preventDefault();
-        goToSlide(0);
-        return;
-      }
-      if (isEnd) {
-        e.preventDefault();
-        goToSlide(slideEls.length - 1);
-        return;
-      }
+      if (isHome) { e.preventDefault(); goToSlide(0); return; }
+      if (isEnd) { e.preventDefault(); goToSlide(slideEls.length - 1); return; }
       const dir = isDown ? 1 : -1;
       if (!canAdvanceFromSlide(dir)) return;
       e.preventDefault();
@@ -380,7 +374,6 @@
       if (target >= 0 && target < slideEls.length) goToSlide(target);
     });
 
-    // Smooth locked navigation for all in-page anchor links (#experiencia, #como-funciona, #descargar, #apoyar)
     document.querySelectorAll('a[href^="#"]').forEach(link => {
       link.addEventListener('click', e => {
         const href = link.getAttribute('href');
@@ -394,7 +387,6 @@
       });
     });
 
-    // All bottom down-arrow buttons advance cleanly to the next slide
     document.querySelectorAll('.section-next-cue').forEach(btn => {
       btn.addEventListener('click', () => {
         const targetIdx = Number(btn.dataset.nextSlide);
@@ -426,19 +418,20 @@
     desktopMq.addEventListener('change', () => {
       if (!desktopMq.matches) {
         isAnimating = false;
+        perfState.slideTransitioning = false;
         unlockAt = 0;
+        updatePanelsActivity();
         scheduleSync();
       } else {
         snapToSlide(detectCurrentSlide(), true);
       }
     });
     reduced.addEventListener('change', () => {
-      if (reduced.matches) applyP(1, true);
+      if (reduced.matches) applyPanelsClass(true);
     });
 
-    // Initial state on page load (respects direct external #hash links like /#descargar)
     if (reduced.matches) {
-      applyP(1, true);
+      applyPanelsClass(true);
     } else if (desktopMq.matches) {
       const hashIdx = location.hash in anchorToSlide ? anchorToSlide[location.hash] : null;
       if (hashIdx !== null && hashIdx > 0) {
@@ -569,6 +562,30 @@
       };
     });
 
+    const dom = {
+      gear: $('demo-gear'),
+      rpm: $('demo-rpm'),
+      speed: $('demo-speed'),
+      rpmFill: $('demo-rpm-fill'),
+      gTotal: $('demo-g-total'),
+      gLat: $('demo-g-lat'),
+      gLon: $('demo-g-lon'),
+      gDot: $('demo-g-dot'),
+      steerWheel: $('demo-steer-wheel'),
+      steerVal: $('demo-steer-val'),
+      throttleBar: $('demo-throttle-bar'),
+      throttleVal: $('demo-throttle-val'),
+      brakeBar: $('demo-brake-bar'),
+      brakeVal: $('demo-brake-val'),
+      th4: $('cmp-val-th-4'),
+      br4: $('cmp-val-br-4'),
+      th5: $('cmp-val-th-5'),
+      br5: $('cmp-val-br-5')
+    };
+    const setText = (el, txt) => { if (el && el.textContent !== txt) el.textContent = txt; };
+    const lastLedStr = new Array(16).fill('');
+    const lastTireHue = new Array(4).fill('');
+
     let shiftMemory = { gear: null, active: false };
     let revSweepState = null;
     let gearDisplayState = null;
@@ -689,45 +706,53 @@
       ledsWrap.classList.toggle('shift-alert', lights.shift);
       for (let i = 0; i < 16; i++) {
         const lvl = lights.levels[i];
-        ledEls[i].classList.toggle('lit', lvl > 0);
-        ledEls[i].style.setProperty('--led-strength', lvl.toFixed(2));
+        const str = lvl.toFixed(2);
+        if (lastLedStr[i] !== str) {
+          lastLedStr[i] = str;
+          ledEls[i].classList.toggle('lit', lvl > 0);
+          ledEls[i].style.setProperty('--led-strength', str);
+        }
       }
 
-      const gearEl = $('demo-gear');
-      gearEl.textContent = gear === 0 ? 'R' : gear === 11 ? 'N' : String(gear);
-      gearEl.dataset.highRpm = ratio > 0.95 ? 'true' : 'false';
-      $('demo-rpm').textContent = Math.round(rpm).toLocaleString('es-MX');
-      $('demo-speed').textContent = String(Math.round(speed));
-      $('demo-rpm-fill').style.transform = `scaleX(${ratio.toFixed(3)})`;
+      setText(dom.gear, gear === 0 ? 'R' : gear === 11 ? 'N' : String(gear));
+      const hiRpm = ratio > 0.95 ? 'true' : 'false';
+      if (dom.gear.dataset.highRpm !== hiRpm) dom.gear.dataset.highRpm = hiRpm;
+      setText(dom.rpm, Math.round(rpm).toLocaleString('es-MX'));
+      setText(dom.speed, String(Math.round(speed)));
+      dom.rpmFill.style.transform = `scaleX(${ratio.toFixed(3)})`;
 
       // G-Force (locked tabular widths)
-      $('demo-g-total').textContent = totG.toFixed(2) + ' G';
-      $('demo-g-lat').textContent = (latG >= 0 ? '+' : '') + latG.toFixed(2) + ' G';
-      $('demo-g-lon').textContent = (lonG >= 0 ? '+' : '') + lonG.toFixed(2) + ' G';
+      setText(dom.gTotal, totG.toFixed(2) + ' G');
+      setText(dom.gLat, (latG >= 0 ? '+' : '') + latG.toFixed(2) + ' G');
+      setText(dom.gLon, (lonG >= 0 ? '+' : '') + lonG.toFixed(2) + ' G');
       const gScale = Math.max(2, totG);
-      $('demo-g-dot').style.transform = `translate(${(latG / gScale * 55).toFixed(1)}px, ${(-lonG / gScale * 55).toFixed(1)}px)`;
+      dom.gDot.style.transform = `translate(${(latG / gScale * 55).toFixed(1)}px, ${(-lonG / gScale * 55).toFixed(1)}px)`;
 
       // Steering + Pedals
       const steer = Math.max(-1, Math.min(1, steerRaw / 127));
-      $('demo-steer-wheel').style.transform = `rotate(${(steer * 135).toFixed(1)}deg)`;
-      $('demo-steer-val').textContent = Math.abs(steer) < 0.01
+      dom.steerWheel.style.transform = `rotate(${(steer * 135).toFixed(1)}deg)`;
+      setText(dom.steerVal, Math.abs(steer) < 0.01
         ? 'Centrado · 0%'
-        : `${steer < 0 ? 'Izq.' : 'Der.'} · ${Math.round(Math.abs(steer) * 100)}%`;
-      $('demo-throttle-bar').style.transform = `scaleX(${Math.max(0, Math.min(1, throttle / 100)).toFixed(3)})`;
-      $('demo-throttle-val').textContent = Math.round(throttle) + '%';
-      $('demo-brake-bar').style.transform = `scaleX(${Math.max(0, Math.min(1, brake / 100)).toFixed(3)})`;
-      $('demo-brake-val').textContent = Math.round(brake) + '%';
+        : `${steer < 0 ? 'Izq.' : 'Der.'} · ${Math.round(Math.abs(steer) * 100)}%`);
+      dom.throttleBar.style.transform = `scaleX(${Math.max(0, Math.min(1, throttle / 100)).toFixed(3)})`;
+      setText(dom.throttleVal, Math.round(throttle) + '%');
+      dom.brakeBar.style.transform = `scaleX(${Math.max(0, Math.min(1, brake / 100)).toFixed(3)})`;
+      setText(dom.brakeVal, Math.round(brake) + '%');
 
       // Tires
       for (let i = 0; i < 4; i++) {
         const temp = sample[13 + i];
         const slip = sample[17 + i];
-        const hue = Math.max(0, Math.min(210, 210 - (temp - 40) / 100 * 210));
+        const hueStr = Math.max(0, Math.min(210, 210 - (temp - 40) / 100 * 210)).toFixed(0);
         const tObj = tireEls[i];
-        tObj.tile.style.setProperty('--tire-color', `hsl(${hue.toFixed(0)} 75% 65%)`);
-        tObj.tile.dataset.slipping = slip > 1 ? 'true' : 'false';
-        tObj.temp.textContent = Math.round(temp) + '°C';
-        tObj.slip.textContent = `Slip ${slip.toFixed(2)}`;
+        if (lastTireHue[i] !== hueStr) {
+          lastTireHue[i] = hueStr;
+          tObj.tile.style.setProperty('--tire-color', `hsl(${hueStr} 75% 65%)`);
+        }
+        const slipFlag = slip > 1 ? 'true' : 'false';
+        if (tObj.tile.dataset.slipping !== slipFlag) tObj.tile.dataset.slipping = slipFlag;
+        setText(tObj.temp, Math.round(temp) + '°C');
+        setText(tObj.slip, `Slip ${slip.toFixed(2)}`);
         tObj.bar.style.transform = `scaleX(${Math.min(1, slip / 2).toFixed(3)})`;
       }
     }
@@ -837,20 +862,32 @@
       hoverEl.hidden = true;
     }
 
+    // Cache canvas layout sizes via ResizeObserver (ZERO getBoundingClientRect calls inside animation loop!)
+    const canvasSizeCache = new WeakMap();
+    function measureCanvas(canvas) {
+      const r = canvas.getBoundingClientRect();
+      if (r.width >= 10 && r.height >= 10) {
+        canvasSizeCache.set(canvas, { w: r.width, h: r.height });
+      }
+    }
     function setupCanvas(canvas) {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width < 10 || rect.height < 10) return null;
+      let sz = canvasSizeCache.get(canvas);
+      if (!sz) {
+        measureCanvas(canvas);
+        sz = canvasSizeCache.get(canvas);
+      }
+      if (!sz || sz.w < 10 || sz.h < 10) return null;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.round(rect.width * dpr);
-      const h = Math.round(rect.height * dpr);
+      const w = Math.round(sz.w * dpr);
+      const h = Math.round(sz.h * dpr);
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
       }
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, rect.width, rect.height);
-      return { ctx, w: rect.width, h: rect.height };
+      ctx.clearRect(0, 0, sz.w, sz.h);
+      return { ctx, w: sz.w, h: sz.h };
     }
 
     function drawMetricChart(canvas, colIdx) {
@@ -1001,23 +1038,23 @@
     }
 
     function paintAll(now = performance.now()) {
-      clockEl.textContent = formatLapClock(elapsed);
+      setText(clockEl, formatLapClock(elapsed));
       if (!scrubbing) timeSlider.value = elapsed.toFixed(2);
 
       const s4 = sampleAt(laps[0].samples, elapsed);
       const s5 = sampleAt(laps[1].samples, elapsed);
       if (s4) {
-        $('cmp-val-th-4').textContent = Math.round(s4[3]) + '%';
-        $('cmp-val-br-4').textContent = Math.round(s4[4]) + '%';
+        setText(dom.th4, Math.round(s4[3]) + '%');
+        setText(dom.br4, Math.round(s4[4]) + '%');
       }
       if (s5) {
-        $('cmp-val-th-5').textContent = Math.round(s5[3]) + '%';
-        $('cmp-val-br-5').textContent = Math.round(s5[4]) + '%';
+        setText(dom.th5, Math.round(s5[3]) + '%');
+        setText(dom.br5, Math.round(s5[4]) + '%');
       }
 
       const ref = referenceLap();
       const refSample = ref.id === 4 ? s4 : s5;
-      mapSpeedEl.textContent = refSample ? `${Math.round(refSample[5])} km/h` : '— km/h';
+      setText(mapSpeedEl, refSample ? `${Math.round(refSample[5])} km/h` : '— km/h');
 
       // Synchronize LEFT LIVE Dashboard to the exact same frame & reference lap!
       paintLiveInstruments(refSample, now);
@@ -1204,24 +1241,62 @@
     });
     $('cmp-map-fit').addEventListener('click', () => { mapZoom = 1; mapPan = [0, 0]; paintAll(); });
 
-    window.addEventListener('resize', () => paintAll(), { passive: true });
+    function refreshAllCanvasSizes() {
+      measureCanvas(mapCanvas);
+      measureCanvas(throttleCanvas);
+      measureCanvas(brakeCanvas);
+      paintAll();
+    }
+    window.addEventListener('resize', refreshAllCanvasSizes, { passive: true });
     if ('ResizeObserver' in window) {
-      const ro = new ResizeObserver(() => paintAll());
+      const ro = new ResizeObserver(entries => {
+        for (const entry of entries) {
+          const cr = entry.contentRect;
+          if (cr.width >= 10 && cr.height >= 10) {
+            canvasSizeCache.set(entry.target, { w: cr.width, h: cr.height });
+          }
+        }
+        if (!perfState.slideTransitioning) paintAll();
+      });
       ro.observe(mapCanvas);
       ro.observe(throttleCanvas);
+      ro.observe(brakeCanvas);
     }
 
+    // Automatically pause/resume videos when scrolling away from slides 0..1 so below-the-fold animations stay 120fps
+    perfState.onVisibilityChange = visible => {
+      if (!visible) {
+        for (const v of vidMap.values()) {
+          if (v && !v.paused) v.pause();
+        }
+      } else {
+        lastTick = performance.now();
+        syncVideos(true);
+        paintAll();
+      }
+    };
+    perfState.onTransitionEnd = () => {
+      syncVideos(false);
+      paintAll();
+    };
+
     // Master clock synchronized across BOTH Left LIVE Dashboard & Right Dual Videos + Charts + Track Map
+    let lastPaintAt = 0;
     function tick(now) {
       requestAnimationFrame(tick);
       const dt = Math.min(0.1, Math.max(0, (now - lastTick) / 1000));
       lastTick = now;
-      if (document.hidden) return;
+      if (document.hidden || !perfState.panelsVisible) return;
+      // Pause canvas/DOM redraws completely during full-page section scrolls
+      if (perfState.slideTransitioning) return;
 
+      const minInterval = perfState.glidingHero ? 50 : 30;
       if (playing && !scrubbing) {
+        if (now - lastPaintAt < minInterval) return;
+        lastPaintAt = now;
+
         let wrapped = false;
         const refVid = vidMap.get(referenceLap().id);
-        // Track master clock from the active playing video when available for 0-drift frame lock
         if (refVid && canSeekVideo(refVid) && !refVid.paused && !refVid.seeking) {
           if (refVid.ended || refVid.currentTime >= winDur - 0.04) {
             elapsed = winStart;
@@ -1238,7 +1313,8 @@
         }
         syncVideos(wrapped);
         paintAll(now);
-      } else if (revSweepState?.active) {
+      } else if (revSweepState?.active && now - lastPaintAt >= 30) {
+        lastPaintAt = now;
         paintAll(now);
       }
     }
