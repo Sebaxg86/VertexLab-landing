@@ -105,7 +105,7 @@
     requestAnimationFrame(snapTop);
   }
 
-  // Scroll-driven cinematic unblur & reveal for the Hero + Dual Stage
+  // One-scroll triggered cinematic reveal with full input lock during transition
   function initHeroScroll() {
     const hero = document.getElementById('inicio');
     const cue = document.getElementById('hero-scroll-cue');
@@ -114,56 +114,230 @@
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const desktopMq = matchMedia('(min-width: 1081px)');
-    let raf = 0;
 
-    function easeOutCubic(t) {
-      return 1 - Math.pow(1 - t, 3);
+    let stage = 'hero'; // 'hero' (p=0) | 'panels' (p=1)
+    let currentP = 0;
+    let isAnimating = false;
+    let unlockAt = 0;
+    let animRaf = 0;
+    let mobileRaf = 0;
+    let lastNonZeroScrollAt = 0;
+    let touchStartY = 0;
+
+    function easeOutQuart(t) {
+      return 1 - Math.pow(1 - t, 4);
     }
 
-    function update() {
-      raf = 0;
-      if (reduced.matches) {
-        hero.style.setProperty('--p', '1');
-        hero.classList.add('is-revealed');
-        return;
+    function applyP(p) {
+      currentP = p;
+      hero.style.setProperty('--p', p.toFixed(4));
+      hero.classList.toggle('is-revealed', p > 0.72);
+    }
+
+    function snapState(nextStage) {
+      if (animRaf) {
+        cancelAnimationFrame(animRaf);
+        animRaf = 0;
+      }
+      stage = nextStage;
+      isAnimating = false;
+      unlockAt = 0;
+      applyP(nextStage === 'panels' ? 1 : 0);
+    }
+
+    function animateTo(nextStage) {
+      if (isAnimating || stage === nextStage) return;
+      stage = nextStage;
+      isAnimating = true;
+
+      const from = currentP;
+      const to = nextStage === 'panels' ? 1 : 0;
+      const duration = nextStage === 'panels' ? 860 : 760;
+      const startTime = performance.now();
+      // Keep scroll input locked through the animation + short inertia guard
+      unlockAt = startTime + duration + 160;
+
+      if (window.scrollY > 0) {
+        try {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        } catch {
+          window.scrollTo(0, 0);
+        }
       }
 
+      function tick(now) {
+        const elapsed = now - startTime;
+        const t = Math.max(0, Math.min(1, elapsed / duration));
+        const val = from + (to - from) * easeOutQuart(t);
+        applyP(val);
+
+        if (t < 1) {
+          animRaf = requestAnimationFrame(tick);
+        } else {
+          animRaf = 0;
+          applyP(to);
+          const remaining = Math.max(0, unlockAt - performance.now());
+          if (remaining > 0) {
+            setTimeout(() => { isAnimating = false; }, remaining);
+          } else {
+            isAnimating = false;
+          }
+        }
+      }
+
+      animRaf = requestAnimationFrame(tick);
+    }
+
+    function isLocked() {
+      return isAnimating || performance.now() < unlockAt;
+    }
+
+    function updateMobile() {
+      mobileRaf = 0;
+      if (reduced.matches) {
+        snapState('panels');
+        return;
+      }
       if (desktopMq.matches) {
-        const rect = hero.getBoundingClientRect();
-        const stickyH = Math.max(1, window.innerHeight - 74);
-        const runway = Math.max(1, hero.offsetHeight - stickyH);
-        const scrolled = Math.max(0, -rect.top);
-        // Complete unblur in first 68% of the runway, leaving 32% breathing hold zone
-        const raw = Math.max(0, Math.min(1, scrolled / (runway * 0.68)));
-        const p = easeOutCubic(raw);
-        hero.style.setProperty('--p', p.toFixed(4));
-        hero.classList.toggle('is-revealed', p > 0.72);
-      } else if (dual) {
+        if (window.scrollY > 8) {
+          lastNonZeroScrollAt = performance.now();
+          if (stage === 'hero' && !isAnimating) snapState('panels');
+        }
+        return;
+      }
+      if (dual) {
         const dRect = dual.getBoundingClientRect();
         const vh = window.innerHeight || 800;
         const raw = Math.max(0, Math.min(1, (vh - dRect.top) / (vh * 0.42)));
-        hero.style.setProperty('--mp', easeOutCubic(raw).toFixed(4));
+        hero.style.setProperty('--mp', (1 - Math.pow(1 - raw, 3)).toFixed(4));
         hero.classList.add('is-revealed');
       }
     }
 
-    function schedule() {
-      if (!raf) raf = requestAnimationFrame(update);
+    // Intercept desktop mouse wheel / trackpad scrolls
+    window.addEventListener('wheel', e => {
+      if (reduced.matches || !desktopMq.matches) return;
+
+      // Ignore ALL scroll events until the triggered animation finishes
+      if (isLocked()) {
+        e.preventDefault();
+        return;
+      }
+
+      const dy = e.deltaY;
+      if (Math.abs(dy) < 2) return;
+
+      if (stage === 'hero' && window.scrollY <= 12) {
+        if (dy > 0) {
+          e.preventDefault();
+          animateTo('panels');
+        } else {
+          e.preventDefault();
+        }
+        return;
+      }
+
+      // Allow returning to full-screen Hero when scrolling UP cleanly from top
+      if (stage === 'panels' && window.scrollY <= 2 && dy < 0) {
+        if (performance.now() - lastNonZeroScrollAt > 360) {
+          e.preventDefault();
+          animateTo('hero');
+        }
+      }
+    }, { passive: false });
+
+    // Intercept touch swipes on touch-enabled desktop/hybrid laptops
+    window.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', e => {
+      if (reduced.matches || !desktopMq.matches || e.touches.length !== 1) return;
+      if (isLocked()) {
+        e.preventDefault();
+        return;
+      }
+      const dy = touchStartY - e.touches[0].clientY;
+      if (stage === 'hero' && window.scrollY <= 12 && dy > 14) {
+        e.preventDefault();
+        animateTo('panels');
+      } else if (stage === 'panels' && window.scrollY <= 2 && dy < -18 && performance.now() - lastNonZeroScrollAt > 360) {
+        e.preventDefault();
+        animateTo('hero');
+      }
+    }, { passive: false });
+
+    // Intercept keyboard scroll keys while on Hero or during animation
+    window.addEventListener('keydown', e => {
+      if (reduced.matches || !desktopMq.matches) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      const downKeys = ['ArrowDown', 'PageDown', ' '];
+      const upKeys = ['ArrowUp', 'PageUp'];
+      const isDown = downKeys.includes(e.key) && !(e.key === ' ' && e.shiftKey);
+      const isUp = upKeys.includes(e.key) || (e.key === ' ' && e.shiftKey);
+      if (!isDown && !isUp) return;
+
+      if (isLocked()) {
+        e.preventDefault();
+        return;
+      }
+
+      if (stage === 'hero' && window.scrollY <= 12 && isDown) {
+        e.preventDefault();
+        animateTo('panels');
+      } else if (stage === 'panels' && window.scrollY <= 2 && isUp && performance.now() - lastNonZeroScrollAt > 360) {
+        e.preventDefault();
+        animateTo('hero');
+      }
+    });
+
+    // If user clicks an in-page anchor (#descargar, #experiencia, etc.), immediately unlock Hero
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', () => {
+        const href = link.getAttribute('href');
+        if (!href || href === '#') return;
+        if (desktopMq.matches && !reduced.matches && href !== '#inicio') {
+          snapState('panels');
+        }
+      });
+    });
+
+    function scheduleMobile() {
+      if (!mobileRaf) mobileRaf = requestAnimationFrame(updateMobile);
     }
 
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
-    desktopMq.addEventListener('change', schedule);
-    reduced.addEventListener('change', schedule);
-    update();
+    window.addEventListener('scroll', scheduleMobile, { passive: true });
+    window.addEventListener('resize', scheduleMobile, { passive: true });
+    desktopMq.addEventListener('change', () => {
+      if (!desktopMq.matches) {
+        isAnimating = false;
+        unlockAt = 0;
+        scheduleMobile();
+      } else if (window.scrollY > 8) {
+        snapState('panels');
+      } else {
+        snapState('hero');
+      }
+    });
+    reduced.addEventListener('change', () => {
+      if (reduced.matches) snapState('panels');
+    });
+
+    // Initialize state based on starting scroll position (e.g., direct visit to #descargar)
+    if (reduced.matches || (desktopMq.matches && window.scrollY > 8)) {
+      snapState('panels');
+    } else if (desktopMq.matches) {
+      snapState('hero');
+    } else {
+      updateMobile();
+    }
 
     if (cue) {
       cue.addEventListener('click', () => {
-        if (desktopMq.matches) {
-          const stickyH = Math.max(1, window.innerHeight - 74);
-          const runway = Math.max(1, hero.offsetHeight - stickyH);
-          const targetY = hero.offsetTop + Math.round(runway * 0.74);
-          window.scrollTo({ top: targetY, behavior: reduced.matches ? 'auto' : 'smooth' });
+        if (desktopMq.matches && !reduced.matches) {
+          animateTo('panels');
         } else if (dual) {
           dual.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
         }
