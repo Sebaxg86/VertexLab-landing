@@ -870,23 +870,30 @@
     }
     const mapCenter = [(xmin + xmax) / 2, (zmin + zmax) / 2];
 
-    // Preload both tiny MP4s as in-memory Blob URLs so seeking/pausing/scrubbing is ALWAYS 100% instant & frame-accurate
-    // (even on servers without HTTP 206 Range support like local python http.server!)
-    for (const lap of laps) {
-      const v = vidMap.get(lap.id);
-      if (!v) continue;
-      v.muted = true;
-      v.defaultMuted = true;
-      fetch(lap.video)
-        .then(r => r.ok ? r.blob() : null)
-        .then(blob => {
-          v.src = blob ? URL.createObjectURL(blob) : lap.video;
-          v.load();
-        })
-        .catch(() => {
-          v.src = lap.video;
-          v.load();
-        });
+    // Preload both tiny MP4s as in-memory Blob URLs slightly after Hero first paint
+    // so LCP (fonts, FH6 logo, hero headline) gets 100% initial bandwidth on slower networks!
+    function loadShowcaseVideos() {
+      for (const lap of laps) {
+        const v = vidMap.get(lap.id);
+        if (!v) continue;
+        v.muted = true;
+        v.defaultMuted = true;
+        fetch(lap.video)
+          .then(r => r.ok ? r.blob() : null)
+          .then(blob => {
+            v.src = blob ? URL.createObjectURL(blob) : lap.video;
+            v.load();
+          })
+          .catch(() => {
+            v.src = lap.video;
+            v.load();
+          });
+      }
+    }
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(loadShowcaseVideos, { timeout: 350 });
+    } else {
+      setTimeout(loadShowcaseVideos, 250);
     }
 
     function activeLaps() {

@@ -5,14 +5,63 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>VertexLab — Telemetría real y análisis para Forza Horizon 6</title>
   <meta name="description" content="Software de telemetría real para Forza Horizon 6: tablero LIVE en segundo monitor, grabación automática con OBS, biblioteca privada en Google Drive y visor web para escritorio y móvil.">
+  <meta name="robots" content="index, follow">
+  <meta name="author" content="Sebastián Cháirez">
   <meta name="theme-color" content="#08080a">
+  <link rel="canonical" href="https://vertexlab.racing/">
+  <meta property="og:site_name" content="VertexLab">
+  <meta property="og:locale" content="es_MX">
   <meta property="og:title" content="VertexLab — Telemetría real y análisis para Forza Horizon 6">
   <meta property="og:description" content="Tablero LIVE en tiempo real, grabación automática con OBS, biblioteca privada en Google Drive y visor web para Forza Horizon 6.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vertexlab.racing/">
+  <meta property="og:image" content="https://vertexlab.racing/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="VertexLab — Telemetría en tiempo real y análisis de cada vuelta para Forza Horizon 6">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="VertexLab — Telemetría real y análisis para Forza Horizon 6">
+  <meta name="twitter:description" content="Tablero LIVE en segundo monitor, grabación OBS sincronizada, Google Drive privado y visor web/móvil para Forza Horizon 6.">
+  <meta name="twitter:image" content="https://vertexlab.racing/assets/og-card.png">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
   <link rel="shortcut icon" href="assets/favicon.ico">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="preload" href="assets/font-racing-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/font-racing-numbers.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fh6-logo.svg" as="image">
+  <link rel="preload" href="assets/live-night-track.webp" as="image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "VertexLab",
+          "url": "https://vertexlab.racing/",
+          "inLanguage": "es"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "VertexLab",
+          "applicationCategory": "GameApplication",
+          "operatingSystem": "Windows 10, Windows 11, Web",
+          "softwareVersion": "0.2.13",
+          "url": "https://vertexlab.racing/",
+          "image": "https://vertexlab.racing/assets/og-card.png",
+          "description": "Telemetría en tiempo real para Forza Horizon 6 con tablero LIVE en segundo monitor, grabación sincronizada con OBS, biblioteca privada en Google Drive y visor web y móvil.",
+          "author": {
+            "@type": "Person",
+            "name": "Sebastián Cháirez"
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        }
+      ]
+    }
+  </script>
   <script>
     (function () {
       var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
@@ -466,9 +515,9 @@
                 <div class="exp-lane">
                   <span class="exp-lane-lbl">VIDEO</span>
                   <div class="exp-lane-track exp-lane-video">
-                    <span class="exp-clip exp-clip--a"><img src="assets/exp-cockpit.webp" alt="" loading="lazy"><em>TRAMO 1</em></span>
+                    <span class="exp-clip exp-clip--a"><img src="assets/exp-cockpit.webp" alt="" loading="lazy" decoding="async" width="540" height="352"><em>TRAMO 1</em></span>
                     <span class="exp-pause-gap">PAUSA</span>
-                    <span class="exp-clip exp-clip--b"><img src="assets/exp-cockpit-2.webp" alt="" loading="lazy"><em>TRAMO 2</em></span>
+                    <span class="exp-clip exp-clip--b"><img src="assets/exp-cockpit-2.webp" alt="" loading="lazy" decoding="async" width="540" height="352"><em>TRAMO 2</em></span>
                   </div>
                 </div>
 
@@ -530,7 +579,7 @@
 
               <div class="exp-stream-player">
                 <div class="exp-sp-frame">
-                  <img src="assets/exp-cockpit-2.webp" alt="" loading="lazy">
+                  <img src="assets/exp-cockpit-2.webp" alt="" loading="lazy" decoding="async" width="540" height="352">
                   <span class="exp-sp-badge">STREAM</span>
                 </div>
                 <div class="exp-sp-bar">
@@ -556,8 +605,8 @@
                   <span>app.vertexlab.racing</span>
                 </div>
                 <div class="exp-dm-videos">
-                  <img src="assets/exp-cockpit.webp" alt="" loading="lazy">
-                  <img src="assets/exp-cockpit-2.webp" alt="" loading="lazy">
+                  <img src="assets/exp-cockpit.webp" alt="" loading="lazy" decoding="async" width="540" height="352">
+                  <img src="assets/exp-cockpit-2.webp" alt="" loading="lazy" decoding="async" width="540" height="352">
                 </div>
                 <div class="exp-dm-charts">
                   <svg class="exp-dm-wave" viewBox="0 0 160 36" preserveAspectRatio="none">
@@ -576,7 +625,7 @@
               <div class="exp-phone-mock">
                 <span class="exp-phone-notch"></span>
                 <div class="exp-phone-vid">
-                  <img src="assets/exp-cockpit.webp" alt="" loading="lazy">
+                  <img src="assets/exp-cockpit.webp" alt="" loading="lazy" decoding="async" width="540" height="352">
                   <span>V5 · BEST</span>
                 </div>
                 <svg class="exp-phone-wave" viewBox="0 0 80 28" preserveAspectRatio="none">
@@ -1080,7 +1129,7 @@
     </div>
   </div>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>

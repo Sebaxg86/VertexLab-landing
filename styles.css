@@ -1,11 +1,15 @@
 @font-face {
   font-family: 'RaceDisplay';
-  src: url('assets/font-racing-display.ttf') format('truetype');
+  src:
+    url('assets/font-racing-display.woff2') format('woff2'),
+    url('assets/font-racing-display.ttf') format('truetype');
   font-display: swap;
 }
 @font-face {
   font-family: 'RaceNumbers';
-  src: url('assets/font-racing-numbers.ttf') format('truetype');
+  src:
+    url('assets/font-racing-numbers.woff2') format('woff2'),
+    url('assets/font-racing-numbers.ttf') format('truetype');
   font-display: swap;
 }
 
