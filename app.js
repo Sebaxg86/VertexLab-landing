@@ -158,6 +158,11 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const desktopMq = matchMedia('(min-width: 1081px)');
 
+    function syncDeckScrollbar() {
+      document.documentElement.classList.toggle('is-deck', desktopMq.matches && !reduced.matches);
+    }
+    syncDeckScrollbar();
+
     let slideIndex = 0; // 0..5
     let isAnimating = false;
     let unlockAt = 0;
@@ -473,6 +478,7 @@
       if (desktopMq.matches) {
         if (isAnimating) return;
         const detected = detectCurrentSlide();
+        const targetY = slideTop(detected);
         if (detected !== slideIndex) {
           const prevSlide = slideIndex;
           slideIndex = detected;
@@ -482,6 +488,10 @@
           updateActiveNav(slideIndex);
           revealSlide(slideIndex);
           updatePanelsActivity();
+        }
+        // Prevent any stray programmatic/focus/find scroll from stopping halfway between two slides
+        if (Math.abs(window.scrollY - targetY) > 2) {
+          instantScrollY(targetY);
         }
         return;
       }
@@ -496,6 +506,13 @@
         applyPanelsClass(true);
       }
     }
+
+    // Block middle-mouse auto-scroll drag on desktop slide deck
+    window.addEventListener('mousedown', e => {
+      if (e.button === 1 && desktopMq.matches && !reduced.matches) {
+        e.preventDefault();
+      }
+    });
 
     window.addEventListener('wheel', e => {
       if (perfState.modalOpen) return;
@@ -618,6 +635,7 @@
     }
 
     desktopMq.addEventListener('change', () => {
+      syncDeckScrollbar();
       if (!desktopMq.matches) {
         isAnimating = false;
         perfState.slideTransitioning = false;
@@ -630,6 +648,7 @@
       }
     });
     reduced.addEventListener('change', () => {
+      syncDeckScrollbar();
       if (reduced.matches) {
         applyPanelsClass(true);
         syncChoreoSlides(slideIndex, slideIndex, false);

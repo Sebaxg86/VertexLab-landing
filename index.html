@@ -24,6 +24,10 @@
         window.scrollTo(0, 0);
       }
       var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var desktop = window.matchMedia && window.matchMedia('(min-width: 1081px)').matches;
+      if (desktop && !reduced) {
+        document.documentElement.classList.add('is-deck');
+      }
       if (atTop && !reduced) {
         document.documentElement.classList.add('hero-boot');
         setTimeout(function () {
@@ -993,7 +997,7 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <span>© <span data-text="year">2026</span> VertexLab · vertexlab.racing</span>
+          <span>© <span data-text="year">2026</span> VertexLab · Desarrollado por <strong class="footer-dev">Sebastián Cháirez</strong> · vertexlab.racing</span>
           <span>Proyecto independiente sin afiliación con Microsoft, Xbox Game Studios ni Playground Games.</span>
         </div>
       </div>

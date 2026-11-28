@@ -45,6 +45,28 @@ body {
   overflow-x: clip;
   line-height: 1.55;
 }
+/* Lock native scrollbar on desktop slide deck so visitors cannot drag halfway between screens */
+@media (min-width: 1081px) {
+  html.is-deck {
+    overflow-y: hidden;
+    overscroll-behavior: none;
+    scrollbar-width: none;
+  }
+  html.is-deck::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  html.is-deck body {
+    padding-top: var(--nav-h);
+  }
+  html.is-deck .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+}
 img, svg, video, canvas { display: block; max-width: 100%; }
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -4962,6 +4984,10 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   padding-top: 22px;
   font-size: 12.5px;
   color: #837380;
+}
+.footer-dev {
+  color: #e4d4df;
+  font-weight: 600;
 }
 
 /* Legal Pages (/privacy, /terms) */
