@@ -353,12 +353,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   align-items: stretch;
-  height: clamp(436px, 60vh, 620px);
+  height: clamp(446px, 61vh, 630px);
   filter: blur(calc((1 - var(--p)) * 13px)) brightness(calc(.74 + var(--p) * .26)) saturate(calc(1.22 - var(--p) * .22));
   opacity: calc(.84 + var(--p) * .16);
   transform: translateY(calc((1 - var(--p)) * -10vh)) scale(calc(1.07 - var(--p) * .07));
   transform-origin: center center;
   will-change: transform, filter, opacity;
+}
+/* Drop GPU filter & will-change once settled at p=1 so hardware videos + canvases never flash borders */
+.hero-cinematic.is-settled .dual-stage {
+  filter: none;
+  opacity: 1;
+  transform: none;
+  will-change: auto;
 }
 
 /* Layer 2: Protective radial vignette behind Hero headline at p=0 (lets blurred live telemetry glow through edges) */
@@ -827,14 +834,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .compact-performance b { min-width: 18px; padding: 2px 4px; }
 .compact-performance > span { padding: 2px 5px; }
 
-/* Left Panel: Authentic LIVE 4-Instrument Grid */
+/* Left Panel: Authentic LIVE 4-Instrument Grid (taller MOTOR + full-bleed TIRES) */
 .demo-live-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.38fr;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: 1fr 1fr 1.44fr;
+  grid-template-rows: minmax(0, 1.06fr) minmax(0, 1fr);
   gap: 7px;
   flex: 1;
   min-height: 0;
+}
+.stage-shell--live.is-scrubbing #demo-steer-wheel,
+.stage-shell--live.is-scrubbing .demo-g-dot,
+.stage-shell--live.is-scrubbing .demo-rpm-bar i,
+.stage-shell--live.is-scrubbing .demo-pedal-track i,
+.stage-shell--live.is-scrubbing .demo-tire .t-bar i {
+  transition: none;
 }
 /* Authentic Chamfered Instrument Bezels copied from VertexLab home.css */
 .demo-card {
@@ -878,21 +892,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
   color: #8f8896;
 }
 
-/* MOTOR (Authentic LIVE rev-instrument + shift-alert blue strobe + sweep) */
+/* MOTOR (Authentic LIVE rev-instrument — taller & prominent like VertexLab LIVE) */
 .demo-motor {
   grid-column: 1 / -1;
   border-top: 2px solid #97313b;
-  padding: 8px 16px 7px;
-  gap: 5px;
+  padding: 10px 18px 9px;
+  justify-content: space-between;
+  gap: 6px;
 }
-.demo-motor h3 { text-align: center; }
+.demo-motor h3 { text-align: center; font-size: 12px; }
 .demo-leds {
   display: grid;
   grid-template-columns: repeat(16, 1fr);
   gap: 4px;
 }
 .demo-leds i {
-  height: 9px;
+  height: 11px;
   border-radius: 2px;
   background: #293a4c;
   transition: background 60ms, box-shadow 60ms, opacity 90ms linear;
@@ -921,28 +936,30 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 .demo-motor-main {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(22px, 3vw, 44px);
-  padding: 1px 0;
+  gap: clamp(28px, 3.6vw, 56px);
+  min-height: 0;
 }
 .demo-gear-wrap {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-inline: 5px;
+  padding-inline: 6px;
 }
 .demo-gear {
   position: relative;
   isolation: isolate;
+  display: block;
   inline-size: 2ch;
   text-align: center;
   font-family: var(--font-ui);
-  font-size: clamp(46px, 5.6vh, 66px);
+  font-size: clamp(58px, 8.2vh, 98px);
   font-weight: 700;
-  line-height: .94;
+  line-height: .92;
   color: #f2fff9;
   font-variant-numeric: tabular-nums;
 }
@@ -952,25 +969,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: absolute;
   inset-block: .02em;
   left: 50%;
-  width: 2.3ch;
+  width: 2.35ch;
   transform: translateX(-50%) skewX(-16deg);
   z-index: -1;
   border: 1px solid #9c2c40;
   border-top-color: #ef576c;
-  border-radius: 7px;
+  border-radius: 8px;
   background: linear-gradient(145deg, #36121a70, transparent 55%, #35111964);
-  box-shadow: inset 0 0 12px #ff385224, 0 0 9px #ff38521f;
+  box-shadow: inset 0 0 14px #ff385224, 0 0 9px #ff38521f;
 }
 .demo-gear-wrap small {
-  margin-top: 4px;
+  margin-top: 5px;
   font-family: var(--font-ui);
-  font-size: 8px;
-  letter-spacing: 2.2px;
+  font-size: 8.5px;
+  letter-spacing: 2.4px;
   color: #8a9691;
 }
 .demo-motor-divider {
   width: 1px;
-  height: clamp(48px, 6.4vh, 68px);
+  height: clamp(62px, 9.2vh, 98px);
   transform: skewX(-16deg);
   background: linear-gradient(transparent, #89535e 25%, #70434c 75%, transparent);
 }
@@ -978,45 +995,48 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: grid;
   grid-template-columns: minmax(6ch, 1fr) auto;
   align-items: baseline;
-  column-gap: 6px;
-  row-gap: 0;
+  column-gap: 7px;
+  row-gap: 2px;
 }
 .demo-rpm {
+  display: inline-block;
   inline-size: 6ch;
   justify-self: end;
   text-align: right;
   font-family: var(--font-ui);
-  font-size: clamp(16px, 2vh, 21px);
+  font-size: clamp(18px, 2.3vh, 25px);
   font-weight: 600;
   color: #b4f1db;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .demo-rpm-unit {
   font-family: var(--font-ui);
-  font-size: 9px;
-  letter-spacing: 1.2px;
+  font-size: 9.5px;
+  letter-spacing: 1.3px;
   color: #8f9bb0;
 }
 .demo-speed-line {
   grid-column: 1 / -1;
   display: flex;
   align-items: baseline;
-  gap: 7px;
+  gap: 8px;
 }
 .demo-speed {
+  display: inline-block;
   inline-size: 3ch;
   text-align: right;
   font-family: var(--font-ui);
-  font-size: clamp(44px, 5.4vh, 62px);
+  font-size: clamp(54px, 7.6vh, 92px);
   font-weight: 700;
-  line-height: .94;
-  letter-spacing: -2px;
+  line-height: .92;
+  letter-spacing: -2.5px;
   color: #fff;
   font-variant-numeric: tabular-nums;
 }
 .demo-speed-line small {
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 13px;
   color: #a4b5af;
 }
 .demo-rpm-bar {
@@ -1024,6 +1044,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: #26394d;
   border-radius: 3px;
   overflow: hidden;
+  flex-shrink: 0;
 }
 .demo-rpm-bar i {
   display: block;
@@ -1037,13 +1058,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .demo-rpm-scale {
   text-align: center;
   font-family: var(--font-ui);
-  font-size: 8.5px;
+  font-size: 9px;
   color: #7f8c88;
   letter-spacing: .3px;
   line-height: 1;
+  flex-shrink: 0;
 }
 
-/* FUERZAS G (Authentic VertexLab G-Force Radar) */
+/* FUERZAS G (Authentic VertexLab G-Force Radar — locked tabular widths) */
 .demo-g-wrap {
   flex: 1;
   min-height: 0;
@@ -1054,8 +1076,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   gap: 2px;
 }
 .demo-g-wrap svg {
-  width: clamp(72px, 11vh, 110px);
-  height: clamp(72px, 11vh, 110px);
+  width: clamp(66px, 9.6vh, 102px);
+  height: clamp(66px, 9.6vh, 102px);
   max-height: 100%;
 }
 .demo-g-ring { fill: none; stroke: #3c353f; stroke-width: 1.1; }
@@ -1067,8 +1089,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: transform 70ms linear;
 }
 .demo-g-total {
+  display: block;
+  inline-size: 7ch;
+  text-align: center;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   color: #f0b0b9;
   font-variant-numeric: tabular-nums;
@@ -1077,7 +1102,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .demo-g-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5px;
+  gap: 4px;
   flex-shrink: 0;
 }
 .demo-g-cards span {
@@ -1091,30 +1116,34 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 2px;
   font-family: var(--font-ui);
   font-size: 7.5px;
-  letter-spacing: .4px;
+  letter-spacing: .3px;
   color: #b19eab;
   text-transform: uppercase;
+  min-width: 0;
 }
 .demo-g-cards b {
-  font-size: 11px;
+  display: inline-block;
+  inline-size: 7.5ch;
+  text-align: center;
+  font-size: 10.5px;
   color: #f4eef2;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/* DIRECCIÓN (Authentic Tabler metallic wheel + continuous neon pedal bars) */
+/* DIRECCIÓN (Authentic Tabler metallic wheel + locked zero-jitter labels & pedal bars) */
 .demo-steer-wrap {
   flex: 1;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 16px;
   align-items: center;
-  justify-content: center;
+  justify-items: center;
   gap: 2px;
 }
 .demo-steer-wrap svg {
-  width: clamp(68px, 10.2vh, 102px);
-  height: clamp(68px, 10.2vh, 102px);
+  width: clamp(62px, 9.2vh, 96px);
+  height: clamp(62px, 9.2vh, 96px);
   max-height: 100%;
   filter: drop-shadow(0 4px 8px #0009);
 }
@@ -1126,11 +1155,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: transform 70ms linear;
 }
 .demo-steer-val {
+  display: block;
+  width: 100%;
+  height: 16px;
+  line-height: 16px;
+  text-align: center;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 10.5px;
   color: #e5b6be;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  overflow: hidden;
 }
 .demo-pedals {
   display: flex;
@@ -1140,7 +1175,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .demo-pedal {
   display: grid;
-  grid-template-columns: 31px 1fr 27px;
+  grid-template-columns: 31px minmax(0, 1fr) 32px;
   align-items: center;
   gap: 5px;
   font-family: var(--font-ui);
@@ -1165,28 +1200,34 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .demo-pedal--throttle i { background: #59e2ba; box-shadow: 0 0 8px #59e2ba; }
 .demo-pedal--brake i { background: #f77d94; box-shadow: 0 0 8px #f77d94; }
 .demo-pedal output {
+  display: block;
+  inline-size: 4ch;
+  justify-self: end;
   text-align: right;
   color: #eee7ed;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-/* NEUMÁTICOS (Authentic racing tire SVG tiles with slip threshold & alert state) */
+/* NEUMÁTICOS (Full-height racing tire tiles filling the card cleanly, zero text jitter) */
 .demo-tires {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 5px;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
   flex: 1;
   min-height: 0;
 }
 .demo-tire {
   --tire-color: #63c5e6;
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  grid-template-rows: auto auto auto 4px;
-  gap: 1px 5px;
+  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto 5px;
+  gap: 2px 7px;
   align-items: center;
-  padding: 5px 6px;
+  align-content: stretch;
+  padding: 6px 7px;
+  height: 100%;
   background: #151519;
   border: 1px solid #33333c;
   border-radius: 3px;
@@ -1201,8 +1242,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .demo-tire svg {
   grid-column: 1;
   grid-row: 1 / 4;
-  width: 20px;
-  height: clamp(32px, 5vh, 46px);
+  width: 24px;
+  height: clamp(36px, 5.8vh, 56px);
+  align-self: center;
   color: var(--tire-color);
   transition: color .15s;
 }
@@ -1216,26 +1258,32 @@ button { font: inherit; color: inherit; cursor: pointer; }
   grid-column: 2;
   grid-row: 1;
   font-family: var(--font-ui);
-  font-size: 8.5px;
+  font-size: 9px;
   color: #aaa2ae;
   line-height: 1;
 }
 .demo-tire .t-temp {
   grid-column: 2;
   grid-row: 2;
+  display: block;
+  inline-size: 4.5ch;
   font-family: var(--font-ui);
-  font-size: clamp(14px, 1.9vh, 19px);
+  font-size: clamp(16px, 2.3vh, 24px);
   font-weight: 600;
   color: var(--tire-color);
   line-height: 1;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .demo-tire .t-slip {
   grid-column: 2;
   grid-row: 3;
+  display: block;
+  width: 100%;
   font-family: var(--font-ui);
-  font-size: 8.5px;
+  font-size: 9.5px;
   color: #c8b8c4;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1246,7 +1294,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: relative;
   grid-column: 1 / -1;
   grid-row: 4;
-  height: 4px;
+  height: 5px;
   background: #302b32;
   overflow: hidden;
 }
@@ -1426,6 +1474,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   object-fit: cover;
   object-position: center 54%;
   display: block;
+  transform: translateZ(0);
 }
 .cmp-video-label {
   position: absolute;
@@ -1513,6 +1562,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   gap: 4px;
   color: #f3e8ef;
 }
+.cmp-val output {
+  display: inline-block;
+  inline-size: 4.2ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .cmp-val i {
   width: 6px;
   height: 6px;
@@ -1547,6 +1603,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   gap: 3px;
 }
 .cmp-reading-badge {
+  display: inline-block;
+  inline-size: 8.5ch;
+  text-align: right;
   padding: 2px 5px;
   border: 1px solid #7a3444;
   background: #351922;
@@ -1672,7 +1731,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
-#cmp-clock { color: #f4e6ee; font-weight: 600; }
+#cmp-clock {
+  display: inline-block;
+  inline-size: 8.2ch;
+  color: #f4e6ee;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 .mini-timeline-times span:nth-child(2) {
   font-size: 8.5px;
   letter-spacing: 1px;

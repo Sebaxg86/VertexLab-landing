@@ -113,10 +113,11 @@
       return 1 - Math.pow(1 - t, 4);
     }
 
-    function applyP(p) {
+    function applyP(p, settled = false) {
       currentP = p;
       hero.style.setProperty('--p', p.toFixed(4));
       hero.classList.toggle('is-revealed', p > 0.72);
+      hero.classList.toggle('is-settled', settled && p >= 0.999);
     }
 
     function snapState(nextStage) {
@@ -127,13 +128,14 @@
       stage = nextStage;
       isAnimating = false;
       unlockAt = 0;
-      applyP(nextStage === 'panels' ? 1 : 0);
+      applyP(nextStage === 'panels' ? 1 : 0, nextStage === 'panels');
     }
 
     function animateTo(nextStage) {
       if (isAnimating || stage === nextStage) return;
       stage = nextStage;
       isAnimating = true;
+      hero.classList.remove('is-settled');
 
       const from = currentP;
       const to = nextStage === 'panels' ? 1 : 0;
@@ -153,13 +155,13 @@
         const elapsed = now - startTime;
         const t = Math.max(0, Math.min(1, elapsed / duration));
         const val = from + (to - from) * easeOutQuart(t);
-        applyP(val);
+        applyP(val, false);
 
         if (t < 1) {
           animRaf = requestAnimationFrame(tick);
         } else {
           animRaf = 0;
-          applyP(to);
+          applyP(to, nextStage === 'panels');
           const remaining = Math.max(0, unlockAt - performance.now());
           if (remaining > 0) {
             setTimeout(() => { isAnimating = false; }, remaining);
@@ -193,8 +195,10 @@
         const dRect = dual.getBoundingClientRect();
         const vh = window.innerHeight || 800;
         const raw = Math.max(0, Math.min(1, (vh - dRect.top) / (vh * 0.42)));
-        hero.style.setProperty('--mp', (1 - Math.pow(1 - raw, 3)).toFixed(4));
+        const eased = 1 - Math.pow(1 - raw, 3);
+        hero.style.setProperty('--mp', eased.toFixed(4));
         hero.classList.add('is-revealed');
+        hero.classList.toggle('is-settled', eased >= 0.99);
       }
     }
 
@@ -359,8 +363,8 @@
       const progress = active ? 1 - Math.pow(1 - elapsed / 220, 3) : 1;
       return { gear, started: active ? started : null, active, ratio: ratio * progress };
     },
-    gearDisplay(prev, gear, now) {
-      if (!prev || gear !== 11 || prev.gear === null || prev.gear === 11) {
+    gearDisplay(prev, gear, now, activePlay) {
+      if (!activePlay || !prev || gear !== 11 || prev.gear === null || prev.gear === 11) {
         return { gear, pendingSince: null };
       }
       const pendingSince = prev.pendingSince ?? now;
@@ -379,18 +383,25 @@
   }
 
   // =========================================================================
-  // LEFT PANEL: AUTHENTIC VERTEXLAB LIVE SHOWCASE (from 2022 Toyota GR86.vrtx)
+  // UNIFIED SYNCHRONIZED SHOWCASE: LEFT LIVE + RIGHT ANALYSIS LITE (1:02–1:09)
   // =========================================================================
-  function initLiveShowcase(data) {
+  function initUnifiedShowcase(data) {
+    const laps = data?.compare?.laps;
     const ledsWrap = document.getElementById('demo-leds');
     const tiresWrap = document.getElementById('demo-tires');
-    const rows = data?.live;
-    if (!ledsWrap || !tiresWrap || !rows?.length) return;
+    const mapCanvas = document.getElementById('cmp-map');
+    const throttleCanvas = document.getElementById('cmp-chart-throttle');
+    const brakeCanvas = document.getElementById('cmp-chart-brake');
+    if (!laps?.length || !ledsWrap || !tiresWrap || !mapCanvas || !throttleCanvas || !brakeCanvas) return;
 
     const $ = id => document.getElementById(id);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const liveShell = document.querySelector('.stage-shell--live');
+    const winStart = data.meta?.windowStart ?? 62.0;
+    const winEnd = data.meta?.windowEnd ?? 69.0;
+    const winDur = Math.max(0.5, winEnd - winStart);
 
-    // Build 16 shift LEDs (edges -> center: mint, amber, crimson)
+    // ---- Setup LEFT LIVE DOM elements ----
     ledsWrap.replaceChildren();
     const ledEls = [];
     for (let i = 0; i < 16; i++) {
@@ -401,7 +412,6 @@
       ledEls.push(el);
     }
 
-    // Build 4 authentic racing tire tiles
     const shorts = ['DI', 'DD', 'TI', 'TD'];
     const titles = ['Del. izq.', 'Del. der.', 'Tras. izq.', 'Tras. der.'];
     tiresWrap.replaceChildren();
@@ -419,104 +429,11 @@
       };
     });
 
-    const duration = Math.max(1, data.meta?.liveDuration || rows[rows.length - 1][0]);
-    const start = performance.now();
-    let lastFrame = 0;
     let shiftMemory = { gear: null, active: false };
     let revSweepState = null;
     let gearDisplayState = null;
 
-    function renderLive(now) {
-      requestAnimationFrame(renderLive);
-      if (document.hidden || now - lastFrame < 32) return;
-      lastFrame = now;
-
-      const elapsed = ((now - start) / 1000) % duration;
-      let lo = 0, hi = rows.length - 1;
-      while (lo < hi) {
-        const mid = (lo + hi + 1) >> 1;
-        if (rows[mid][0] <= elapsed) lo = mid; else hi = mid - 1;
-      }
-      // Row tuple: [t, speed, rpm, maxRpm, gear, throttle, brake, steer, ax, az, t0..t3, s0..s3]
-      const r = rows[lo];
-      const speed = r[1], rpm = r[2], maxRpm = r[3] || 9000, rawGear = r[4];
-      const throttle = r[5], brake = r[6], steerRaw = r[7];
-      const latG = r[8] / 9.80665, lonG = r[9] / 9.80665;
-      const totG = Math.hypot(latG, lonG);
-
-      // Authentic gear hold + rev sweep + shift alert strobe
-      gearDisplayState = LiveMath.gearDisplay(gearDisplayState, rawGear, now);
-      const gear = gearDisplayState.gear;
-      const ratio = Math.max(0, Math.min(1, rpm / maxRpm));
-      const keepShift = shiftMemory.gear === gear && shiftMemory.active;
-      revSweepState = LiveMath.revSweep(revSweepState, gear, ratio, now, !reduced.matches);
-      ledsWrap.classList.toggle('is-sweeping', revSweepState.active);
-      const lights = LiveMath.revLights(revSweepState.ratio, gear, speed, keepShift && !revSweepState.active);
-      shiftMemory = { gear, active: lights.shift };
-      ledsWrap.classList.toggle('shift-alert', lights.shift);
-      for (let i = 0; i < 16; i++) {
-        const lvl = lights.levels[i];
-        ledEls[i].classList.toggle('lit', lvl > 0);
-        ledEls[i].style.setProperty('--led-strength', lvl.toFixed(2));
-      }
-
-      const gearEl = $('demo-gear');
-      gearEl.textContent = gear === 0 ? 'R' : gear === 11 ? 'N' : String(gear);
-      gearEl.dataset.highRpm = ratio > 0.95 ? 'true' : 'false';
-      $('demo-rpm').textContent = Math.round(rpm).toLocaleString('es-MX');
-      $('demo-speed').textContent = String(Math.round(speed));
-      $('demo-rpm-fill').style.transform = `scaleX(${ratio.toFixed(3)})`;
-
-      // G-Force (exact app scaling: Math.max(2, total) * 55px radius)
-      $('demo-g-total').textContent = totG.toFixed(2) + ' G';
-      $('demo-g-lat').textContent = latG.toFixed(2) + ' G';
-      $('demo-g-lon').textContent = lonG.toFixed(2) + ' G';
-      const gScale = Math.max(2, totG);
-      $('demo-g-dot').style.transform = `translate(${(latG / gScale * 55).toFixed(1)}px, ${(-lonG / gScale * 55).toFixed(1)}px)`;
-
-      // Steering + Pedals (exact app format)
-      const steer = Math.max(-1, Math.min(1, steerRaw / 127));
-      $('demo-steer-wheel').style.transform = `rotate(${(steer * 135).toFixed(1)}deg)`;
-      $('demo-steer-val').textContent = Math.abs(steer) < 0.01
-        ? 'Centrado · 0%'
-        : `${steer < 0 ? 'Izq.' : 'Der.'} · ${Math.round(Math.abs(steer) * 100)}%`;
-      $('demo-throttle-bar').style.transform = `scaleX(${Math.max(0, Math.min(1, throttle / 100)).toFixed(3)})`;
-      $('demo-throttle-val').textContent = Math.round(throttle) + '%';
-      $('demo-brake-bar').style.transform = `scaleX(${Math.max(0, Math.min(1, brake / 100)).toFixed(3)})`;
-      $('demo-brake-val').textContent = Math.round(brake) + '%';
-
-      // Tires (exact app temperature hue + slip threshold alert > 1)
-      for (let i = 0; i < 4; i++) {
-        const temp = r[10 + i];
-        const slip = r[14 + i];
-        const hue = Math.max(0, Math.min(210, 210 - (temp - 40) / 100 * 210));
-        const tObj = tireEls[i];
-        tObj.tile.style.setProperty('--tire-color', `hsl(${hue.toFixed(0)} 75% 65%)`);
-        tObj.tile.dataset.slipping = slip > 1 ? 'true' : 'false';
-        tObj.temp.textContent = Math.round(temp) + '°C';
-        tObj.slip.textContent = `Slip ${slip.toFixed(2)}${slip > 1 ? ' · exceso' : ''}`;
-        tObj.bar.style.transform = `scaleX(${Math.min(1, slip / 2).toFixed(3)})`;
-      }
-    }
-
-    requestAnimationFrame(renderLive);
-  }
-
-  // =========================================================================
-  // RIGHT PANEL: INTERACTIVE ANALYSIS LITE (Vuelta 5 vs Vuelta 6 · 1:02–1:09)
-  // =========================================================================
-  function initAnalysisLite(data) {
-    const laps = data?.compare?.laps;
-    const mapCanvas = document.getElementById('cmp-map');
-    const throttleCanvas = document.getElementById('cmp-chart-throttle');
-    const brakeCanvas = document.getElementById('cmp-chart-brake');
-    if (!laps?.length || !mapCanvas || !throttleCanvas || !brakeCanvas) return;
-
-    const $ = id => document.getElementById(id);
-    const winStart = data.meta?.windowStart ?? 62.0;
-    const winEnd = data.meta?.windowEnd ?? 69.0;
-    const winDur = Math.max(0.5, winEnd - winStart);
-
+    // ---- Setup RIGHT Analysis DOM elements ----
     const playBtn = $('cmp-play');
     const timeSlider = $('cmp-time');
     const clockEl = $('cmp-clock');
@@ -534,6 +451,7 @@
       [4, $('cmp-vpane-4')],
       [5, $('cmp-vpane-5')]
     ]);
+    const videoReady = new Set();
 
     const selected = new Set([4, 5]);
     let playing = true;
@@ -543,14 +461,14 @@
     let lastTick = performance.now();
     let lastSeekSync = 0;
 
-    // Interactive map camera & hover state
     let mapZoom = 1;
     let mapPan = [0, 0];
     let mapDrag = null;
-    let hoverState = null; // { kind: 'chart'|'map', key?, elapsed, lapId? }
+    let hoverState = null;
     let prioLap = null;
+    let lastMapProj = null;
 
-    // Precompute track bounding box across both laps + context lead-in/out
+    // Precompute track bounds
     let xmin = Infinity, xmax = -Infinity, zmin = Infinity, zmax = -Infinity;
     for (const lap of laps) {
       for (const p of lap.context || []) {
@@ -568,11 +486,39 @@
     }
     const mapCenter = [(xmin + xmax) / 2, (zmin + zmax) / 2];
 
+    // Preload both tiny MP4s as in-memory Blob URLs so seeking/pausing/scrubbing is ALWAYS 100% instant & frame-accurate
+    // (even on servers without HTTP 206 Range support like local python http.server!)
+    for (const lap of laps) {
+      const v = vidMap.get(lap.id);
+      if (!v) continue;
+      v.muted = true;
+      v.defaultMuted = true;
+      fetch(lap.video)
+        .then(r => r.ok ? r.blob() : null)
+        .then(blob => {
+          v.src = blob ? URL.createObjectURL(blob) : lap.video;
+          v.load();
+        })
+        .catch(() => {
+          v.src = lap.video;
+          v.load();
+        });
+    }
+
     function activeLaps() {
       return laps.filter(l => selected.has(l.id));
     }
 
-    // Binary search nearest sample [e, x, z, th, br, sp, d]
+    // Reference lap driving the synchronized LEFT LIVE panel:
+    // follows prioritized lap if selected, otherwise Vuelta 5 (BEST) if selected, otherwise Vuelta 6
+    function referenceLap() {
+      if (prioLap !== null && selected.has(prioLap)) {
+        return laps.find(l => l.id === prioLap) || laps[0];
+      }
+      return activeLaps()[0] || laps[0];
+    }
+
+    // Sample tuple: [0:e, 1:x, 2:z, 3:th, 4:br, 5:sp, 6:d, 7:rpm, 8:maxRpm, 9:gear, 10:steer, 11:ax, 12:az, 13..16:tTemps, 17..20:tSlip]
     function sampleAt(samples, e) {
       if (!samples.length) return null;
       let lo = 0, hi = samples.length - 1;
@@ -584,11 +530,70 @@
       return samples[lo];
     }
 
-    function setPlaying(next) {
-      playing = next;
-      playBtn.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
-      playBtn.setAttribute('aria-label', playing ? 'Pausar comparación' : 'Reproducir comparación');
-      syncVideos(true);
+    function paintLiveInstruments(sample, now) {
+      if (!sample) return;
+      const throttle = sample[3], brake = sample[4], speed = sample[5];
+      const rpm = sample[7], maxRpm = sample[8] || 9000, rawGear = sample[9], steerRaw = sample[10];
+      const latG = sample[11] / 9.80665, lonG = sample[12] / 9.80665;
+      const totG = Math.hypot(latG, lonG);
+
+      const liveAnimate = playing && !scrubbing && !reduced.matches;
+      gearDisplayState = LiveMath.gearDisplay(gearDisplayState, rawGear, now, liveAnimate);
+      const gear = gearDisplayState.gear;
+      const ratio = Math.max(0, Math.min(1, rpm / maxRpm));
+      const keepShift = liveAnimate && shiftMemory.gear === gear && shiftMemory.active;
+      revSweepState = LiveMath.revSweep(revSweepState, gear, ratio, now, liveAnimate);
+      ledsWrap.classList.toggle('is-sweeping', revSweepState.active);
+      const lights = LiveMath.revLights(revSweepState.ratio, gear, speed, keepShift && !revSweepState.active);
+      shiftMemory = { gear, active: lights.shift };
+      ledsWrap.classList.toggle('shift-alert', lights.shift);
+      for (let i = 0; i < 16; i++) {
+        const lvl = lights.levels[i];
+        ledEls[i].classList.toggle('lit', lvl > 0);
+        ledEls[i].style.setProperty('--led-strength', lvl.toFixed(2));
+      }
+
+      const gearEl = $('demo-gear');
+      gearEl.textContent = gear === 0 ? 'R' : gear === 11 ? 'N' : String(gear);
+      gearEl.dataset.highRpm = ratio > 0.95 ? 'true' : 'false';
+      $('demo-rpm').textContent = Math.round(rpm).toLocaleString('es-MX');
+      $('demo-speed').textContent = String(Math.round(speed));
+      $('demo-rpm-fill').style.transform = `scaleX(${ratio.toFixed(3)})`;
+
+      // G-Force (locked tabular widths)
+      $('demo-g-total').textContent = totG.toFixed(2) + ' G';
+      $('demo-g-lat').textContent = (latG >= 0 ? '+' : '') + latG.toFixed(2) + ' G';
+      $('demo-g-lon').textContent = (lonG >= 0 ? '+' : '') + lonG.toFixed(2) + ' G';
+      const gScale = Math.max(2, totG);
+      $('demo-g-dot').style.transform = `translate(${(latG / gScale * 55).toFixed(1)}px, ${(-lonG / gScale * 55).toFixed(1)}px)`;
+
+      // Steering + Pedals
+      const steer = Math.max(-1, Math.min(1, steerRaw / 127));
+      $('demo-steer-wheel').style.transform = `rotate(${(steer * 135).toFixed(1)}deg)`;
+      $('demo-steer-val').textContent = Math.abs(steer) < 0.01
+        ? 'Centrado · 0%'
+        : `${steer < 0 ? 'Izq.' : 'Der.'} · ${Math.round(Math.abs(steer) * 100)}%`;
+      $('demo-throttle-bar').style.transform = `scaleX(${Math.max(0, Math.min(1, throttle / 100)).toFixed(3)})`;
+      $('demo-throttle-val').textContent = Math.round(throttle) + '%';
+      $('demo-brake-bar').style.transform = `scaleX(${Math.max(0, Math.min(1, brake / 100)).toFixed(3)})`;
+      $('demo-brake-val').textContent = Math.round(brake) + '%';
+
+      // Tires
+      for (let i = 0; i < 4; i++) {
+        const temp = sample[13 + i];
+        const slip = sample[17 + i];
+        const hue = Math.max(0, Math.min(210, 210 - (temp - 40) / 100 * 210));
+        const tObj = tireEls[i];
+        tObj.tile.style.setProperty('--tire-color', `hsl(${hue.toFixed(0)} 75% 65%)`);
+        tObj.tile.dataset.slipping = slip > 1 ? 'true' : 'false';
+        tObj.temp.textContent = Math.round(temp) + '°C';
+        tObj.slip.textContent = `Slip ${slip.toFixed(2)}`;
+        tObj.bar.style.transform = `scaleX(${Math.min(1, slip / 2).toFixed(3)})`;
+      }
+    }
+
+    function canSeekVideo(v) {
+      return v && v.readyState >= 1 && v.seekable && v.seekable.length > 0 && v.seekable.end(0) > 0.5;
     }
 
     function syncVideos(forceSeek = false) {
@@ -601,12 +606,14 @@
           continue;
         }
         if (Math.abs(v.playbackRate - rate) > 0.01) v.playbackRate = rate;
-        if (v.readyState >= 1) {
+
+        if (canSeekVideo(v)) {
           const drift = Math.abs(v.currentTime - target);
-          if (forceSeek || (!v.seeking && drift > 0.18)) {
+          if ((forceSeek && drift > 0.02) || (!v.seeking && drift > 0.16)) {
             try { v.currentTime = target; } catch {}
           }
         }
+
         if (playing && !scrubbing) {
           if (v.paused) {
             const pr = v.play();
@@ -618,15 +625,38 @@
       }
     }
 
+    function setPlaying(next) {
+      if (!next && playing) {
+        // Freeze cleanly on the exact currently displayed video frame before pausing
+        const refVid = vidMap.get(referenceLap().id);
+        if (refVid && canSeekVideo(refVid) && !refVid.seeking) {
+          const vt = refVid.currentTime;
+          if (Number.isFinite(vt) && vt >= 0 && vt <= winDur) {
+            elapsed = winStart + vt;
+          }
+        }
+      }
+      playing = next;
+      playBtn.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+      playBtn.setAttribute('aria-label', playing ? 'Pausar comparación' : 'Reproducir comparación');
+      syncVideos(next);
+      paintAll();
+    }
+
     function seekTo(nextElapsed, throttleVid = false) {
-      elapsed = Math.max(winStart, Math.min(winEnd, nextElapsed));
+      elapsed = Math.max(winStart, Math.min(winEnd - 0.01, nextElapsed));
       timeSlider.value = elapsed.toFixed(2);
       const now = performance.now();
-      if (!throttleVid || now - lastSeekSync > 35) {
+      if (!throttleVid || now - lastSeekSync > 28) {
         lastSeekSync = now;
         syncVideos(true);
       }
       paintAll();
+    }
+
+    function setScrubbing(active) {
+      scrubbing = active;
+      if (liveShell) liveShell.classList.toggle('is-scrubbing', active);
     }
 
     function updateLapVisibility() {
@@ -651,7 +681,6 @@
       paintAll();
     }
 
-    // Tooltip positioning
     function showHover(html, clientX, clientY) {
       hoverEl.innerHTML = html;
       hoverEl.hidden = false;
@@ -668,7 +697,6 @@
       hoverEl.hidden = true;
     }
 
-    // Canvas helper
     function setupCanvas(canvas) {
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 10 || rect.height < 10) return null;
@@ -685,8 +713,7 @@
       return { ctx, w: rect.width, h: rect.height };
     }
 
-    // Render authentic VertexLab Throttle / Brake chart
-    function drawMetricChart(canvas, colIdx, key) {
+    function drawMetricChart(canvas, colIdx) {
       const c = setupCanvas(canvas);
       if (!c) return;
       const { ctx, w, h } = c;
@@ -694,7 +721,6 @@
       const cw = Math.max(1, right - left);
       const ch = Math.max(1, bottom - top);
 
-      // Axes & horizontal grid
       ctx.font = '9px "RaceNumbers", "Segoe UI", sans-serif';
       ctx.fillStyle = '#7489a2';
       ctx.fillText('100', 0, top + 7);
@@ -709,7 +735,6 @@
       ctx.lineTo(right, bottom);
       ctx.stroke();
 
-      // Plot each active lap trace
       ctx.save();
       ctx.beginPath();
       ctx.rect(left, top, cw, ch);
@@ -735,7 +760,6 @@
       ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
 
-      // Hover dashed guide
       if (hoverState && hoverState.elapsed >= winStart && hoverState.elapsed <= winEnd) {
         const hx = left + ((hoverState.elapsed - winStart) / winDur) * cw;
         ctx.strokeStyle = '#ffc2cb';
@@ -748,7 +772,6 @@
         ctx.setLineDash([]);
       }
 
-      // Live vertical playhead
       const px = left + ((elapsed - winStart) / winDur) * cw;
       ctx.strokeStyle = '#e3fff0cc';
       ctx.lineWidth = 1.4;
@@ -758,7 +781,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Time axis labels
       ctx.fillStyle = '#7489a2';
       ctx.textAlign = 'left';
       ctx.fillText('1:02.0', left, h - 3);
@@ -767,8 +789,6 @@
       ctx.textAlign = 'left';
     }
 
-    // Track map projection helpers
-    let lastMapProj = null;
     function drawTrackMap() {
       const c = setupCanvas(mapCanvas);
       if (!c) return;
@@ -779,7 +799,6 @@
 
       mapZoomEl.textContent = mapZoom.toFixed(1).replace('.0', '') + '×';
 
-      // Subtle track context lead-in/out curve
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       for (const lap of activeLaps()) {
@@ -794,7 +813,6 @@
         ctx.stroke();
       }
 
-      // Active 1:02 - 1:09 comparison lines
       for (const lap of activeLaps()) {
         const hovered = (hoverState?.kind === 'map' && hoverState.lapId === lap.id) || prioLap === lap.id;
         ctx.strokeStyle = lap.color;
@@ -812,7 +830,6 @@
       ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
 
-      // Live synchronized car dots & hover ring
       for (const lap of activeLaps()) {
         const cur = sampleAt(lap.samples, elapsed);
         if (cur) {
@@ -843,11 +860,10 @@
       }
     }
 
-    function paintAll() {
+    function paintAll(now = performance.now()) {
       clockEl.textContent = formatLapClock(elapsed);
       if (!scrubbing) timeSlider.value = elapsed.toFixed(2);
 
-      // Update live readouts for V5 & V6
       const s4 = sampleAt(laps[0].samples, elapsed);
       const s5 = sampleAt(laps[1].samples, elapsed);
       if (s4) {
@@ -858,23 +874,32 @@
         $('cmp-val-th-5').textContent = Math.round(s5[3]) + '%';
         $('cmp-val-br-5').textContent = Math.round(s5[4]) + '%';
       }
-      const refSample = selected.has(4) ? s4 : s5;
+
+      const ref = referenceLap();
+      const refSample = ref.id === 4 ? s4 : s5;
       mapSpeedEl.textContent = refSample ? `${Math.round(refSample[5])} km/h` : '— km/h';
 
-      drawMetricChart(throttleCanvas, 3, 'th');
-      drawMetricChart(brakeCanvas, 4, 'br');
+      // Synchronize LEFT LIVE Dashboard to the exact same frame & reference lap!
+      paintLiveInstruments(refSample, now);
+
+      drawMetricChart(throttleCanvas, 3);
+      drawMetricChart(brakeCanvas, 4);
       drawTrackMap();
     }
 
     // ---- Interactive Controls ----
     playBtn.addEventListener('click', () => setPlaying(!playing));
-    for (const v of vidMap.values()) {
+    for (const [id, v] of vidMap.entries()) {
       if (!v) continue;
-      v.muted = true;
-      v.defaultMuted = true;
       v.addEventListener('click', () => setPlaying(!playing));
-      v.addEventListener('loadedmetadata', () => syncVideos(true));
-      v.addEventListener('canplay', () => syncVideos(false));
+      v.addEventListener('loadedmetadata', () => {
+        videoReady.add(id);
+        syncVideos(true);
+      });
+      v.addEventListener('canplay', () => {
+        videoReady.add(id);
+        syncVideos(false);
+      });
     }
 
     rateSelect.addEventListener('change', () => {
@@ -882,20 +907,19 @@
       syncVideos(false);
     });
 
-    timeSlider.addEventListener('pointerdown', () => { scrubbing = true; });
+    timeSlider.addEventListener('pointerdown', () => { setScrubbing(true); });
     timeSlider.addEventListener('input', () => {
-      scrubbing = true;
+      setScrubbing(true);
       seekTo(Number(timeSlider.value), true);
     });
     const endSliderScrub = () => {
       if (!scrubbing) return;
-      scrubbing = false;
+      setScrubbing(false);
       syncVideos(true);
     };
     timeSlider.addEventListener('pointerup', endSliderScrub);
     timeSlider.addEventListener('change', endSliderScrub);
 
-    // Interactive Lap Tabs (toggle V5 / V6, keep at least 1 active)
     document.querySelectorAll('#cmp-lap-tabs .mini-lap-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = Number(btn.dataset.lap);
@@ -909,7 +933,6 @@
       });
     });
 
-    // Interactive Legend Hover/Priority
     document.querySelectorAll('#cmp-map-legend button').forEach(btn => {
       const id = Number(btn.dataset.lap);
       btn.addEventListener('pointerenter', () => { prioLap = id; paintAll(); });
@@ -921,7 +944,6 @@
       });
     });
 
-    // Interactive Throttle & Brake Charts: hover tooltip + click/drag seek
     function bindChartInteraction(canvas, colIdx, label) {
       let dragging = false;
       function elapsedFromEvent(e) {
@@ -941,7 +963,7 @@
 
       canvas.addEventListener('pointerdown', e => {
         dragging = true;
-        scrubbing = true;
+        setScrubbing(true);
         canvas.setPointerCapture(e.pointerId);
         const te = elapsedFromEvent(e);
         hoverState = { kind: 'chart', elapsed: te };
@@ -958,7 +980,7 @@
       const finish = () => {
         if (!dragging) return;
         dragging = false;
-        scrubbing = false;
+        setScrubbing(false);
         syncVideos(true);
       };
       canvas.addEventListener('pointerup', finish);
@@ -973,7 +995,6 @@
     bindChartInteraction(throttleCanvas, 3, 'Acelerador');
     bindChartInteraction(brakeCanvas, 4, 'Freno');
 
-    // Interactive Track Map: click-to-seek, drag-to-pan, hover inspection, zoom buttons
     function findNearestTrackPoint(clientX, clientY) {
       if (!lastMapProj) return null;
       const rect = mapCanvas.getBoundingClientRect();
@@ -1050,7 +1071,7 @@
       ro.observe(throttleCanvas);
     }
 
-    // Master animation loop keeping Dual Videos + Throttle/Brake + Track Map locked in sync
+    // Master clock synchronized across BOTH Left LIVE Dashboard & Right Dual Videos + Charts + Track Map
     function tick(now) {
       requestAnimationFrame(tick);
       const dt = Math.min(0.1, Math.max(0, (now - lastTick) / 1000));
@@ -1058,15 +1079,27 @@
       if (document.hidden) return;
 
       if (playing && !scrubbing) {
-        const prev = elapsed;
-        elapsed += dt * rate;
         let wrapped = false;
-        if (elapsed >= winEnd) {
-          elapsed = winStart + (elapsed - winEnd);
-          wrapped = true;
+        const refVid = vidMap.get(referenceLap().id);
+        // Track master clock from the active playing video when available for 0-drift frame lock
+        if (refVid && canSeekVideo(refVid) && !refVid.paused && !refVid.seeking) {
+          if (refVid.ended || refVid.currentTime >= winDur - 0.04) {
+            elapsed = winStart;
+            wrapped = true;
+          } else {
+            elapsed = Math.max(winStart, Math.min(winEnd, winStart + refVid.currentTime));
+          }
+        } else {
+          elapsed += dt * rate;
+          if (elapsed >= winEnd) {
+            elapsed = winStart + (elapsed - winEnd);
+            wrapped = true;
+          }
         }
-        syncVideos(wrapped || elapsed < prev);
-        paintAll();
+        syncVideos(wrapped);
+        paintAll(now);
+      } else if (revSweepState?.active) {
+        paintAll(now);
       }
     }
 
@@ -1075,14 +1108,12 @@
     requestAnimationFrame(tick);
   }
 
-  // Load real GR86 showcase dataset once and boot BOTH authentic panels
   function bootShowcases() {
     fetch('assets/showcase-gr86.json')
       .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (!data) return;
-        initLiveShowcase(data);
-        initAnalysisLite(data);
+        initUnifiedShowcase(data);
       })
       .catch(() => {});
   }
