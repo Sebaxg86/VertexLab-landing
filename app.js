@@ -34,7 +34,13 @@
         }
         return;
       }
-      if (map[key]) el.href = map[key];
+      if (map[key]) {
+        el.href = map[key];
+        if (key === 'app' || key === 'releases' || key === 'github') {
+          el.target = '_blank';
+          el.rel = 'noopener noreferrer';
+        }
+      }
     });
 
     document.querySelectorAll('[data-text="support-email"]').forEach(el => {
@@ -90,6 +96,26 @@
     requestAnimationFrame(snapTop);
   }
 
+  // Discreet, smooth initial Hero fade-in on page load & reload
+  function initHeroEntrance() {
+    const root = document.documentElement;
+    if (!root.classList.contains('hero-boot')) return;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (!root.classList.contains('hero-boot')) return;
+          root.classList.add('hero-entered');
+          root.classList.remove('hero-boot');
+          setTimeout(() => root.classList.remove('hero-entered'), 1450);
+        }, 45);
+      });
+    });
+  }
+
+  function clearHeroBootClasses() {
+    document.documentElement.classList.remove('hero-boot', 'hero-entered');
+  }
+
   // Shared runtime performance signals between slide deck, modal & dual showcase
   const perfState = {
     panelsVisible: true,
@@ -132,6 +158,8 @@
     let unlockAt = 0;
     let animRaf = 0;
     let lockTimer = 0;
+    let heroReentryTimer = 0;
+    let heroGlideTimer = 0;
     let mobileRaf = 0;
     let touchStartY = 0;
 
@@ -177,6 +205,17 @@
     function applyPanelsClass(on) {
       hero.classList.toggle('is-panels', on);
       hero.classList.toggle('is-revealed', on);
+    }
+
+    // Silently park #inicio in its blurred Hero state once scrolled completely off-screen
+    // so re-entering from below ALWAYS arrives blurred first and replays the reveal animation!
+    function parkHeroBlurred() {
+      clearTimeout(heroReentryTimer);
+      clearTimeout(heroGlideTimer);
+      hero.classList.add('is-resetting');
+      hero.classList.remove('is-panels', 'is-revealed', 'is-gliding');
+      void hero.offsetWidth;
+      hero.classList.remove('is-resetting');
     }
 
     // Bidirectional GPU choreography engine for #experiencia (stamp-in) & #como-funciona (F1 lights + sector rail):
@@ -246,13 +285,17 @@
     function snapToSlide(idx, moveScroll = false) {
       if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
       clearTimeout(lockTimer);
+      clearTimeout(heroReentryTimer);
+      clearTimeout(heroGlideTimer);
+      if (idx > 0) clearHeroBootClasses();
       slideIndex = Math.max(0, Math.min(slideEls.length - 1, idx));
       isAnimating = false;
       perfState.slideTransitioning = false;
       perfState.glidingHero = false;
       hero.classList.remove('is-gliding');
       unlockAt = 0;
-      applyPanelsClass(slideIndex > 0);
+      if (slideIndex >= 2) parkHeroBlurred();
+      else applyPanelsClass(slideIndex === 1);
       syncChoreoSlides(slideIndex, slideIndex, false);
       if (moveScroll) instantScrollY(slideTop(slideIndex));
       revealSlide(slideIndex);
@@ -262,7 +305,11 @@
     function finishLock() {
       perfState.slideTransitioning = false;
       perfState.glidingHero = false;
-      hero.classList.remove('is-gliding');
+      if (slideIndex >= 2) {
+        parkHeroBlurred();
+      } else if (slideIndex === 0) {
+        hero.classList.remove('is-gliding');
+      }
       for (const item of choreoSlides) {
         if (item.el && slideIndex !== item.idx && item.el.dataset[item.stateKey] === 'leaving') {
           resetChoreoToWaiting(item, slideIndex);
@@ -283,6 +330,9 @@
       const next = Math.max(0, Math.min(slideEls.length - 1, targetIdx));
       if (isAnimating || next === slideIndex) return;
 
+      clearHeroBootClasses();
+      clearTimeout(heroReentryTimer);
+      clearTimeout(heroGlideTimer);
       const prev = slideIndex;
       slideIndex = next;
       isAnimating = true;
@@ -297,6 +347,7 @@
         applyPanelsClass(next === 1);
         clearTimeout(lockTimer);
         lockTimer = setTimeout(() => {
+          hero.classList.remove('is-gliding');
           finishLock();
         }, duration);
         return;
@@ -308,14 +359,33 @@
       const dist = Math.abs(toY - fromY);
       const duration = Math.min(760, Math.max(560, 540 + dist * 0.1));
       const startTime = performance.now();
-      unlockAt = startTime + duration + 150;
+      const reenteringPanelsFromBelow = next === 1 && prev >= 2;
+      unlockAt = startTime + duration + (reenteringPanelsFromBelow ? 460 : 150);
       perfState.slideTransitioning = true;
       if (next >= 2 && perfState.panelsVisible) {
         perfState.panelsVisible = false;
         if (perfState.onVisibilityChange) perfState.onVisibilityChange(false);
       }
 
-      applyPanelsClass(next > 0);
+      // When returning to Slide 1 (Panels) from below, keep #inicio completely blurred during arrival
+      // and then trigger the full Hero -> Panels unblur reveal animation once it fills the viewport!
+      if (reenteringPanelsFromBelow) {
+        if (hero.classList.contains('is-panels')) parkHeroBlurred();
+        heroReentryTimer = setTimeout(() => {
+          if (slideIndex !== 1) return;
+          perfState.glidingHero = true;
+          hero.classList.add('is-gliding');
+          applyPanelsClass(true);
+          updatePanelsActivity();
+          heroGlideTimer = setTimeout(() => {
+            perfState.glidingHero = false;
+            hero.classList.remove('is-gliding');
+          }, 760);
+        }, Math.round(duration * 0.72));
+      } else if (next === 0) {
+        applyPanelsClass(false);
+      }
+
       syncChoreoSlides(next, prev, true, duration);
       revealSlide(next);
 
@@ -1445,7 +1515,7 @@
       url: (cfg.installerUrl || '').trim(),
       name: fallbackName,
       version: fallbackVersion,
-      sizeLabel: 'Instalador oficial .exe',
+      sizeLabel: '',
       ready: Boolean((cfg.installerUrl || '').trim())
     };
 
@@ -1455,10 +1525,13 @@
       });
       document.querySelectorAll('[data-text="installer-size"]').forEach(el => {
         el.textContent = installer.sizeLabel;
+        el.hidden = !installer.sizeLabel;
       });
       if (filenameEl) filenameEl.textContent = installer.name;
       if (filemetaEl) {
-        filemetaEl.textContent = `${installer.version} · ${installer.sizeLabel} · Windows 10 / 11 (64-bit)`;
+        filemetaEl.textContent = installer.sizeLabel
+          ? `${installer.version} · ${installer.sizeLabel} · Windows 10 / 11 (64-bit)`
+          : `${installer.version} · Windows 10 / 11 (64-bit)`;
       }
       if (retryLink) {
         retryLink.href = installer.url || cfg.releasesUrl || `https://github.com/${repo}/releases`;
@@ -1480,7 +1553,7 @@
         installer.url = asset.browser_download_url;
         installer.name = asset.name || fallbackName;
         installer.version = rel.tag_name || fallbackVersion;
-        installer.sizeLabel = asset.size ? `${(asset.size / 1048576).toFixed(1)} MB` : 'Instalador oficial .exe';
+        installer.sizeLabel = asset.size ? `${(asset.size / 1048576).toFixed(1)} MB` : '';
         installer.ready = true;
         applyMetaToPage();
         return installer;
@@ -1600,6 +1673,7 @@
   bindConfig();
   initMobileNav();
   initHeroScroll();
+  initHeroEntrance();
   initReveal();
   initDirectDownload();
   bootShowcases();

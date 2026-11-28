@@ -421,6 +421,66 @@ button { font: inherit; color: inherit; cursor: pointer; }
   will-change: transform, opacity;
 }
 
+/* Instant silent reset off-screen so returning to Hero/Panels from below always enters blurred first */
+.hero-cinematic.is-resetting,
+.hero-cinematic.is-resetting *,
+.hero-cinematic.is-resetting *::before,
+.hero-cinematic.is-resetting *::after {
+  transition: none !important;
+}
+
+/* Discreet, soft initial page load / reload entrance for Hero (editorial fade & gentle rise) */
+html.hero-boot .site-header,
+html.hero-boot .hero-cinematic .dual-stage,
+html.hero-boot .hero-cinematic .hero-game-badge,
+html.hero-boot .hero-cinematic .hero-title,
+html.hero-boot .hero-cinematic .hero-points,
+html.hero-boot .hero-cinematic .hero-ctas,
+html.hero-boot .hero-cinematic .hero-scroll-cue {
+  opacity: 0 !important;
+  transition: none !important;
+}
+html.hero-boot .site-header {
+  transform: translate3d(0, -8px, 0);
+}
+html.hero-boot .hero-cinematic .hero-game-badge {
+  transform: translate3d(-50%, 10px, 0) scale(.99);
+}
+html.hero-boot .hero-cinematic .hero-title {
+  transform: translate3d(0, 14px, 0) scale(.99);
+}
+html.hero-boot .hero-cinematic .hero-points {
+  transform: translate3d(-50%, 14px, 0);
+}
+html.hero-boot .hero-cinematic .hero-ctas {
+  transform: translate3d(0, 188px, 0);
+}
+html.hero-boot .hero-cinematic .hero-scroll-cue {
+  transform: translate3d(-50%, 10px, 0);
+}
+
+html.hero-entered .site-header {
+  transition: opacity .65s cubic-bezier(.22, 1, .36, 1) .04s, transform .65s cubic-bezier(.22, 1, .36, 1) .04s;
+}
+html.hero-entered .hero-cinematic .dual-stage {
+  transition: opacity .9s cubic-bezier(.22, 1, .36, 1) .05s;
+}
+html.hero-entered .hero-cinematic .hero-game-badge {
+  transition: opacity .68s cubic-bezier(.22, 1, .36, 1) .12s, transform .72s cubic-bezier(.22, 1, .36, 1) .12s;
+}
+html.hero-entered .hero-cinematic .hero-title {
+  transition: opacity .76s cubic-bezier(.22, 1, .36, 1) .24s, transform .82s cubic-bezier(.22, 1, .36, 1) .24s;
+}
+html.hero-entered .hero-cinematic .hero-points {
+  transition: opacity .74s cubic-bezier(.22, 1, .36, 1) .38s, transform .78s cubic-bezier(.22, 1, .36, 1) .38s;
+}
+html.hero-entered .hero-cinematic .hero-ctas {
+  transition: opacity .74s cubic-bezier(.22, 1, .36, 1) .52s, transform .78s cubic-bezier(.22, 1, .36, 1) .52s;
+}
+html.hero-entered .hero-cinematic .hero-scroll-cue {
+  transition: opacity .65s cubic-bezier(.22, 1, .36, 1) .70s, transform .68s cubic-bezier(.22, 1, .36, 1) .70s;
+}
+
 /* Layer 3: Full-screen centered Hero headline — 100% GPU transform & opacity, ZERO layout reflow! */
 .hero-overlay {
   --title-fs: clamp(38px, 5.4vw, 80px);
@@ -3925,21 +3985,21 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 18px;
   background: linear-gradient(145deg, #1b111b, #0c0910);
   border: 1px solid #6b3042;
-  box-shadow: 0 14px 36px #000b, 0 0 32px #ff394528;
+  box-shadow: 0 14px 36px #000b, inset 0 1px 0 #ff8fa033;
   flex-shrink: 0;
 }
-.dl-ring-arc {
+.dl-ring-glow {
   position: absolute;
-  inset: -4px;
-  border-radius: 21px;
-  border: 2px solid transparent;
-  border-top-color: var(--crimson-bright);
-  border-right-color: #59e2ba88;
-  animation: dlArcSpin 6s linear infinite;
+  inset: -10px;
+  z-index: -1;
+  border-radius: 26px;
+  background: radial-gradient(circle, #ff394542 0%, #ff394512 48%, transparent 72%);
+  animation: dlHaloBreath 3.2s ease-in-out infinite;
   pointer-events: none;
 }
-@keyframes dlArcSpin {
-  to { transform: rotate(360deg); }
+@keyframes dlHaloBreath {
+  0%, 100% { opacity: .65; transform: scale(.96); }
+  50% { opacity: 1; transform: scale(1.06); }
 }
 .dl-emblem-ring img {
   width: 58px;
@@ -4131,12 +4191,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .dl-footnote {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  justify-content: flex-end;
   margin-top: 2px;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 11.5px;
   color: #9e8c9a;
 }
 .dl-footnote a {
@@ -4146,7 +4204,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .dl-footnote a:hover { color: #fff; border-bottom-color: #ff455d; }
 
-.dl-section:not(.is-active) .dl-ring-arc,
+.dl-section:not(.is-active) .dl-ring-glow,
 .dl-section:not(.is-active) .dl-mod-obs,
 .dl-section:not(.is-active) .dl-primary-btn::before {
   animation-play-state: paused;
@@ -4734,7 +4792,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .hero-copy { gap: 18px !important; transform: none !important; }
   .hero-title-anchor { gap: 18px !important; }
   .hero-game-badge, .hero-points, .hero-title, .hero-ctas { position: relative !important; left: auto !important; top: auto !important; bottom: auto !important; opacity: 1 !important; transform: none !important; margin: 0 !important; transition: none !important; pointer-events: auto !important; }
-  .live-dot, .mini-live-dot, .mini-live-dot::after, .demo-leds.shift-alert, .exp-data-beam i, .exp-playhead, .exp-obs-chip--rec i, .exp-stream-rail i, .exp-ml-dot, .how-spark, .vc-ico--obs, .hd-rec i, .hd-leds i, .how-pod i, .how-gantry-lbl em, .dl-ring-arc, .dl-mod-obs, .dl-primary-btn::before { animation: none !important; }
+  .live-dot, .mini-live-dot, .mini-live-dot::after, .demo-leds.shift-alert, .exp-data-beam i, .exp-playhead, .exp-obs-chip--rec i, .exp-stream-rail i, .exp-ml-dot, .how-spark, .vc-ico--obs, .hd-rec i, .hd-leds i, .how-pod i, .how-gantry-lbl em, .dl-ring-glow, .dl-mod-obs, .dl-primary-btn::before { animation: none !important; }
   .how-pod i { background: #59e2ba !important; }
   .how-gantry-lbl .lbl-arm { opacity: 0 !important; }
   .how-gantry-lbl .lbl-go { opacity: 1 !important; }
