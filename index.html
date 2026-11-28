@@ -73,8 +73,7 @@
         window.scrollTo(0, 0);
       }
       var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var desktop = window.matchMedia && window.matchMedia('(min-width: 1081px)').matches;
-      if (desktop && !reduced) {
+      if (!reduced) {
         document.documentElement.classList.add('is-deck');
       }
       if (atTop && !reduced) {
@@ -128,7 +127,17 @@
         <!-- DUAL LIVE + ANALYSIS PANELS (RUNNING CONTINUOUSLY; BLURRED AT TOP, SHARP BELOW HEADLINE ON SCROLL) -->
         <div class="dual-stage-layer">
           <div class="container dual-stage-wrap">
-            <div class="dual-stage" aria-label="Vista previa en vivo del tablero LIVE y una sesión de análisis">
+            <!-- MOBILE-ONLY SYNCHRONIZED SWITCHER BETWEEN LIVE & ANALYSIS LITE -->
+            <div id="mobile-stage-switch" class="mobile-stage-switch" role="tablist" aria-label="Cambiar entre tablero LIVE y análisis">
+              <button type="button" role="tab" data-mobile-panel="live" aria-selected="true" class="is-active">
+                <i class="live-dot" aria-hidden="true"></i><span>TABLERO LIVE</span>
+              </button>
+              <button type="button" role="tab" data-mobile-panel="analysis" aria-selected="false">
+                <span>ANÁLISIS · V5 vs V6</span>
+              </button>
+            </div>
+
+            <div class="dual-stage" data-mobile-tab="live" aria-label="Vista previa en vivo del tablero LIVE y una sesión de análisis">
 
               <!-- LEFT PANEL: AUTHENTIC VERTEXLAB LIVE SHOWCASE (2022 Toyota GR86.vrtx) -->
               <section class="stage-shell stage-shell--live" aria-label="Showcase real del modo LIVE de VertexLab">
@@ -647,6 +656,13 @@
             </div>
           </article>
         </div>
+
+        <div id="exp-mobile-pager" class="mobile-pager" role="tablist" aria-label="Explorar funciones de Experiencia">
+          <button type="button" role="tab" data-slide-idx="0" aria-selected="true" class="is-active"><b>01</b> LIVE</button>
+          <button type="button" role="tab" data-slide-idx="1" aria-selected="false"><b>02</b> OBS</button>
+          <button type="button" role="tab" data-slide-idx="2" aria-selected="false"><b>03</b> DRIVE</button>
+          <button type="button" role="tab" data-slide-idx="3" aria-selected="false"><b>04</b> PWA</button>
+        </div>
       </div>
       <button class="section-next-cue" data-next-slide="3" type="button" aria-label="Ir a Cómo funciona">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -822,6 +838,12 @@
               <p>Tus sesiones listas al instante desde tu computadora o teléfono.</p>
             </div>
           </article>
+        </div>
+
+        <div id="how-mobile-pager" class="mobile-pager" role="tablist" aria-label="Explorar pasos de cómo funciona">
+          <button type="button" role="tab" data-slide-idx="0" aria-selected="true" class="is-active"><b>01</b> CONECTA</button>
+          <button type="button" role="tab" data-slide-idx="1" aria-selected="false"><b>02</b> CONDUCE</button>
+          <button type="button" role="tab" data-slide-idx="2" aria-selected="false"><b>03</b> ANALIZA</button>
         </div>
       </div>
       <button class="section-next-cue" data-next-slide="4" type="button" aria-label="Ir a Descargar">

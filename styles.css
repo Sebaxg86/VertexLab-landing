@@ -49,27 +49,26 @@ body {
   overflow-x: clip;
   line-height: 1.55;
 }
-/* Lock native scrollbar on desktop slide deck so visitors cannot drag halfway between screens */
-@media (min-width: 1081px) {
-  html.is-deck {
-    overflow-y: hidden;
-    overscroll-behavior: none;
-    scrollbar-width: none;
-  }
-  html.is-deck::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-  html.is-deck body {
-    padding-top: var(--nav-h);
-  }
-  html.is-deck .site-header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-  }
+/* Lock native vertical scrollbar on slide deck (desktop & mobile) so visitors never stop halfway between screens */
+html.is-deck {
+  overflow-y: hidden;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+html.is-deck::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+html.is-deck body {
+  padding-top: var(--nav-h);
+  overscroll-behavior: none;
+}
+html.is-deck .site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
 }
 img, svg, video, canvas { display: block; max-width: 100%; }
 a { color: inherit; }
@@ -437,6 +436,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .dual-stage-wrap {
   width: min(1500px, calc(100% - 32px));
+}
+.mobile-stage-switch,
+.mobile-pager {
+  display: none;
 }
 .dual-stage {
   position: relative;
@@ -2062,466 +2065,483 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
 .deck-slide + .deck-slide {
   border-top: 1px solid #231c23;
 }
-@media (min-width: 1081px) {
-  .deck-slide {
-    min-height: calc(100dvh - var(--nav-h));
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: clamp(24px, 3.2vh, 44px) 0 clamp(54px, 6.4vh, 72px);
-    position: relative;
-  }
-  .deck-slide--final {
-    padding: 0;
-    justify-content: space-between;
-    border-top: 1px solid #231c23;
-  }
-  .deck-slide--final .section--support {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    padding: clamp(28px, 4vh, 52px) 0;
-  }
-  #experiencia.exp-section {
-    height: calc(100dvh - var(--nav-h));
-    min-height: 620px;
-    padding: clamp(16px, 2.4vh, 30px) 0 clamp(50px, 5.8vh, 64px);
-    overflow: hidden;
-  }
-  #experiencia .exp-stage {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: clamp(12px, 1.8vh, 22px);
-    opacity: 1;
-    transform: none;
-  }
-  /* State 1: WAITING (clean empty canvas off-screen — poised to stamp onto screen!) */
-  #experiencia[data-exp-state="waiting"] .exp-stage,
-  #experiencia[data-exp-state="waiting"] .exp-head,
-  #experiencia[data-exp-state="waiting"] .exp-card,
-  #experiencia[data-exp-state="waiting"] .exp-focus-veil,
-  #experiencia[data-exp-state="waiting"] .section-next-cue {
-    transition: none !important;
-  }
-  #experiencia[data-exp-state="waiting"] .exp-head {
-    opacity: 0;
-    transform-origin: left center;
-    transform: translate3d(0, 14px, 0) scale(1.06);
-  }
-  #experiencia[data-exp-state="waiting"][data-exp-pos="above"] .exp-head {
-    transform: translate3d(0, -14px, 0) scale(1.06);
-  }
-  #experiencia[data-exp-state="waiting"] .exp-card {
-    opacity: 0;
-    transform-origin: center center;
-    transform: translate3d(0, 22px, 0) scale(1.05);
-  }
-  #experiencia[data-exp-state="waiting"][data-exp-pos="above"] .exp-card {
-    transform: translate3d(0, -22px, 0) scale(1.05);
-  }
-  #experiencia[data-exp-state="waiting"] .section-next-cue {
-    opacity: 0;
-    transform: translate3d(-50%, 12px, 0);
-    pointer-events: none;
-  }
+html.is-deck .deck-slide {
+  min-height: calc(100dvh - var(--nav-h));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 3.2vh, 44px) 0 clamp(54px, 6.4vh, 72px);
+  position: relative;
+}
+html.is-deck .deck-slide--final {
+  padding: 0;
+  justify-content: space-between;
+  border-top: 1px solid #231c23;
+}
+html.is-deck .deck-slide--final .section--support {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: clamp(28px, 4vh, 52px) 0;
+}
+html.is-deck #experiencia.exp-section {
+  height: calc(100dvh - var(--nav-h));
+  min-height: 520px;
+  padding: clamp(16px, 2.4vh, 30px) 0 clamp(50px, 5.8vh, 64px);
+  overflow: hidden;
+}
+html.is-deck #experiencia .exp-stage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(12px, 1.8vh, 22px);
+  opacity: 1;
+  transform: none;
+}
+/* State 1: WAITING (clean empty canvas off-screen — poised to stamp onto screen!) */
+html.is-deck #experiencia[data-exp-state="waiting"] .exp-stage,
+html.is-deck #experiencia[data-exp-state="waiting"] .exp-head,
+html.is-deck #experiencia[data-exp-state="waiting"] .exp-card,
+html.is-deck #experiencia[data-exp-state="waiting"] .mobile-pager,
+html.is-deck #experiencia[data-exp-state="waiting"] .exp-focus-veil,
+html.is-deck #experiencia[data-exp-state="waiting"] .section-next-cue {
+  transition: none !important;
+}
+html.is-deck #experiencia[data-exp-state="waiting"] .exp-head {
+  opacity: 0;
+  transform-origin: left center;
+  transform: translate3d(0, 14px, 0) scale(1.06);
+}
+html.is-deck #experiencia[data-exp-state="waiting"][data-exp-pos="above"] .exp-head {
+  transform: translate3d(0, -14px, 0) scale(1.06);
+}
+html.is-deck #experiencia[data-exp-state="waiting"] .exp-card {
+  opacity: 0;
+  transform-origin: center center;
+  transform: translate3d(0, 22px, 0) scale(1.05);
+}
+html.is-deck #experiencia[data-exp-state="waiting"][data-exp-pos="above"] .exp-card {
+  transform: translate3d(0, -22px, 0) scale(1.05);
+}
+html.is-deck #experiencia[data-exp-state="waiting"] .mobile-pager {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+html.is-deck #experiencia[data-exp-state="waiting"] .section-next-cue {
+  opacity: 0;
+  transform: translate3d(-50%, 12px, 0);
+  pointer-events: none;
+}
 
-  /* State 2: ACTIVE (arrives empty -> stamps Title first, then Cards 1..4 cleanly one by one in native HD!) */
-  #experiencia[data-exp-state="active"] .exp-head {
-    opacity: 1;
-    transform-origin: left center;
-    transform: none;
-    transition: opacity .36s ease .32s, transform .48s cubic-bezier(.16, 1, .3, 1) .32s;
-  }
-  #experiencia[data-exp-state="active"] .exp-card {
-    opacity: 1;
-    transform-origin: center center;
-    transform: none;
-  }
-  #experiencia[data-exp-state="active"] .exp-card:nth-child(1) {
-    transition: opacity .36s ease .50s, transform .50s cubic-bezier(.16, 1, .3, 1) .50s, border-color .28s ease, box-shadow .28s ease;
-  }
-  #experiencia[data-exp-state="active"] .exp-card:nth-child(2) {
-    transition: opacity .36s ease .64s, transform .50s cubic-bezier(.16, 1, .3, 1) .64s, border-color .28s ease, box-shadow .28s ease;
-  }
-  #experiencia[data-exp-state="active"] .exp-card:nth-child(3) {
-    transition: opacity .36s ease .78s, transform .50s cubic-bezier(.16, 1, .3, 1) .78s, border-color .28s ease, box-shadow .28s ease;
-  }
-  #experiencia[data-exp-state="active"] .exp-card:nth-child(4) {
-    transition: opacity .36s ease .92s, transform .50s cubic-bezier(.16, 1, .3, 1) .92s, border-color .28s ease, box-shadow .28s ease;
-  }
-  #experiencia[data-exp-state="active"] .section-next-cue {
-    opacity: 1;
-    transform: translate3d(-50%, 0, 0);
-    transition: opacity .34s ease 1.08s, transform .42s cubic-bezier(.16, 1, .3, 1) 1.08s, filter .2s ease;
-  }
+/* State 2: ACTIVE (arrives empty -> stamps Title first, then Cards 1..4 cleanly one by one in native HD!) */
+html.is-deck #experiencia[data-exp-state="active"] .exp-head {
+  opacity: 1;
+  transform-origin: left center;
+  transform: none;
+  transition: opacity .36s ease .32s, transform .48s cubic-bezier(.16, 1, .3, 1) .32s;
+}
+html.is-deck #experiencia[data-exp-state="active"] .exp-card {
+  opacity: 1;
+  transform-origin: center center;
+  transform: none;
+}
+html.is-deck #experiencia[data-exp-state="active"] .exp-card:nth-child(1) {
+  transition: opacity .36s ease .50s, transform .50s cubic-bezier(.16, 1, .3, 1) .50s, border-color .28s ease, box-shadow .28s ease;
+}
+html.is-deck #experiencia[data-exp-state="active"] .exp-card:nth-child(2) {
+  transition: opacity .36s ease .64s, transform .50s cubic-bezier(.16, 1, .3, 1) .64s, border-color .28s ease, box-shadow .28s ease;
+}
+html.is-deck #experiencia[data-exp-state="active"] .exp-card:nth-child(3) {
+  transition: opacity .36s ease .78s, transform .50s cubic-bezier(.16, 1, .3, 1) .78s, border-color .28s ease, box-shadow .28s ease;
+}
+html.is-deck #experiencia[data-exp-state="active"] .exp-card:nth-child(4) {
+  transition: opacity .36s ease .92s, transform .50s cubic-bezier(.16, 1, .3, 1) .92s, border-color .28s ease, box-shadow .28s ease;
+}
+html.is-deck #experiencia[data-exp-state="active"] .mobile-pager {
+  opacity: 1;
+  transform: none;
+  transition: opacity .34s ease .68s, transform .44s cubic-bezier(.16, 1, .3, 1) .68s;
+}
+html.is-deck #experiencia[data-exp-state="active"] .section-next-cue {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+  transition: opacity .34s ease 1.08s, transform .42s cubic-bezier(.16, 1, .3, 1) 1.08s, filter .2s ease;
+}
 
-  /* State 3: LEAVING (blurs cleanly via .exp-focus-veil while receding!) */
-  #experiencia[data-exp-state="leaving"] .exp-stage {
-    opacity: .4;
-    transform: translate3d(0, 28px, 0) scale(.962);
-    transition: opacity .44s ease, transform .52s cubic-bezier(.22, 1, .36, 1);
-  }
-  #experiencia[data-exp-state="leaving"][data-exp-pos="above"] .exp-stage {
-    transform: translate3d(0, -28px, 0) scale(.962);
-  }
-  #experiencia[data-exp-state="leaving"] .section-next-cue {
-    opacity: 0;
-    transition: opacity .2s ease;
-  }
+/* State 3: LEAVING (blurs cleanly via .exp-focus-veil while receding!) */
+html.is-deck #experiencia[data-exp-state="leaving"] .exp-stage {
+  opacity: .4;
+  transform: translate3d(0, 28px, 0) scale(.962);
+  transition: opacity .44s ease, transform .52s cubic-bezier(.22, 1, .36, 1);
+}
+html.is-deck #experiencia[data-exp-state="leaving"][data-exp-pos="above"] .exp-stage {
+  transform: translate3d(0, -28px, 0) scale(.962);
+}
+html.is-deck #experiencia[data-exp-state="leaving"] .section-next-cue {
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+html.is-deck #experiencia.is-gliding .exp-focus-veil {
+  will-change: opacity;
+}
+html.is-deck #experiencia .exp-bento {
+  flex: 1;
+  min-height: 0;
+  max-height: 640px;
+  grid-template-rows: minmax(0, 1.08fr) minmax(0, .92fr);
+}
 
-  #experiencia.is-gliding .exp-focus-veil {
-    will-change: opacity;
-  }
-  #experiencia .exp-bento {
-    flex: 1;
-    min-height: 0;
-    max-height: 640px;
-    grid-template-rows: minmax(0, 1.08fr) minmax(0, .92fr);
-  }
+/* CÓMO FUNCIONA — Full-Viewport Motorsport F1 Starting Lights & 3-Sector Launch */
+html.is-deck #como-funciona.how-section {
+  height: calc(100dvh - var(--nav-h));
+  min-height: 520px;
+  padding: clamp(18px, 2.8vh, 36px) 0 clamp(52px, 6vh, 66px);
+  overflow: hidden;
+}
+html.is-deck #como-funciona .how-stage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 2.2vh, 26px);
+  opacity: 1;
+  transform: none;
+}
+html.is-deck #como-funciona .how-grid {
+  flex: 1;
+  min-height: 0;
+  max-height: 495px;
+}
 
-  /* CÓMO FUNCIONA — Full-Viewport Motorsport F1 Starting Lights & 3-Sector Launch */
-  #como-funciona.how-section {
-    height: calc(100dvh - var(--nav-h));
-    min-height: 620px;
-    padding: clamp(18px, 2.8vh, 36px) 0 clamp(52px, 6vh, 66px);
-    overflow: hidden;
-  }
-  #como-funciona .how-stage {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: clamp(14px, 2.2vh, 26px);
-    opacity: 1;
-    transform: none;
-  }
-  #como-funciona .how-grid {
-    flex: 1;
-    min-height: 0;
-    max-height: 495px;
-  }
+/* State 1: WAITING (empty motorsport grid ready for lights-out sequence!) */
+html.is-deck #como-funciona[data-how-state="waiting"] .how-stage,
+html.is-deck #como-funciona[data-how-state="waiting"] .how-top,
+html.is-deck #como-funciona[data-how-state="waiting"] .how-node,
+html.is-deck #como-funciona[data-how-state="waiting"] .how-track-fill,
+html.is-deck #como-funciona[data-how-state="waiting"] .how-card,
+html.is-deck #como-funciona[data-how-state="waiting"] .mobile-pager,
+html.is-deck #como-funciona[data-how-state="waiting"] .how-focus-veil,
+html.is-deck #como-funciona[data-how-state="waiting"] .section-next-cue {
+  transition: none !important;
+}
+html.is-deck #como-funciona[data-how-state="waiting"] .how-top {
+  opacity: 0;
+  transform: translate3d(-28px, 0, 0);
+}
+html.is-deck #como-funciona[data-how-state="waiting"] .how-node {
+  opacity: 0;
+  transform: scale(.75);
+}
+html.is-deck #como-funciona[data-how-state="waiting"] .how-track-fill {
+  transform: scaleX(0);
+}
+html.is-deck #como-funciona[data-how-state="waiting"] .how-card {
+  opacity: 0;
+  transform: translate3d(-34px, 10px, 0) skewX(-2deg);
+}
+html.is-deck #como-funciona[data-how-state="waiting"][data-how-pos="above"] .how-card {
+  transform: translate3d(-34px, -10px, 0) skewX(-2deg);
+}
+html.is-deck #como-funciona[data-how-state="waiting"] .mobile-pager {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+html.is-deck #como-funciona[data-how-state="waiting"] .section-next-cue {
+  opacity: 0;
+  transform: translate3d(-50%, 12px, 0);
+  pointer-events: none;
+}
 
-  /* State 1: WAITING (empty motorsport grid ready for lights-out sequence!) */
-  #como-funciona[data-how-state="waiting"] .how-stage,
-  #como-funciona[data-how-state="waiting"] .how-top,
-  #como-funciona[data-how-state="waiting"] .how-node,
-  #como-funciona[data-how-state="waiting"] .how-track-fill,
-  #como-funciona[data-how-state="waiting"] .how-card,
-  #como-funciona[data-how-state="waiting"] .how-focus-veil,
-  #como-funciona[data-how-state="waiting"] .section-next-cue {
-    transition: none !important;
-  }
-  #como-funciona[data-how-state="waiting"] .how-top {
-    opacity: 0;
-    transform: translate3d(-28px, 0, 0);
-  }
-  #como-funciona[data-how-state="waiting"] .how-node {
-    opacity: 0;
-    transform: scale(.75);
-  }
-  #como-funciona[data-how-state="waiting"] .how-track-fill {
-    transform: scaleX(0);
-  }
-  #como-funciona[data-how-state="waiting"] .how-card {
-    opacity: 0;
-    transform: translate3d(-34px, 10px, 0) skewX(-2deg);
-  }
-  #como-funciona[data-how-state="waiting"][data-how-pos="above"] .how-card {
-    transform: translate3d(-34px, -10px, 0) skewX(-2deg);
-  }
-  #como-funciona[data-how-state="waiting"] .section-next-cue {
-    opacity: 0;
-    transform: translate3d(-50%, 12px, 0);
-    pointer-events: none;
-  }
+/* State 2: ACTIVE (Header -> Pod 1 + Card 01 -> Rail 1->2 -> Pod 2 + Card 02 -> Rail 2->3 -> Pod 3 + Card 03 -> GREEN GO!) */
+html.is-deck #como-funciona[data-how-state="active"] .how-top {
+  opacity: 1;
+  transform: none;
+  transition: opacity .36s ease .28s, transform .50s cubic-bezier(.16, 1, .3, 1) .28s;
+}
+html.is-deck #como-funciona[data-how-state="active"] .how-node--1 {
+  opacity: 1;
+  transform: skewX(-12deg);
+  transition: opacity .28s ease .42s, transform .38s cubic-bezier(.16, 1, .3, 1) .42s;
+}
+html.is-deck #como-funciona[data-how-state="active"] .how-card--1 {
+  opacity: 1;
+  transform: none;
+  transition: opacity .38s ease .44s, transform .52s cubic-bezier(.16, 1, .3, 1) .44s, border-color .28s ease, box-shadow .28s ease;
+}
+html.is-deck #como-funciona[data-how-state="active"] .how-track--1 .how-track-fill {
+  transform: scaleX(1);
+  transition: transform .32s cubic-bezier(.22, 1, .36, 1) .58s;
+}
+html.is-deck #como-funciona[data-how-state="active"] .how-node--2 {
+  opacity: 1;
+  transform: skewX(-12deg);
+  transition: opacity .28s ease .66s, transform .38s cubic-bezier(.16, 1, .3, 1) .66s;
+}
+html.is-deck #como-funciona[data-how-state="active"] .how-card--2 {
+  opacity: 1;
+  transform: none;
+  transition: opacity .38s ease .68s, transform .52s cubic-bezier(.16, 1, .3, 1) .68s, border-color .28s ease, box-shadow .28s ease;
+}
+html.is-deck #como-funciona[data-how-state="active"] .how-track--2 .how-track-fill {
+  transform: scaleX(1);
+  transition: transform .32s cubic-bezier(.22, 1, .36, 1) .82s;
+}
+html.is-deck #como-funciona[data-how-state="active"] .how-node--3 {
+  opacity: 1;
+  transform: skewX(-12deg);
+  transition: opacity .28s ease .90s, transform .38s cubic-bezier(.16, 1, .3, 1) .90s;
+}
+html.is-deck #como-funciona[data-how-state="active"] .how-card--3 {
+  opacity: 1;
+  transform: none;
+  transition: opacity .38s ease .92s, transform .52s cubic-bezier(.16, 1, .3, 1) .92s, border-color .28s ease, box-shadow .28s ease;
+}
+html.is-deck #como-funciona[data-how-state="active"] .mobile-pager {
+  opacity: 1;
+  transform: none;
+  transition: opacity .34s ease .66s, transform .44s cubic-bezier(.16, 1, .3, 1) .66s;
+}
+html.is-deck #como-funciona[data-how-state="active"] .section-next-cue {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+  transition: opacity .34s ease 1.18s, transform .42s cubic-bezier(.16, 1, .3, 1) 1.18s, filter .2s ease;
+}
 
-  /* State 2: ACTIVE (Header -> Pod 1 + Card 01 -> Rail 1->2 -> Pod 2 + Card 02 -> Rail 2->3 -> Pod 3 + Card 03 -> GREEN GO!) */
-  #como-funciona[data-how-state="active"] .how-top {
-    opacity: 1;
-    transform: none;
-    transition: opacity .36s ease .28s, transform .50s cubic-bezier(.16, 1, .3, 1) .28s;
-  }
-  #como-funciona[data-how-state="active"] .how-node--1 {
-    opacity: 1;
-    transform: skewX(-12deg);
-    transition: opacity .28s ease .42s, transform .38s cubic-bezier(.16, 1, .3, 1) .42s;
-  }
-  #como-funciona[data-how-state="active"] .how-card--1 {
-    opacity: 1;
-    transform: none;
-    transition: opacity .38s ease .44s, transform .52s cubic-bezier(.16, 1, .3, 1) .44s, border-color .28s ease, box-shadow .28s ease;
-  }
-  #como-funciona[data-how-state="active"] .how-track--1 .how-track-fill {
-    transform: scaleX(1);
-    transition: transform .32s cubic-bezier(.22, 1, .36, 1) .58s;
-  }
-  #como-funciona[data-how-state="active"] .how-node--2 {
-    opacity: 1;
-    transform: skewX(-12deg);
-    transition: opacity .28s ease .66s, transform .38s cubic-bezier(.16, 1, .3, 1) .66s;
-  }
-  #como-funciona[data-how-state="active"] .how-card--2 {
-    opacity: 1;
-    transform: none;
-    transition: opacity .38s ease .68s, transform .52s cubic-bezier(.16, 1, .3, 1) .68s, border-color .28s ease, box-shadow .28s ease;
-  }
-  #como-funciona[data-how-state="active"] .how-track--2 .how-track-fill {
-    transform: scaleX(1);
-    transition: transform .32s cubic-bezier(.22, 1, .36, 1) .82s;
-  }
-  #como-funciona[data-how-state="active"] .how-node--3 {
-    opacity: 1;
-    transform: skewX(-12deg);
-    transition: opacity .28s ease .90s, transform .38s cubic-bezier(.16, 1, .3, 1) .90s;
-  }
-  #como-funciona[data-how-state="active"] .how-card--3 {
-    opacity: 1;
-    transform: none;
-    transition: opacity .38s ease .92s, transform .52s cubic-bezier(.16, 1, .3, 1) .92s, border-color .28s ease, box-shadow .28s ease;
-  }
-  #como-funciona[data-how-state="active"] .section-next-cue {
-    opacity: 1;
-    transform: translate3d(-50%, 0, 0);
-    transition: opacity .34s ease 1.18s, transform .42s cubic-bezier(.16, 1, .3, 1) 1.18s, filter .2s ease;
-  }
+/* State 3: LEAVING (smooth frosted blur exit matching Experiencia!) */
+html.is-deck #como-funciona[data-how-state="leaving"] .how-stage {
+  opacity: .4;
+  transform: translate3d(0, 28px, 0) scale(.962);
+  transition: opacity .44s ease, transform .52s cubic-bezier(.22, 1, .36, 1);
+}
+html.is-deck #como-funciona[data-how-state="leaving"][data-how-pos="above"] .how-stage {
+  transform: translate3d(0, -28px, 0) scale(.962);
+}
+html.is-deck #como-funciona[data-how-state="leaving"] .section-next-cue {
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+html.is-deck #como-funciona.is-gliding .how-focus-veil {
+  will-change: opacity;
+}
 
-  /* State 3: LEAVING (smooth frosted blur exit matching Experiencia!) */
-  #como-funciona[data-how-state="leaving"] .how-stage {
-    opacity: .4;
-    transform: translate3d(0, 28px, 0) scale(.962);
-    transition: opacity .44s ease, transform .52s cubic-bezier(.22, 1, .36, 1);
-  }
-  #como-funciona[data-how-state="leaving"][data-how-pos="above"] .how-stage {
-    transform: translate3d(0, -28px, 0) scale(.962);
-  }
-  #como-funciona[data-how-state="leaving"] .section-next-cue {
-    opacity: 0;
-    transition: opacity .2s ease;
-  }
-  #como-funciona.is-gliding .how-focus-veil {
-    will-change: opacity;
-  }
+/* DESCARGAR — Full-Viewport Pit-Lane Launch Bay & Spotlight Lock-In */
+html.is-deck #descargar.dl-section {
+  height: calc(100dvh - var(--nav-h));
+  min-height: 520px;
+  padding: clamp(20px, 3vh, 40px) 0 clamp(54px, 6.2vh, 68px);
+  overflow: hidden;
+}
+html.is-deck #descargar .dl-stage {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transform: none;
+}
 
-  /* DESCARGAR — Full-Viewport Pit-Lane Launch Bay & Spotlight Lock-In */
-  #descargar.dl-section {
-    height: calc(100dvh - var(--nav-h));
-    min-height: 620px;
-    padding: clamp(20px, 3vh, 40px) 0 clamp(54px, 6.2vh, 68px);
-    overflow: hidden;
-  }
-  #descargar .dl-stage {
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 1;
-    transform: none;
-  }
+/* State 1: WAITING (empty dark garage bay poised for spotlight ignition!) */
+html.is-deck #descargar[data-dl-state="waiting"] .dl-stage,
+html.is-deck #descargar[data-dl-state="waiting"] .dl-bay,
+html.is-deck #descargar[data-dl-state="waiting"] .dl-laser,
+html.is-deck #descargar[data-dl-state="waiting"] .dl-showcase,
+html.is-deck #descargar[data-dl-state="waiting"] .dl-cta-bay,
+html.is-deck #descargar[data-dl-state="waiting"] .dl-trust-chip,
+html.is-deck #descargar[data-dl-state="waiting"] .dl-focus-veil,
+html.is-deck #descargar[data-dl-state="waiting"] .section-next-cue {
+  transition: none !important;
+}
+html.is-deck #descargar[data-dl-state="waiting"] .dl-bay {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(.96);
+}
+html.is-deck #descargar[data-dl-state="waiting"][data-dl-pos="above"] .dl-bay {
+  transform: translate3d(0, -24px, 0) scale(.96);
+}
+html.is-deck #descargar[data-dl-state="waiting"] .dl-laser {
+  transform: scaleX(0);
+}
+html.is-deck #descargar[data-dl-state="waiting"] .dl-showcase {
+  opacity: 0;
+  transform: translate3d(-32px, 0, 0);
+}
+html.is-deck #descargar[data-dl-state="waiting"] .dl-cta-bay {
+  opacity: 0;
+  transform: translate3d(32px, 0, 0);
+}
+html.is-deck #descargar[data-dl-state="waiting"] .dl-trust-chip {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+html.is-deck #descargar[data-dl-state="waiting"] .section-next-cue {
+  opacity: 0;
+  transform: translate3d(-50%, 12px, 0);
+  pointer-events: none;
+}
 
-  /* State 1: WAITING (empty dark garage bay poised for spotlight ignition!) */
-  #descargar[data-dl-state="waiting"] .dl-stage,
-  #descargar[data-dl-state="waiting"] .dl-bay,
-  #descargar[data-dl-state="waiting"] .dl-laser,
-  #descargar[data-dl-state="waiting"] .dl-showcase,
-  #descargar[data-dl-state="waiting"] .dl-cta-bay,
-  #descargar[data-dl-state="waiting"] .dl-trust-chip,
-  #descargar[data-dl-state="waiting"] .dl-focus-veil,
-  #descargar[data-dl-state="waiting"] .section-next-cue {
-    transition: none !important;
-  }
-  #descargar[data-dl-state="waiting"] .dl-bay {
-    opacity: 0;
-    transform: translate3d(0, 24px, 0) scale(.96);
-  }
-  #descargar[data-dl-state="waiting"][data-dl-pos="above"] .dl-bay {
-    transform: translate3d(0, -24px, 0) scale(.96);
-  }
-  #descargar[data-dl-state="waiting"] .dl-laser {
-    transform: scaleX(0);
-  }
-  #descargar[data-dl-state="waiting"] .dl-showcase {
-    opacity: 0;
-    transform: translate3d(-32px, 0, 0);
-  }
-  #descargar[data-dl-state="waiting"] .dl-cta-bay {
-    opacity: 0;
-    transform: translate3d(32px, 0, 0);
-  }
-  #descargar[data-dl-state="waiting"] .dl-trust-chip {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-  }
-  #descargar[data-dl-state="waiting"] .section-next-cue {
-    opacity: 0;
-    transform: translate3d(-50%, 12px, 0);
-    pointer-events: none;
-  }
+/* State 2: ACTIVE (Bay locks in -> Top Laser sweeps -> Left Rig & Right Launch CTA snap in -> Trust chips pop!) */
+html.is-deck #descargar[data-dl-state="active"] .dl-bay {
+  opacity: 1;
+  transform: none;
+  transition: opacity .42s ease .26s, transform .58s cubic-bezier(.16, 1, .3, 1) .26s;
+}
+html.is-deck #descargar[data-dl-state="active"] .dl-laser {
+  transform: scaleX(1);
+  transition: transform .58s cubic-bezier(.22, 1, .36, 1) .40s;
+}
+html.is-deck #descargar[data-dl-state="active"] .dl-showcase {
+  opacity: 1;
+  transform: none;
+  transition: opacity .42s ease .44s, transform .54s cubic-bezier(.16, 1, .3, 1) .44s;
+}
+html.is-deck #descargar[data-dl-state="active"] .dl-cta-bay {
+  opacity: 1;
+  transform: none;
+  transition: opacity .42s ease .56s, transform .54s cubic-bezier(.16, 1, .3, 1) .56s;
+}
+html.is-deck #descargar[data-dl-state="active"] .dl-trust-chip--1 {
+  opacity: 1;
+  transform: none;
+  transition: opacity .3s ease .72s, transform .42s cubic-bezier(.16, 1, .3, 1) .72s;
+}
+html.is-deck #descargar[data-dl-state="active"] .dl-trust-chip--2 {
+  opacity: 1;
+  transform: none;
+  transition: opacity .3s ease .82s, transform .42s cubic-bezier(.16, 1, .3, 1) .82s;
+}
+html.is-deck #descargar[data-dl-state="active"] .dl-trust-chip--3 {
+  opacity: 1;
+  transform: none;
+  transition: opacity .3s ease .92s, transform .42s cubic-bezier(.16, 1, .3, 1) .92s;
+}
+html.is-deck #descargar[data-dl-state="active"] .section-next-cue {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+  transition: opacity .34s ease 1.04s, transform .42s cubic-bezier(.16, 1, .3, 1) 1.04s, filter .2s ease;
+}
 
-  /* State 2: ACTIVE (Bay locks in -> Top Laser sweeps -> Left Rig & Right Launch CTA snap in -> Trust chips pop!) */
-  #descargar[data-dl-state="active"] .dl-bay {
-    opacity: 1;
-    transform: none;
-    transition: opacity .42s ease .26s, transform .58s cubic-bezier(.16, 1, .3, 1) .26s;
-  }
-  #descargar[data-dl-state="active"] .dl-laser {
-    transform: scaleX(1);
-    transition: transform .58s cubic-bezier(.22, 1, .36, 1) .40s;
-  }
-  #descargar[data-dl-state="active"] .dl-showcase {
-    opacity: 1;
-    transform: none;
-    transition: opacity .42s ease .44s, transform .54s cubic-bezier(.16, 1, .3, 1) .44s;
-  }
-  #descargar[data-dl-state="active"] .dl-cta-bay {
-    opacity: 1;
-    transform: none;
-    transition: opacity .42s ease .56s, transform .54s cubic-bezier(.16, 1, .3, 1) .56s;
-  }
-  #descargar[data-dl-state="active"] .dl-trust-chip--1 {
-    opacity: 1;
-    transform: none;
-    transition: opacity .3s ease .72s, transform .42s cubic-bezier(.16, 1, .3, 1) .72s;
-  }
-  #descargar[data-dl-state="active"] .dl-trust-chip--2 {
-    opacity: 1;
-    transform: none;
-    transition: opacity .3s ease .82s, transform .42s cubic-bezier(.16, 1, .3, 1) .82s;
-  }
-  #descargar[data-dl-state="active"] .dl-trust-chip--3 {
-    opacity: 1;
-    transform: none;
-    transition: opacity .3s ease .92s, transform .42s cubic-bezier(.16, 1, .3, 1) .92s;
-  }
-  #descargar[data-dl-state="active"] .section-next-cue {
-    opacity: 1;
-    transform: translate3d(-50%, 0, 0);
-    transition: opacity .34s ease 1.04s, transform .42s cubic-bezier(.16, 1, .3, 1) 1.04s, filter .2s ease;
-  }
+/* State 3: LEAVING (frosted blur exit matching Experiencia & Cómo funciona!) */
+html.is-deck #descargar[data-dl-state="leaving"] .dl-stage {
+  opacity: .4;
+  transform: translate3d(0, 28px, 0) scale(.962);
+  transition: opacity .44s ease, transform .52s cubic-bezier(.22, 1, .36, 1);
+}
+html.is-deck #descargar[data-dl-state="leaving"][data-dl-pos="above"] .dl-stage {
+  transform: translate3d(0, -28px, 0) scale(.962);
+}
+html.is-deck #descargar[data-dl-state="leaving"] .section-next-cue {
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+html.is-deck #descargar.is-gliding .dl-focus-veil {
+  will-change: opacity;
+}
 
-  /* State 3: LEAVING (frosted blur exit matching Experiencia & Cómo funciona!) */
-  #descargar[data-dl-state="leaving"] .dl-stage {
-    opacity: .4;
-    transform: translate3d(0, 28px, 0) scale(.962);
-    transition: opacity .44s ease, transform .52s cubic-bezier(.22, 1, .36, 1);
-  }
-  #descargar[data-dl-state="leaving"][data-dl-pos="above"] .dl-stage {
-    transform: translate3d(0, -28px, 0) scale(.962);
-  }
-  #descargar[data-dl-state="leaving"] .section-next-cue {
-    opacity: 0;
-    transition: opacity .2s ease;
-  }
-  #descargar.is-gliding .dl-focus-veil {
-    will-change: opacity;
-  }
+/* APOYAR + FOOTER — Full-Viewport Pit-Stop Finale & Warm Gold Spotlight Reveal */
+html.is-deck #cierre.sup-section {
+  height: calc(100dvh - var(--nav-h));
+  min-height: 520px;
+  overflow: hidden;
+}
+html.is-deck #cierre .section--support {
+  padding: clamp(18px, 2.8vh, 36px) 0;
+}
+html.is-deck #cierre .site-footer {
+  padding: clamp(22px, 3vh, 34px) 0 clamp(18px, 2.2vh, 26px);
+}
+html.is-deck #cierre .footer-top {
+  padding-bottom: clamp(14px, 2vh, 22px);
+}
+html.is-deck #cierre .footer-bottom {
+  padding-top: 14px;
+}
 
-  /* APOYAR + FOOTER — Full-Viewport Pit-Stop Finale & Warm Gold Spotlight Reveal */
-  #cierre.sup-section {
-    height: calc(100dvh - var(--nav-h));
-    min-height: 620px;
-    overflow: hidden;
-  }
-  #cierre .section--support {
-    padding: clamp(18px, 2.8vh, 36px) 0;
-  }
-  #cierre .site-footer {
-    padding: clamp(22px, 3vh, 34px) 0 clamp(18px, 2.2vh, 26px);
-  }
-  #cierre .footer-top {
-    padding-bottom: clamp(14px, 2vh, 22px);
-  }
-  #cierre .footer-bottom {
-    padding-top: 14px;
-  }
+/* State 1: WAITING (empty pit-stop bay poised for warm golden reveal!) */
+html.is-deck #cierre[data-sup-state="waiting"] .sup-stage,
+html.is-deck #cierre[data-sup-state="waiting"] .sup-bay,
+html.is-deck #cierre[data-sup-state="waiting"] .sup-laser,
+html.is-deck #cierre[data-sup-state="waiting"] .sup-visual,
+html.is-deck #cierre[data-sup-state="waiting"] .sup-copy,
+html.is-deck #cierre[data-sup-state="waiting"] .sup-perk,
+html.is-deck #cierre[data-sup-state="waiting"] .site-footer,
+html.is-deck #cierre[data-sup-state="waiting"] .sup-focus-veil {
+  transition: none !important;
+}
+html.is-deck #cierre[data-sup-state="waiting"] .sup-bay {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0) scale(.96);
+}
+html.is-deck #cierre[data-sup-state="waiting"] .sup-laser {
+  transform: scaleX(0);
+}
+html.is-deck #cierre[data-sup-state="waiting"] .sup-visual {
+  opacity: 0;
+  transform: translate3d(-26px, 0, 0);
+}
+html.is-deck #cierre[data-sup-state="waiting"] .sup-copy {
+  opacity: 0;
+  transform: translate3d(26px, 0, 0);
+}
+html.is-deck #cierre[data-sup-state="waiting"] .sup-perk {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+}
+html.is-deck #cierre[data-sup-state="waiting"] .site-footer {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
 
-  /* State 1: WAITING (empty pit-stop bay poised for warm golden reveal!) */
-  #cierre[data-sup-state="waiting"] .sup-stage,
-  #cierre[data-sup-state="waiting"] .sup-bay,
-  #cierre[data-sup-state="waiting"] .sup-laser,
-  #cierre[data-sup-state="waiting"] .sup-visual,
-  #cierre[data-sup-state="waiting"] .sup-copy,
-  #cierre[data-sup-state="waiting"] .sup-perk,
-  #cierre[data-sup-state="waiting"] .site-footer,
-  #cierre[data-sup-state="waiting"] .sup-focus-veil {
-    transition: none !important;
-  }
-  #cierre[data-sup-state="waiting"] .sup-bay {
-    opacity: 0;
-    transform: translate3d(0, 24px, 0) scale(.96);
-  }
-  #cierre[data-sup-state="waiting"] .sup-laser {
-    transform: scaleX(0);
-  }
-  #cierre[data-sup-state="waiting"] .sup-visual {
-    opacity: 0;
-    transform: translate3d(-26px, 0, 0);
-  }
-  #cierre[data-sup-state="waiting"] .sup-copy {
-    opacity: 0;
-    transform: translate3d(26px, 0, 0);
-  }
-  #cierre[data-sup-state="waiting"] .sup-perk {
-    opacity: 0;
-    transform: translate3d(0, 12px, 0);
-  }
-  #cierre[data-sup-state="waiting"] .site-footer {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0);
-  }
+/* State 2: ACTIVE (Pit-Stop Bay -> Golden Laser -> Coffee Visual & CTA -> 3 Perks -> Footer!) */
+html.is-deck #cierre[data-sup-state="active"] .sup-bay {
+  opacity: 1;
+  transform: none;
+  transition: opacity .42s ease .26s, transform .58s cubic-bezier(.16, 1, .3, 1) .26s;
+}
+html.is-deck #cierre[data-sup-state="active"] .sup-laser {
+  transform: scaleX(1);
+  transition: transform .58s cubic-bezier(.22, 1, .36, 1) .40s;
+}
+html.is-deck #cierre[data-sup-state="active"] .sup-visual {
+  opacity: 1;
+  transform: none;
+  transition: opacity .42s ease .44s, transform .54s cubic-bezier(.16, 1, .3, 1) .44s;
+}
+html.is-deck #cierre[data-sup-state="active"] .sup-copy {
+  opacity: 1;
+  transform: none;
+  transition: opacity .42s ease .54s, transform .54s cubic-bezier(.16, 1, .3, 1) .54s;
+}
+html.is-deck #cierre[data-sup-state="active"] .sup-perk--1 {
+  opacity: 1;
+  transform: none;
+  transition: opacity .32s ease .68s, transform .42s cubic-bezier(.16, 1, .3, 1) .68s;
+}
+html.is-deck #cierre[data-sup-state="active"] .sup-perk--2 {
+  opacity: 1;
+  transform: none;
+  transition: opacity .32s ease .78s, transform .42s cubic-bezier(.16, 1, .3, 1) .78s;
+}
+html.is-deck #cierre[data-sup-state="active"] .sup-perk--3 {
+  opacity: 1;
+  transform: none;
+  transition: opacity .32s ease .88s, transform .42s cubic-bezier(.16, 1, .3, 1) .88s;
+}
+html.is-deck #cierre[data-sup-state="active"] .site-footer {
+  opacity: 1;
+  transform: none;
+  transition: opacity .48s ease .74s, transform .54s cubic-bezier(.16, 1, .3, 1) .74s;
+}
 
-  /* State 2: ACTIVE (Pit-Stop Bay -> Golden Laser -> Coffee Visual & CTA -> 3 Perks -> Footer!) */
-  #cierre[data-sup-state="active"] .sup-bay {
-    opacity: 1;
-    transform: none;
-    transition: opacity .42s ease .26s, transform .58s cubic-bezier(.16, 1, .3, 1) .26s;
-  }
-  #cierre[data-sup-state="active"] .sup-laser {
-    transform: scaleX(1);
-    transition: transform .58s cubic-bezier(.22, 1, .36, 1) .40s;
-  }
-  #cierre[data-sup-state="active"] .sup-visual {
-    opacity: 1;
-    transform: none;
-    transition: opacity .42s ease .44s, transform .54s cubic-bezier(.16, 1, .3, 1) .44s;
-  }
-  #cierre[data-sup-state="active"] .sup-copy {
-    opacity: 1;
-    transform: none;
-    transition: opacity .42s ease .54s, transform .54s cubic-bezier(.16, 1, .3, 1) .54s;
-  }
-  #cierre[data-sup-state="active"] .sup-perk--1 {
-    opacity: 1;
-    transform: none;
-    transition: opacity .32s ease .68s, transform .42s cubic-bezier(.16, 1, .3, 1) .68s;
-  }
-  #cierre[data-sup-state="active"] .sup-perk--2 {
-    opacity: 1;
-    transform: none;
-    transition: opacity .32s ease .78s, transform .42s cubic-bezier(.16, 1, .3, 1) .78s;
-  }
-  #cierre[data-sup-state="active"] .sup-perk--3 {
-    opacity: 1;
-    transform: none;
-    transition: opacity .32s ease .88s, transform .42s cubic-bezier(.16, 1, .3, 1) .88s;
-  }
-  #cierre[data-sup-state="active"] .site-footer {
-    opacity: 1;
-    transform: none;
-    transition: opacity .48s ease .74s, transform .54s cubic-bezier(.16, 1, .3, 1) .74s;
-  }
-
-  /* State 3: LEAVING (frosted blur exit matching every other slide!) */
-  #cierre[data-sup-state="leaving"] .sup-stage,
-  #cierre[data-sup-state="leaving"] .site-footer {
-    opacity: .4;
-    transform: translate3d(0, 26px, 0) scale(.965);
-    transition: opacity .44s ease, transform .52s cubic-bezier(.22, 1, .36, 1);
-  }
-  #cierre.is-gliding .sup-focus-veil {
-    will-change: opacity;
-  }
+/* State 3: LEAVING (frosted blur exit matching every other slide!) */
+html.is-deck #cierre[data-sup-state="leaving"] .sup-stage,
+html.is-deck #cierre[data-sup-state="leaving"] .site-footer {
+  opacity: .4;
+  transform: translate3d(0, 26px, 0) scale(.965);
+  transition: opacity .44s ease, transform .52s cubic-bezier(.22, 1, .36, 1);
+}
+html.is-deck #cierre.is-gliding .sup-focus-veil {
+  will-change: opacity;
 }
 .section-head {
   max-width: 680px;
@@ -5212,123 +5232,403 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
 }
 
 /* =========================================================
-   RESPONSIVE BREAKPOINTS
+   RESPONSIVE FULL-VIEWPORT NATIVE MOBILE SLIDE DECK (<= 1080px)
    ========================================================= */
 @media (max-width: 1080px) {
-  .hero-cinematic { height: auto; }
-  .hero-sticky {
-    position: relative;
-    top: 0;
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-    display: flex;
-    flex-direction: column;
-  }
-  .hero-overlay {
-    order: 1;
-    position: relative;
-    top: auto !important;
-    min-height: calc(100dvh - var(--nav-h));
-    align-items: center;
-    padding: 48px 0 74px;
-    transform: none !important;
-  }
-  .hero-copy { gap: 18px; transform: none !important; }
-  .hero-title-anchor { gap: 18px; }
-  .hero-game-badge,
-  .hero-points,
-  .hero-title,
-  .hero-ctas {
-    position: relative !important;
-    left: auto !important;
-    top: auto !important;
-    bottom: auto !important;
-    opacity: 1 !important;
-    transform: none !important;
-    margin: 0 !important;
-    pointer-events: auto !important;
-  }
-  .hero-game-badge { flex-wrap: wrap; white-space: normal; }
-  .hero-ctas { margin-top: 8px !important; }
-  .hero-veil, .exp-focus-veil, .how-focus-veil, .dl-focus-veil, .sup-focus-veil { display: none; }
-  .how-rail { display: none; }
-  .section-next-cue, .panels-next-cue { display: none; }
-  .hero-scroll-cue {
-    position: absolute;
-    top: calc(100dvh - var(--nav-h) - 62px);
-    bottom: auto;
-    opacity: 1;
-    transform: translateX(-50%);
-  }
-  .dual-stage-layer {
-    order: 2;
-    position: relative;
-    padding: 18px 0 48px;
-    pointer-events: auto;
-  }
-  .dual-stage {
-    grid-template-columns: 1fr;
-    gap: 18px;
-    height: auto;
-    min-height: 0;
-    opacity: calc(.65 + var(--mp, 1) * .35);
-    transform: translate3d(0, calc((1 - var(--mp, 1)) * 18px), 0);
-  }
-  .dual-stage::after { display: none; }
-  .cmp-video-split { height: clamp(160px, 34vw, 240px); }
-  .cmp-workspace-row { min-height: 240px; }
-  .dl-bay,
-  .sup-bay { grid-template-columns: 1fr; }
-  .dl-showcase,
-  .sup-visual { padding-right: 0; padding-bottom: 20px; border-right: 0; border-bottom: 1px solid #352530; }
-}
-
-@media (max-width: 820px) {
+  :root { --nav-h: 64px; }
   .nav-links { display: none; }
   .nav-menu-btn { display: inline-flex; }
-  .exp-bento,
-  .how-grid,
-  .legal-summary { grid-template-columns: 1fr; }
-  .exp-visual { min-height: 165px; }
-  .how-visual { min-height: 205px; }
-  .demo-live-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto; }
-  .demo-tires-card { grid-column: 1 / -1; }
-  .cmp-workspace-row { grid-template-columns: 1fr; min-height: 0; }
-  .cmp-telemetry-col { grid-template-rows: 105px 105px; }
-  .cmp-map-panel { height: 220px; }
-}
 
-@media (max-width: 680px) {
-  .hero-points { grid-template-columns: 1fr; }
-  .hero-game-badge { gap: 10px; padding: 9px 14px; }
-  .hero-fh6-logo { height: 24px; }
-  .hero-game-sep { display: none; }
+  /* Full-screen Hero + Unblurring Interactive Mobile LIVE / ANÁLISIS Switcher */
+  .hero-cinematic {
+    height: calc(100dvh - var(--nav-h));
+    min-height: 520px;
+  }
+  .hero-overlay {
+    --title-fs: clamp(27px, 6.8vw, 48px);
+    top: clamp(8px, 1.5dvh, 14px);
+  }
+  .hero-copy {
+    transform: translate3d(0, clamp(48px, calc(31dvh - 135px), 135px), 0);
+  }
+  .hero-game-badge {
+    bottom: calc(100% + 14px);
+    gap: 10px;
+    padding: 7px 14px;
+  }
+  .hero-fh6-logo { height: 22px; }
+  .hero-game-role { font-size: 9.5px; letter-spacing: 1.7px; }
+  .hero-points {
+    top: calc(100% + 14px);
+    gap: 8px;
+    width: min(560px, 100%);
+  }
+  .hero-point {
+    padding: 8px 10px;
+    gap: 8px;
+    font-size: 11.5px;
+    line-height: 1.25;
+  }
+  .hero-point-icon { width: 24px; height: 24px; }
+  .hero-point-icon svg { width: 13px; height: 13px; }
+  .hero-ctas {
+    gap: 10px 14px;
+    transform: translate3d(0, 128px, 0) scale(1);
+    transition: transform .72s var(--ease-cinematic), opacity .34s ease;
+  }
+  html.hero-boot .hero-cinematic .hero-ctas {
+    transform: translate3d(0, 142px, 0);
+  }
+  /* In mobile Panels view, hide Hero CTAs smoothly so 80% of phone screen belongs to LIVE / Análisis! */
+  .hero-cinematic.is-panels .hero-ctas {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 42px, 0) scale(.92);
+  }
+  .hero-cinematic.is-panels .hero-title {
+    transform: scale(.54);
+  }
+  .hero-scroll-cue {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    font-size: 10px;
+    letter-spacing: 1.6px;
+  }
+
+  .dual-stage-layer {
+    padding: clamp(54px, 8.2dvh, 78px) 0 calc(38px + env(safe-area-inset-bottom, 0px));
+  }
+  .dual-stage-wrap {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: calc(100% - 24px);
+  }
+
+  /* Mobile Segmented Switcher Pill (LIVE <-> ANÁLISIS) */
+  .mobile-stage-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    border: 1px solid #482e3b;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    background: #0e0b12eb;
+    flex-shrink: 0;
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    transition: opacity .42s ease .16s, transform .46s var(--ease-cinematic) .16s;
+  }
+  .hero-cinematic.is-panels .mobile-stage-switch {
+    opacity: 1;
+    transform: none;
+  }
+  .mobile-stage-switch button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: #9e8d9c;
+    transition: background .22s ease, border-color .22s ease, color .22s ease, box-shadow .22s ease;
+  }
+  .mobile-stage-switch button.is-active {
+    background: linear-gradient(125deg, #2d121d, #190d14);
+    border-color: var(--crimson-bright);
+    color: #fff;
+    box-shadow: 0 0 16px #ff394533;
+  }
+  .mobile-stage-switch button[data-mobile-panel="live"].is-active {
+    border-color: #46c89d;
+    background: linear-gradient(125deg, #102b23, #0b1815);
+    box-shadow: 0 0 16px #59e2ba28;
+  }
+
+  .dual-stage {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    grid-template-columns: 1fr;
+    gap: 0;
+    transform: translate3d(0, -4dvh, 0) scale(1.03);
+  }
+  .dual-stage::after { display: none; }
+  html.is-deck .dual-stage[data-mobile-tab="live"] .stage-shell--analysis { display: none; }
+  html.is-deck .dual-stage[data-mobile-tab="analysis"] .stage-shell--live { display: none; }
+
+  /* Compact Zero-Overflow Mobile LIVE Layout */
+  .mini-app-header { height: 38px; padding: 0 10px; }
+  .mini-logo { font-size: 15px; }
+  .mini-live-title strong { font-size: 17px; }
+  .mini-auto-ind { display: none; }
+  .mini-live-kicker { display: none; }
+  .mini-live-intro { justify-content: center; padding: 0; }
+  .mini-vehicle-name { font-size: 13.5px; }
+  .stage-body { padding: 6px 8px 8px; gap: 6px; }
+  .demo-live-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .78fr);
+    gap: 6px;
+  }
+  .demo-motor { grid-column: 1 / -1; grid-row: 1; }
+  .demo-g-card { grid-column: 1; grid-row: 2; }
+  .demo-steer-card { grid-column: 2; grid-row: 2; }
+  .demo-tires-card { grid-column: 1 / -1; grid-row: 3; }
+  .demo-card { padding: 6px 8px; gap: 4px; }
+  .demo-tires {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: 1fr;
+    gap: 5px;
+  }
+  .demo-tire {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto 4px;
+    padding: 4px 5px;
+    text-align: center;
+    justify-items: center;
+  }
+  .demo-tire svg { display: none; }
+  .demo-tire .t-pos, .demo-tire .t-temp, .demo-tire .t-slip { grid-column: 1; }
+  .demo-tire .t-temp { font-size: clamp(14px, 3.6vw, 18px); }
+  .demo-tire .t-slip { font-size: 8.5px; }
+  .demo-tire-key { display: none; }
+  .demo-gear { font-size: clamp(36px, 5.4dvh, 48px); }
+  .demo-speed { font-size: clamp(30px, 4.4dvh, 42px); }
+  .demo-rpm { font-size: clamp(16px, 2.3dvh, 21px); }
+  .demo-g-wrap svg { width: clamp(54px, 8dvh, 76px); height: clamp(54px, 8dvh, 76px); }
+  .demo-steer-wrap svg { width: clamp(50px, 7.6dvh, 72px); height: clamp(50px, 7.6dvh, 72px); }
+
+  /* Compact Zero-Overflow Mobile Analysis Layout */
+  .mini-analysis-carline strong { font-size: 13px; }
+  .mini-lap-tab { padding: 3px 7px; }
+  .mini-lap-tab > span { font-size: 10px; }
+  .mini-lap-tab > small { font-size: 8.5px; }
+  .cmp-video-split { height: clamp(98px, 16.5dvh, 152px); }
+  .cmp-workspace-row { grid-template-columns: 1.08fr .92fr; gap: 6px; }
+  .cmp-map-tools .cmp-reading-badge,
+  .cmp-map-tools #cmp-map-fit { display: none; }
+  .cmp-map-foot > span { display: none; }
+  .mini-timeline-times span:nth-child(2) { display: none; }
+
+  /* Mobile Horizontal Snap Carousel for Experiencia (4 full-focus cards) & Cómo funciona (3 full-focus cards) */
+  html.is-deck #experiencia.exp-section,
+  html.is-deck #como-funciona.how-section {
+    padding: clamp(12px, 1.8dvh, 20px) 0 calc(38px + env(safe-area-inset-bottom, 0px));
+  }
+  html.is-deck #experiencia .exp-stage,
+  html.is-deck #como-funciona .how-stage {
+    gap: clamp(8px, 1.4dvh, 14px);
+  }
+  .how-rail { display: none; }
+  .exp-head .section-title,
+  .how-head .section-title {
+    font-size: clamp(24px, 6.2vw, 34px);
+  }
+  .how-top {
+    align-items: flex-start;
+    gap: 8px 14px;
+  }
+  .how-gantry { padding: 6px 10px; gap: 9px; }
+  .how-pod i { width: 7px; height: 7px; }
+  .how-gantry-lbl { font-size: 9px; letter-spacing: 1.3px; }
+
+  html.is-deck #experiencia .exp-bento,
+  html.is-deck #como-funciona .how-grid {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 12px;
+    touch-action: pan-x;
+    max-height: none;
+  }
+  html.is-deck #experiencia .exp-bento::-webkit-scrollbar,
+  html.is-deck #como-funciona .how-grid::-webkit-scrollbar {
+    display: none;
+  }
+  html.is-deck #experiencia .exp-card,
+  html.is-deck #como-funciona .how-card {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    height: 100%;
+  }
+  .exp-visual, .how-visual { min-height: 0; padding: 14px; }
+  .exp-caption, .how-caption { padding: 12px 14px 14px; }
+  .exp-caption h3, .how-caption h3 { font-size: clamp(22px, 5.4vw, 28px); }
+  .exp-caption p, .how-caption p { font-size: 13px; }
+
+  /* Mobile Interactive Carousel Pager Tabs */
+  .mobile-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .mobile-pager button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border: 1px solid #3c2b36;
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+    background: #130f17e6;
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .9px;
+    color: #9e8c9a;
+    transition: border-color .22s ease, background .22s ease, color .22s ease, box-shadow .22s ease;
+  }
+  .mobile-pager button b {
+    color: var(--crimson-bright);
+    font-weight: 700;
+  }
+  .mobile-pager button.is-active {
+    border-color: var(--crimson-bright);
+    background: linear-gradient(125deg, #2d121d, #160c13);
+    color: #fff;
+    box-shadow: 0 0 14px #ff394533;
+  }
+
+  /* Compact Zero-Overflow Mobile Descargar Bay (Slide 4) */
+  html.is-deck #descargar.dl-section {
+    padding: 12px 0 calc(38px + env(safe-area-inset-bottom, 0px));
+  }
+  .dl-bay {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 16px 16px 14px;
+  }
+  .dl-showcase {
+    padding-right: 0;
+    padding-bottom: 12px;
+    border-right: 0;
+    border-bottom: 1px solid #352530;
+    gap: 10px;
+  }
+  .dl-emblem-ring { width: 58px; height: 58px; border-radius: 13px; }
+  .dl-emblem-ring img { width: 42px; height: 42px; }
+  .dl-app-title strong { font-size: 23px; }
+  .dl-modules { grid-template-columns: 1.15fr 1fr; gap: 8px; }
+  .dl-mod-preview, .dl-mod-icons { height: 62px; }
+  .dl-mod-info { padding: 6px 8px; }
+  .dl-mod-info strong { font-size: 14px; }
+  .dl-mod-info small { font-size: 9.5px; }
+  .dl-trust { gap: 6px; }
+  .dl-trust-chip { padding: 4px 8px; font-size: 10px; }
+  .dl-cta-bay { gap: 8px; }
+  .dl-title { font-size: clamp(28px, 7.2vw, 38px); }
+  .dl-lead { font-size: 13px; margin: 0 0 2px; }
+  .dl-actions { gap: 8px; }
+  .dl-primary-btn { padding: 12px 18px; }
+  .dl-actions .btn-plate { width: 100%; font-size: 16px; padding: 11px 16px; }
+  .dl-actions .btn-stack strong { font-size: 17px; }
+  .dl-modal-card {
+    max-height: 88dvh;
+    overflow-y: auto;
+    padding: 18px;
+    gap: 13px;
+  }
+  .dl-modal-steps { grid-template-columns: 1fr; gap: 7px; }
+
+  /* Compact Zero-Overflow Mobile Apoyar + Footer (Slide 5) */
+  html.is-deck #cierre .section--support {
+    padding: 12px 0;
+  }
+  .sup-bay {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 16px;
+  }
+  .sup-visual {
+    padding-right: 0;
+    padding-bottom: 12px;
+    border-right: 0;
+    border-bottom: 1px solid #352b20;
+    gap: 10px;
+  }
+  .sup-mug-wrap { width: 68px; height: 68px; }
+  .sup-mug-svg { width: 48px; height: 48px; }
+  .sup-pb-pill { font-size: 8.5px; padding: 1px 5px; }
+  .sup-pit-meta strong { font-size: 19px; }
+  .sup-perks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .sup-perk { padding: 6px 7px; flex-direction: column; align-items: flex-start; gap: 3px; }
+  .sup-perk svg { width: 14px; height: 14px; }
+  .sup-perk strong { font-size: 9.5px; }
+  .sup-perk small { display: none; }
+  .sup-copy { gap: 6px; }
+  .sup-title { font-size: clamp(26px, 6.8vw, 34px); }
+  .sup-lead { font-size: 13px; margin: 0 0 2px; }
+  .sup-coffee-btn { width: 100%; padding: 11px 18px; }
+  .sup-coffee-btn .btn-stack strong { font-size: 17px; }
+
+  html.is-deck #cierre .site-footer {
+    padding: 14px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  html.is-deck #cierre .footer-top {
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+  html.is-deck #cierre .footer-brand p { display: none; }
+  html.is-deck #cierre .footer-cols { gap: 18px; }
+  html.is-deck #cierre .footer-col h4 { margin: 0 0 5px; font-size: 9.5px; }
+  html.is-deck #cierre .footer-col ul { gap: 4px; }
+  html.is-deck #cierre .footer-col a { font-size: 12px; }
+  html.is-deck #cierre .footer-bottom {
+    padding-top: 8px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  html.is-deck #cierre .footer-bottom span:last-child { display: none; }
+
+  .section-next-cue {
+    bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+    width: 40px;
+    height: 30px;
+  }
+  .section-next-cue svg { width: 22px; height: 22px; }
+  .legal-summary { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 600px) {
-  :root { --nav-h: 64px; }
-  .container, .dual-stage-wrap { width: calc(100% - 28px); }
-  .wordmark { font-size: 26px; }
-  .nav-actions .btn-plate--sm { padding: 8px 12px; font-size: 14px; }
-  .hero-ctas { flex-direction: column; width: 100%; }
-  .hero-ctas .btn-plate { width: 100%; justify-content: center; }
-  .mini-auto-ind, .mini-live-kicker, .mini-timeline-times span:nth-child(2) { display: none; }
-  .mini-app-header--analysis { flex-wrap: wrap; height: auto; padding: 6px 10px; }
-  .mini-lap-tabs { width: 100%; border-top: 1px solid #2b242c; padding-top: 4px; }
-  .demo-motor-main { gap: 16px; }
-  .demo-gear { font-size: 44px; }
-  .demo-speed { font-size: 42px; }
-  .demo-live-grid { grid-template-columns: 1fr; }
-  .cmp-video-split.two-videos { height: 148px; }
-  .exp-vis-drive { flex-wrap: wrap; justify-content: center; }
-  .exp-stream-player { width: 140px; }
+  :root { --nav-h: 58px; }
+  .container { width: calc(100% - 24px); }
+  .wordmark { font-size: 24px; }
+  .nav-actions .btn-plate--sm { padding: 7px 11px; font-size: 13.5px; }
+  .hero-game-sep { display: none; }
+  .hero-game-role { display: none; }
+  .hero-ctas {
+    flex-direction: column;
+    width: min(320px, 100%);
+    gap: 9px;
+    transform: translate3d(0, 126px, 0) scale(1);
+  }
+  .hero-ctas .btn-plate {
+    width: 100%;
+    padding: 10px 16px;
+    justify-content: center;
+  }
+  .hero-ctas .btn-stack strong { font-size: 17px; }
+  .hero-ctas .btn-stack small { font-size: 9px; }
+  .exp-vis-drive { flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .exp-stream-player { width: 126px; }
   .exp-mon--game { width: 58%; }
-  .exp-mon--live { width: 34%; }
-  .dl-modules,
-  .dl-modal-steps,
-  .sup-perks { grid-template-columns: 1fr; }
-  .sup-coffee-btn { width: 100%; }
+  .exp-mon--live { width: 35%; }
+  .cmp-workspace-row { grid-template-columns: 1fr; }
+  .cmp-telemetry-col { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
+  .cmp-map-panel { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
