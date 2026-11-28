@@ -1955,19 +1955,82 @@ button { font: inherit; color: inherit; cursor: pointer; }
     flex-direction: column;
     justify-content: center;
     gap: clamp(12px, 1.8vh, 22px);
-    opacity: .36;
-    transform: translate3d(0, 30px, 0) scale(.962);
-    transition: opacity .52s cubic-bezier(.22, 1, .36, 1), transform .58s cubic-bezier(.22, 1, .36, 1);
-  }
-  #experiencia[data-exp-pos="above"] .exp-stage {
-    transform: translate3d(0, -30px, 0) scale(.962);
-  }
-  #experiencia.is-active .exp-stage {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
-    transition: opacity .72s cubic-bezier(.22, 1, .36, 1) .14s, transform .76s cubic-bezier(.22, 1, .36, 1) .12s;
   }
+  /* State 1: WAITING (clean empty canvas off-screen — poised to stamp onto screen!) */
+  #experiencia[data-exp-state="waiting"] .exp-stage,
+  #experiencia[data-exp-state="waiting"] .exp-head,
+  #experiencia[data-exp-state="waiting"] .exp-card,
+  #experiencia[data-exp-state="waiting"] .exp-focus-veil,
+  #experiencia[data-exp-state="waiting"] .section-next-cue {
+    transition: none !important;
+  }
+  #experiencia[data-exp-state="waiting"] .exp-head {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(1.045);
+  }
+  #experiencia[data-exp-state="waiting"][data-exp-pos="above"] .exp-head {
+    transform: translate3d(0, -20px, 0) scale(1.045);
+  }
+  #experiencia[data-exp-state="waiting"] .exp-card {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(1.075);
+  }
+  #experiencia[data-exp-state="waiting"][data-exp-pos="above"] .exp-card {
+    transform: translate3d(0, -28px, 0) scale(1.075);
+  }
+  #experiencia[data-exp-state="waiting"] .section-next-cue {
+    opacity: 0;
+    transform: translate3d(-50%, 10px, 0);
+    pointer-events: none;
+  }
+
+  /* State 2: ACTIVE (stamping smoothly onto the screen: Title -> 1 -> 2 -> 3 -> 4!) */
+  #experiencia[data-exp-state="active"] .exp-head {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: opacity .34s ease .13s, transform .46s cubic-bezier(.16, 1, .3, 1) .13s;
+  }
+  #experiencia[data-exp-state="active"] .exp-card {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  #experiencia[data-exp-state="active"] .exp-card:nth-child(1) {
+    transition: opacity .34s ease .24s, transform .46s cubic-bezier(.16, 1, .3, 1) .24s, border-color .28s ease, box-shadow .28s ease;
+  }
+  #experiencia[data-exp-state="active"] .exp-card:nth-child(2) {
+    transition: opacity .34s ease .33s, transform .46s cubic-bezier(.16, 1, .3, 1) .33s, border-color .28s ease, box-shadow .28s ease;
+  }
+  #experiencia[data-exp-state="active"] .exp-card:nth-child(3) {
+    transition: opacity .34s ease .42s, transform .46s cubic-bezier(.16, 1, .3, 1) .42s, border-color .28s ease, box-shadow .28s ease;
+  }
+  #experiencia[data-exp-state="active"] .exp-card:nth-child(4) {
+    transition: opacity .34s ease .51s, transform .46s cubic-bezier(.16, 1, .3, 1) .51s, border-color .28s ease, box-shadow .28s ease;
+  }
+  #experiencia[data-exp-state="active"] .section-next-cue {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+    transition: opacity .32s ease .62s, transform .4s cubic-bezier(.16, 1, .3, 1) .62s, filter .2s ease;
+  }
+
+  /* State 3: LEAVING (blurs cleanly via .exp-focus-veil while receding!) */
+  #experiencia[data-exp-state="leaving"] .exp-stage {
+    opacity: .4;
+    transform: translate3d(0, 28px, 0) scale(.962);
+    transition: opacity .44s ease, transform .52s cubic-bezier(.22, 1, .36, 1);
+  }
+  #experiencia[data-exp-state="leaving"][data-exp-pos="above"] .exp-stage {
+    transform: translate3d(0, -28px, 0) scale(.962);
+  }
+  #experiencia[data-exp-state="leaving"] .section-next-cue {
+    opacity: 0;
+    transition: opacity .2s ease;
+  }
+
   #experiencia.is-gliding .exp-stage,
+  #experiencia.is-gliding .exp-head,
+  #experiencia.is-gliding .exp-card,
   #experiencia.is-gliding .exp-focus-veil {
     will-change: transform, opacity;
   }
@@ -2014,17 +2077,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
   z-index: 6;
   pointer-events: none;
   contain: strict;
-  background: radial-gradient(ellipse 72% 62% at 50% 50%, #08080a94 0%, #08080ad8 100%);
+  background: radial-gradient(ellipse 72% 62% at 50% 50%, #08080a8c 0%, #08080ad8 100%);
   backdrop-filter: blur(11px);
   -webkit-backdrop-filter: blur(11px);
-  opacity: 1;
-  visibility: visible;
-  transition: opacity .44s ease 0s, visibility 0s linear 0s;
-}
-.exp-section.is-active .exp-focus-veil {
   opacity: 0;
   visibility: hidden;
-  transition: opacity .74s cubic-bezier(.22, 1, .36, 1) .18s, visibility 0s linear .92s;
+  transition: opacity .3s ease, visibility 0s linear .3s;
+}
+.exp-section[data-exp-state="leaving"] .exp-focus-veil {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .42s ease 0s, visibility 0s linear 0s;
 }
 .exp-head {
   display: flex;
@@ -3261,7 +3324,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .dual-stage-layer { order: 2 !important; position: relative !important; transform: none !important; padding: 0 !important; pointer-events: auto !important; }
   .dual-stage { filter: none !important; opacity: 1 !important; transform: none !important; height: auto !important; min-height: 0 !important; }
   .hero-veil, .exp-focus-veil, .hero-scroll-cue, .section-next-cue, .panels-next-cue { display: none !important; }
-  #experiencia .exp-stage { opacity: 1 !important; transform: none !important; transition: none !important; }
+  #experiencia .exp-stage, #experiencia .exp-head, #experiencia .exp-card { opacity: 1 !important; transform: none !important; transition: none !important; }
   .hero-copy { gap: 18px !important; transform: none !important; }
   .hero-title-anchor { gap: 18px !important; }
   .hero-game-badge, .hero-points, .hero-title, .hero-ctas { position: relative !important; left: auto !important; top: auto !important; bottom: auto !important; opacity: 1 !important; transform: none !important; margin: 0 !important; transition: none !important; pointer-events: auto !important; }
