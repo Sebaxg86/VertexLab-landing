@@ -813,7 +813,7 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   position: absolute;
   left: 50%;
   bottom: clamp(10px, 2vh, 22px);
-  z-index: 4;
+  z-index: 5;
   transform: translateX(-50%);
   width: 48px;
   height: 36px;
@@ -5249,35 +5249,42 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
     top: clamp(8px, 1.5dvh, 14px);
   }
   .hero-copy {
-    transform: translate3d(0, clamp(48px, calc(31dvh - 135px), 135px), 0);
+    transform: translate3d(0, clamp(50px, calc(26dvh - 115px), 115px), 0);
+  }
+  /* Crucial: release pointer-events on docked title in Slide 1 so mobile LIVE/ANÁLISIS tabs are 100% clickable! */
+  .hero-cinematic.is-panels .hero-copy {
+    pointer-events: none;
+  }
+  .hero-cinematic.is-panels .dual-stage-layer {
+    z-index: 4;
   }
   .hero-game-badge {
-    bottom: calc(100% + 14px);
+    bottom: calc(100% + 22px);
     gap: 10px;
-    padding: 7px 14px;
+    padding: 8px 16px;
   }
   .hero-fh6-logo { height: 22px; }
   .hero-game-role { font-size: 9.5px; letter-spacing: 1.7px; }
   .hero-points {
-    top: calc(100% + 14px);
-    gap: 8px;
+    top: calc(100% + 22px);
+    gap: 10px;
     width: min(560px, 100%);
   }
   .hero-point {
-    padding: 8px 10px;
+    padding: 9px 10px;
     gap: 8px;
     font-size: 11.5px;
-    line-height: 1.25;
+    line-height: 1.28;
   }
   .hero-point-icon { width: 24px; height: 24px; }
   .hero-point-icon svg { width: 13px; height: 13px; }
   .hero-ctas {
-    gap: 10px 14px;
-    transform: translate3d(0, 128px, 0) scale(1);
+    gap: 14px 16px;
+    transform: translate3d(0, 178px, 0) scale(1);
     transition: transform .72s var(--ease-cinematic), opacity .34s ease;
   }
   html.hero-boot .hero-cinematic .hero-ctas {
-    transform: translate3d(0, 142px, 0);
+    transform: translate3d(0, 192px, 0);
   }
   /* In mobile Panels view, hide Hero CTAs smoothly so 80% of phone screen belongs to LIVE / Análisis! */
   .hero-cinematic.is-panels .hero-ctas {
@@ -5362,47 +5369,49 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   html.is-deck .dual-stage[data-mobile-tab="live"] .stage-shell--analysis { display: none; }
   html.is-deck .dual-stage[data-mobile-tab="analysis"] .stage-shell--live { display: none; }
 
-  /* Compact Zero-Overflow Mobile LIVE Layout */
-  .mini-app-header { height: 38px; padding: 0 10px; }
+  /* Compact Zero-Overflow Mobile LIVE Layout with Authentic 2x2 Racing Tires */
+  .mini-app-header { height: 36px; padding: 0 10px; }
   .mini-logo { font-size: 15px; }
   .mini-live-title strong { font-size: 17px; }
   .mini-auto-ind { display: none; }
   .mini-live-kicker { display: none; }
   .mini-live-intro { justify-content: center; padding: 0; }
   .mini-vehicle-name { font-size: 13.5px; }
-  .stage-body { padding: 6px 8px 8px; gap: 6px; }
+  .stage-body { padding: 6px 8px 8px; gap: 5px; }
   .demo-live-grid {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .78fr);
+    grid-template-rows: minmax(0, .92fr) minmax(0, .96fr) minmax(0, 1.12fr);
     gap: 6px;
   }
   .demo-motor { grid-column: 1 / -1; grid-row: 1; }
   .demo-g-card { grid-column: 1; grid-row: 2; }
   .demo-steer-card { grid-column: 2; grid-row: 2; }
   .demo-tires-card { grid-column: 1 / -1; grid-row: 3; }
-  .demo-card { padding: 6px 8px; gap: 4px; }
+  .demo-card { padding: 6px 8px; gap: 3px; }
   .demo-tires {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: 1fr;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
     gap: 5px;
   }
   .demo-tire {
-    grid-template-columns: 1fr;
+    grid-template-columns: 20px minmax(0, 1fr);
     grid-template-rows: auto 1fr auto 4px;
-    padding: 4px 5px;
-    text-align: center;
-    justify-items: center;
+    gap: 1px 7px;
+    padding: 4px 7px;
   }
-  .demo-tire svg { display: none; }
-  .demo-tire .t-pos, .demo-tire .t-temp, .demo-tire .t-slip { grid-column: 1; }
-  .demo-tire .t-temp { font-size: clamp(14px, 3.6vw, 18px); }
-  .demo-tire .t-slip { font-size: 8.5px; }
+  .demo-tire svg {
+    display: block;
+    width: 20px;
+    height: clamp(28px, 4.4dvh, 40px);
+  }
+  .demo-tire .t-temp { font-size: clamp(14px, 2.2dvh, 19px); }
+  .demo-tire .t-slip { font-size: 9px; }
   .demo-tire-key { display: none; }
-  .demo-gear { font-size: clamp(36px, 5.4dvh, 48px); }
-  .demo-speed { font-size: clamp(30px, 4.4dvh, 42px); }
-  .demo-rpm { font-size: clamp(16px, 2.3dvh, 21px); }
-  .demo-g-wrap svg { width: clamp(54px, 8dvh, 76px); height: clamp(54px, 8dvh, 76px); }
-  .demo-steer-wrap svg { width: clamp(50px, 7.6dvh, 72px); height: clamp(50px, 7.6dvh, 72px); }
+  .demo-gear { font-size: clamp(32px, 4.6dvh, 42px); }
+  .demo-speed { font-size: clamp(26px, 3.8dvh, 36px); }
+  .demo-rpm { font-size: clamp(15px, 2.1dvh, 19px); }
+  .demo-g-wrap svg { width: clamp(48px, 7.2dvh, 68px); height: clamp(48px, 7.2dvh, 68px); }
+  .demo-steer-wrap svg { width: clamp(44px, 6.8dvh, 64px); height: clamp(44px, 6.8dvh, 64px); }
 
   /* Compact Zero-Overflow Mobile Analysis Layout */
   .mini-analysis-carline strong { font-size: 13px; }
@@ -5468,38 +5477,96 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   .exp-caption h3, .how-caption h3 { font-size: clamp(22px, 5.4vw, 28px); }
   .exp-caption p, .how-caption p { font-size: 13px; }
 
-  /* Mobile Interactive Carousel Pager Tabs */
+  /* Mobile Interactive Carousel Pager Tabs + Animated Left/Right Double-Chevron Cues */
   .mobile-pager {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     gap: 6px;
     flex-shrink: 0;
   }
-  .mobile-pager button {
+  .mobile-pager-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+  }
+  .mobile-pager-tabs button {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 6px 10px;
+    gap: 3px;
+    padding: 6px 8px;
     border: 1px solid #3c2b36;
     clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
     background: #130f17e6;
     font-family: var(--font-ui);
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
-    letter-spacing: .9px;
+    letter-spacing: .7px;
     color: #9e8c9a;
+    white-space: nowrap;
     transition: border-color .22s ease, background .22s ease, color .22s ease, box-shadow .22s ease;
   }
-  .mobile-pager button b {
+  .mobile-pager-tabs button b {
     color: var(--crimson-bright);
     font-weight: 700;
   }
-  .mobile-pager button.is-active {
+  .mobile-pager-tabs button.is-active {
     border-color: var(--crimson-bright);
     background: linear-gradient(125deg, #2d121d, #160c13);
     color: #fff;
     box-shadow: 0 0 14px #ff394533;
+  }
+
+  .carousel-arrow {
+    width: 34px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    flex-shrink: 0;
+    transition: opacity .22s ease, transform .2s ease;
+  }
+  .carousel-arrow svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--crimson-bright);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 9px #ff394599);
+  }
+  .carousel-arrow--prev svg { animation: carouselBounceLeft 1.6s ease-in-out infinite; }
+  .carousel-arrow--next svg { animation: carouselBounceRight 1.6s ease-in-out infinite; }
+  .carousel-arrow .chev-top { opacity: .42; animation: nextChevPulse 1.6s ease-in-out infinite; }
+  .carousel-arrow .chev-bot { animation: nextChevPulse 1.6s ease-in-out .22s infinite; }
+  .carousel-arrow.is-edge {
+    opacity: .22;
+    pointer-events: none;
+  }
+  .carousel-arrow.is-edge svg,
+  .carousel-arrow.is-edge path {
+    animation: none;
+    filter: none;
+  }
+  .exp-section:not(.is-active) .carousel-arrow svg,
+  .exp-section:not(.is-active) .carousel-arrow path,
+  .how-section:not(.is-active) .carousel-arrow svg,
+  .how-section:not(.is-active) .carousel-arrow path {
+    animation-play-state: paused;
+  }
+  @keyframes carouselBounceLeft {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(-4px); }
+  }
+  @keyframes carouselBounceRight {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(4px); }
   }
 
   /* Compact Zero-Overflow Mobile Descargar Bay (Slide 4) */
@@ -5612,8 +5679,11 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   .hero-ctas {
     flex-direction: column;
     width: min(320px, 100%);
-    gap: 9px;
-    transform: translate3d(0, 126px, 0) scale(1);
+    gap: 13px;
+    transform: translate3d(0, 194px, 0) scale(1);
+  }
+  html.hero-boot .hero-cinematic .hero-ctas {
+    transform: translate3d(0, 208px, 0);
   }
   .hero-ctas .btn-plate {
     width: 100%;

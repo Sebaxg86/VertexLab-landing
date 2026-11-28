@@ -207,7 +207,7 @@
       });
     }
 
-    // Mobile Horizontal Snap Carousels + Interactive Pager Tabs (#experiencia & #como-funciona)
+    // Mobile Horizontal Snap Carousels + Interactive Pager Tabs + Animated Side Arrows (#experiencia & #como-funciona)
     const mobileCarousels = [
       { rail: document.querySelector('#experiencia .exp-bento'), pager: document.getElementById('exp-mobile-pager') },
       { rail: document.querySelector('#como-funciona .how-grid'), pager: document.getElementById('how-mobile-pager') }
@@ -215,21 +215,34 @@
     mobileCarousels.forEach(({ rail, pager }) => {
       if (!rail || !pager) return;
       const btns = Array.from(pager.querySelectorAll('button[data-slide-idx]'));
+      const prevArrow = pager.querySelector('.carousel-arrow--prev');
+      const nextArrow = pager.querySelector('.carousel-arrow--next');
+      let currentIdx = 0;
+
       const setActiveDot = idx => {
+        currentIdx = Math.max(0, Math.min(btns.length - 1, idx));
         btns.forEach((b, i) => {
-          const on = i === idx;
+          const on = i === currentIdx;
           b.classList.toggle('is-active', on);
           b.setAttribute('aria-selected', String(on));
         });
+        if (prevArrow) prevArrow.classList.toggle('is-edge', currentIdx === 0);
+        if (nextArrow) nextArrow.classList.toggle('is-edge', currentIdx === btns.length - 1);
       };
+
+      const jumpCard = idx => {
+        const clamped = Math.max(0, Math.min(btns.length - 1, idx));
+        const card = rail.children[clamped];
+        if (card) rail.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
+        setActiveDot(clamped);
+      };
+
       btns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.slideIdx) || 0;
-          const card = rail.children[idx];
-          if (card) rail.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
-          setActiveDot(idx);
-        });
+        btn.addEventListener('click', () => jumpCard(Number(btn.dataset.slideIdx) || 0));
       });
+      if (prevArrow) prevArrow.addEventListener('click', () => jumpCard(currentIdx - 1));
+      if (nextArrow) nextArrow.addEventListener('click', () => jumpCard(currentIdx + 1));
+
       let railRaf = 0;
       rail.addEventListener('scroll', () => {
         if (!mobileMq.matches || railRaf) return;
@@ -347,6 +360,10 @@
             b.classList.toggle('is-active', i === 0);
             b.setAttribute('aria-selected', String(i === 0));
           });
+          const pArr = pager.querySelector('.carousel-arrow--prev');
+          const nArr = pager.querySelector('.carousel-arrow--next');
+          if (pArr) pArr.classList.add('is-edge');
+          if (nArr) nArr.classList.remove('is-edge');
         }
       }
     }

@@ -658,10 +658,24 @@
         </div>
 
         <div id="exp-mobile-pager" class="mobile-pager" role="tablist" aria-label="Explorar funciones de Experiencia">
-          <button type="button" role="tab" data-slide-idx="0" aria-selected="true" class="is-active"><b>01</b> LIVE</button>
-          <button type="button" role="tab" data-slide-idx="1" aria-selected="false"><b>02</b> OBS</button>
-          <button type="button" role="tab" data-slide-idx="2" aria-selected="false"><b>03</b> DRIVE</button>
-          <button type="button" role="tab" data-slide-idx="3" aria-selected="false"><b>04</b> PWA</button>
+          <button type="button" class="carousel-arrow carousel-arrow--prev is-edge" data-dir="-1" aria-label="Tarjeta anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="chev-top" d="M17.5 5 10.5 12 17.5 19"/>
+              <path class="chev-bot" d="M11.5 5 4.5 12 11.5 19"/>
+            </svg>
+          </button>
+          <div class="mobile-pager-tabs">
+            <button type="button" role="tab" data-slide-idx="0" aria-selected="true" class="is-active"><b>01</b> LIVE</button>
+            <button type="button" role="tab" data-slide-idx="1" aria-selected="false"><b>02</b> OBS</button>
+            <button type="button" role="tab" data-slide-idx="2" aria-selected="false"><b>03</b> DRIVE</button>
+            <button type="button" role="tab" data-slide-idx="3" aria-selected="false"><b>04</b> PWA</button>
+          </div>
+          <button type="button" class="carousel-arrow carousel-arrow--next" data-dir="1" aria-label="Siguiente tarjeta">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="chev-top" d="M6.5 5 13.5 12 6.5 19"/>
+              <path class="chev-bot" d="M12.5 5 19.5 12 12.5 19"/>
+            </svg>
+          </button>
         </div>
       </div>
       <button class="section-next-cue" data-next-slide="3" type="button" aria-label="Ir a Cómo funciona">
@@ -841,9 +855,23 @@
         </div>
 
         <div id="how-mobile-pager" class="mobile-pager" role="tablist" aria-label="Explorar pasos de cómo funciona">
-          <button type="button" role="tab" data-slide-idx="0" aria-selected="true" class="is-active"><b>01</b> CONECTA</button>
-          <button type="button" role="tab" data-slide-idx="1" aria-selected="false"><b>02</b> CONDUCE</button>
-          <button type="button" role="tab" data-slide-idx="2" aria-selected="false"><b>03</b> ANALIZA</button>
+          <button type="button" class="carousel-arrow carousel-arrow--prev is-edge" data-dir="-1" aria-label="Paso anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="chev-top" d="M17.5 5 10.5 12 17.5 19"/>
+              <path class="chev-bot" d="M11.5 5 4.5 12 11.5 19"/>
+            </svg>
+          </button>
+          <div class="mobile-pager-tabs">
+            <button type="button" role="tab" data-slide-idx="0" aria-selected="true" class="is-active"><b>01</b> CONECTA</button>
+            <button type="button" role="tab" data-slide-idx="1" aria-selected="false"><b>02</b> CONDUCE</button>
+            <button type="button" role="tab" data-slide-idx="2" aria-selected="false"><b>03</b> ANALIZA</button>
+          </div>
+          <button type="button" class="carousel-arrow carousel-arrow--next" data-dir="1" aria-label="Siguiente paso">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="chev-top" d="M6.5 5 13.5 12 6.5 19"/>
+              <path class="chev-bot" d="M12.5 5 19.5 12 12.5 19"/>
+            </svg>
+          </button>
         </div>
       </div>
       <button class="section-next-cue" data-next-slide="4" type="button" aria-label="Ir a Descargar">
