@@ -109,7 +109,10 @@
 
     const slideIds = ['inicio', 'inicio', 'experiencia', 'como-funciona', 'descargar', 'cierre'];
     const slideEls = slideIds.map(id => document.getElementById(id));
-    const expEl = slideEls[2];
+    const choreoSlides = [
+      { el: slideEls[2], idx: 2, posKey: 'expPos', stateKey: 'expState', glideMs: 1550, glideTimer: 0, enterTimer: 0 },
+      { el: slideEls[3], idx: 3, posKey: 'howPos', stateKey: 'howState', glideMs: 1650, glideTimer: 0, enterTimer: 0 }
+    ];
     const anchorToSlide = {
       '#inicio': 0,
       '#experiencia': 2,
@@ -127,8 +130,6 @@
     let unlockAt = 0;
     let animRaf = 0;
     let lockTimer = 0;
-    let expGlideTimer = 0;
-    let expEnterTimer = 0;
     let mobileRaf = 0;
     let touchStartY = 0;
 
@@ -176,70 +177,68 @@
       hero.classList.toggle('is-revealed', on);
     }
 
-    // Experiencia choreography:
-    // - Entering (from above or below): starts empty -> stamps Title, then Cards 1..4 in order
-    // - Leaving (up or down): blurs cleanly via .exp-focus-veil, then resets silently to empty once off-screen
-    function resetExpToWaiting(idx) {
-      if (!expEl) return;
-      clearTimeout(expEnterTimer);
-      clearTimeout(expGlideTimer);
-      expEl.classList.remove('is-active', 'is-gliding');
-      expEl.dataset.expPos = idx < 2 ? 'below' : 'above';
-      expEl.dataset.expState = 'waiting';
+    // Bidirectional GPU choreography engine for #experiencia (stamp-in) & #como-funciona (F1 lights + sector rail):
+    // - Entering from above or below: arrives empty -> replays signature motorsport entrance
+    // - Leaving up or down: blurs cleanly via focus veil, then silently resets to empty waiting pose off-screen
+    function resetChoreoToWaiting(item, currentIdx) {
+      if (!item.el) return;
+      clearTimeout(item.enterTimer);
+      clearTimeout(item.glideTimer);
+      item.el.classList.remove('is-active', 'is-gliding');
+      item.el.dataset[item.posKey] = currentIdx < item.idx ? 'below' : 'above';
+      item.el.dataset[item.stateKey] = 'waiting';
     }
 
-    function syncExpFocus(idx, prevIdx = idx, animate = false, enterDelayMs = 0) {
-      if (!expEl) return;
-      clearTimeout(expGlideTimer);
-      clearTimeout(expEnterTimer);
-      if (reduced.matches || !desktopMq.matches) {
-        expEl.classList.add('is-active');
-        expEl.classList.remove('is-gliding');
-        expEl.dataset.expPos = 'active';
-        expEl.dataset.expState = 'active';
-        return;
-      }
+    function syncChoreoSlides(idx, prevIdx = idx, animate = false, durationMs = 620) {
+      for (const item of choreoSlides) {
+        if (!item.el) continue;
+        clearTimeout(item.glideTimer);
+        clearTimeout(item.enterTimer);
 
-      if (idx === 2) {
-        if (!animate) {
-          expEl.classList.add('is-active');
-          expEl.classList.remove('is-gliding');
-          expEl.dataset.expPos = 'active';
-          expEl.dataset.expState = 'active';
-          return;
+        if (reduced.matches || !desktopMq.matches) {
+          item.el.classList.add('is-active');
+          item.el.classList.remove('is-gliding');
+          item.el.dataset[item.posKey] = 'active';
+          item.el.dataset[item.stateKey] = 'active';
+          continue;
         }
-        // Guarantee empty waiting pose from the correct approach side before stamping in
-        const fromPos = prevIdx > 2 ? 'above' : 'below';
-        expEl.dataset.expPos = fromPos;
-        if (expEl.dataset.expState !== 'waiting') {
-          expEl.dataset.expState = 'waiting';
-          void expEl.offsetWidth;
-        }
-        expEl.classList.add('is-gliding');
-        const triggerStamp = () => {
-          expEl.dataset.expState = 'active';
-          expEl.classList.add('is-active');
-          expGlideTimer = setTimeout(() => expEl.classList.remove('is-gliding'), 1550);
-        };
-        if (enterDelayMs > 0) {
-          expEnterTimer = setTimeout(triggerStamp, enterDelayMs);
-        } else {
-          requestAnimationFrame(triggerStamp);
-        }
-        return;
-      }
 
-      if (animate && prevIdx === 2) {
-        // Leaving Experiencia: trigger smooth blur exit while sliding away
-        expEl.dataset.expPos = idx < 2 ? 'below' : 'above';
-        expEl.classList.remove('is-active');
-        expEl.classList.add('is-gliding');
-        expEl.dataset.expState = 'leaving';
-        return;
-      }
+        if (idx === item.idx) {
+          if (!animate) {
+            item.el.classList.add('is-active');
+            item.el.classList.remove('is-gliding');
+            item.el.dataset[item.posKey] = 'active';
+            item.el.dataset[item.stateKey] = 'active';
+            continue;
+          }
+          const fromPos = prevIdx > item.idx ? 'above' : 'below';
+          item.el.dataset[item.posKey] = fromPos;
+          if (item.el.dataset[item.stateKey] !== 'waiting') {
+            item.el.dataset[item.stateKey] = 'waiting';
+            void item.el.offsetWidth;
+          }
+          item.el.classList.add('is-gliding');
+          const enterDelay = Math.abs(idx - prevIdx) > 1 ? Math.max(0, Math.round(durationMs - 620)) : 0;
+          const triggerEnter = () => {
+            item.el.dataset[item.stateKey] = 'active';
+            item.el.classList.add('is-active');
+            item.glideTimer = setTimeout(() => item.el.classList.remove('is-gliding'), item.glideMs);
+          };
+          if (enterDelay > 0) item.enterTimer = setTimeout(triggerEnter, enterDelay);
+          else requestAnimationFrame(triggerEnter);
+          continue;
+        }
 
-      // Off-screen and not leaving directly from Experiencia: keep clean waiting pose
-      resetExpToWaiting(idx);
+        if (animate && prevIdx === item.idx) {
+          item.el.dataset[item.posKey] = idx < item.idx ? 'below' : 'above';
+          item.el.classList.remove('is-active');
+          item.el.classList.add('is-gliding');
+          item.el.dataset[item.stateKey] = 'leaving';
+          continue;
+        }
+
+        resetChoreoToWaiting(item, idx);
+      }
     }
 
     function snapToSlide(idx, moveScroll = false) {
@@ -252,7 +251,7 @@
       hero.classList.remove('is-gliding');
       unlockAt = 0;
       applyPanelsClass(slideIndex > 0);
-      syncExpFocus(slideIndex, slideIndex, false);
+      syncChoreoSlides(slideIndex, slideIndex, false);
       if (moveScroll) instantScrollY(slideTop(slideIndex));
       revealSlide(slideIndex);
       updatePanelsActivity();
@@ -262,8 +261,10 @@
       perfState.slideTransitioning = false;
       perfState.glidingHero = false;
       hero.classList.remove('is-gliding');
-      if (slideIndex !== 2 && expEl && expEl.dataset.expState === 'leaving') {
-        resetExpToWaiting(slideIndex);
+      for (const item of choreoSlides) {
+        if (item.el && slideIndex !== item.idx && item.el.dataset[item.stateKey] === 'leaving') {
+          resetChoreoToWaiting(item, slideIndex);
+        }
       }
       updatePanelsActivity();
       if (perfState.panelsVisible && perfState.onTransitionEnd) perfState.onTransitionEnd();
@@ -313,8 +314,7 @@
       }
 
       applyPanelsClass(next > 0);
-      const expEnterDelay = next === 2 && Math.abs(next - prev) > 1 ? Math.max(0, Math.round(duration - 620)) : 0;
-      syncExpFocus(next, prev, prev === 2 || next === 2, expEnterDelay);
+      syncChoreoSlides(next, prev, true, duration);
       revealSlide(next);
 
       function tickY(now) {
@@ -375,7 +375,7 @@
           const prevSlide = slideIndex;
           slideIndex = detected;
           applyPanelsClass(slideIndex > 0);
-          syncExpFocus(slideIndex, prevSlide, prevSlide === 2 || slideIndex === 2);
+          syncChoreoSlides(slideIndex, prevSlide, true, 620);
           revealSlide(slideIndex);
           updatePanelsActivity();
         }
@@ -497,7 +497,7 @@
         isAnimating = false;
         perfState.slideTransitioning = false;
         unlockAt = 0;
-        syncExpFocus(2, 2, false);
+        syncChoreoSlides(slideIndex, slideIndex, false);
         updatePanelsActivity();
         scheduleSync();
       } else {
@@ -507,13 +507,13 @@
     reduced.addEventListener('change', () => {
       if (reduced.matches) {
         applyPanelsClass(true);
-        syncExpFocus(2, 2, false);
+        syncChoreoSlides(slideIndex, slideIndex, false);
       }
     });
 
     if (reduced.matches) {
       applyPanelsClass(true);
-      syncExpFocus(2, 2, false);
+      syncChoreoSlides(slideIndex, slideIndex, false);
     } else if (desktopMq.matches) {
       const hashIdx = location.hash in anchorToSlide ? anchorToSlide[location.hash] : null;
       if (hashIdx !== null && hashIdx > 0) {
@@ -524,7 +524,7 @@
         snapToSlide(0, false);
       }
     } else {
-      syncExpFocus(2, 2, false);
+      syncChoreoSlides(slideIndex, slideIndex, false);
       updateScrollSync();
     }
 

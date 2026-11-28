@@ -594,29 +594,171 @@
       </button>
     </section>
 
-    <!-- CÓMO FUNCIONA -->
-    <section id="como-funciona" class="section deck-slide">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">FLUJO EN 3 PASOS</span>
-          <h2 class="section-title">DE LA PISTA A TU TELÉFONO EN AUTOMÁTICO</h2>
-          <p class="section-lead">Sin hojas de cálculo ni archivos sueltos: VertexConnect se encarga de capturar y empaquetar cada sesión mientras tú solo conduces.</p>
+    <!-- CÓMO FUNCIONA (MOTORSPORT F1 STARTING LIGHTS + REAL APP 3-SECTOR FLOW) -->
+    <section id="como-funciona" class="section deck-slide how-section" data-how-pos="below" data-how-state="waiting">
+      <div class="how-focus-veil" aria-hidden="true"></div>
+      <div class="container how-stage">
+        <div class="how-top">
+          <div class="how-head">
+            <span class="eyebrow">FLUJO EN 3 PASOS</span>
+            <h2 class="section-title">LISTO EN MINUTOS. <span class="brand-accent">AUTOMÁTICO EN PISTA.</span></h2>
+          </div>
+
+          <!-- AUTHENTIC F1 STARTING LIGHTS GANTRY (IGNITES 1 -> 2 -> 3 -> GREEN GO!) -->
+          <div class="how-gantry" aria-hidden="true">
+            <div class="how-pods">
+              <span class="how-pod how-pod--1"><i></i><i></i></span>
+              <span class="how-pod how-pod--2"><i></i><i></i></span>
+              <span class="how-pod how-pod--3"><i></i><i></i></span>
+            </div>
+            <span class="how-gantry-lbl">
+              <em class="lbl-arm">SECUENCIA</em>
+              <em class="lbl-go">EN AUTOMÁTICO</em>
+            </span>
+          </div>
         </div>
-        <div class="steps-grid">
-          <article class="step-card reveal">
-            <span class="step-badge">01</span>
-            <h3>INSTALA EN WINDOWS</h3>
-            <p>Descarga VertexLab + VertexConnect. El asistente guiado te ayuda a activar Data Out en Forza Horizon 6 y conectar OBS WebSocket en un par de minutos.</p>
+
+        <!-- HORIZONTAL MOTORSPORT SECTOR RAIL (ANIMATES 01 -> 02 -> 03 + RACING TELEMETRY SPARK) -->
+        <div class="how-rail" aria-hidden="true">
+          <span class="how-node how-node--1">01</span>
+          <div class="how-track how-track--1"><i class="how-track-fill"></i><b class="how-spark"></b></div>
+          <span class="how-node how-node--2">02</span>
+          <div class="how-track how-track--2"><i class="how-track-fill"></i><b class="how-spark"></b></div>
+          <span class="how-node how-node--3">03</span>
+        </div>
+
+        <div class="how-grid">
+          <!-- SECTOR 01: AUTHENTIC VERTEXCONNECT WIZARD -->
+          <article class="how-card how-card--1">
+            <div class="how-visual how-vis-connect" aria-hidden="true">
+              <div class="vc-window">
+                <div class="vc-bar">
+                  <span class="vc-brand">VERTEX<b>CONNECT</b></span>
+                  <span class="vc-pill">EN TU PC</span>
+                </div>
+                <div class="vc-steps">
+                  <span class="is-done"><b>01</b> FORZA</span>
+                  <i></i>
+                  <span class="is-done"><b>02</b> OBS</span>
+                  <i></i>
+                  <span class="is-done"><b>03</b> LISTO</span>
+                </div>
+                <div class="vc-rows">
+                  <div class="vc-row">
+                    <svg class="vc-ico vc-ico--forza" viewBox="0 0 28 24"><path d="M2 5h24l-3 4H8L5 13H1Zm8 6h12l-3 4h-6l-5 7H3Z" fill="currentColor"/></svg>
+                    <div class="vc-row-txt">
+                      <strong>Forza Horizon 6</strong>
+                      <small>Señal detectada</small>
+                    </div>
+                    <span class="vc-ok">✓</span>
+                  </div>
+                  <div class="vc-row">
+                    <svg class="vc-ico vc-ico--obs" viewBox="0 0 28 28">
+                      <circle cx="14" cy="14" r="11.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                      <g fill="currentColor">
+                        <path id="how-obs-blade" d="M14 4a8 8 0 0 1 7 12c1-5-2-7-5-6-3 1-5-1-2-6Z"/>
+                        <use href="#how-obs-blade" transform="rotate(120 14 14)"/>
+                        <use href="#how-obs-blade" transform="rotate(240 14 14)"/>
+                      </g>
+                    </svg>
+                    <div class="vc-row-txt">
+                      <strong>OBS Studio</strong>
+                      <small>Video listo</small>
+                    </div>
+                    <span class="vc-ok">✓</span>
+                  </div>
+                </div>
+                <div class="vc-foot"><i class="live-dot"></i> Detección automática activa</div>
+              </div>
+            </div>
+
+            <div class="how-caption">
+              <span class="how-kicker">01 · CONECTA UNA VEZ</span>
+              <h3>INSTALA EN MINUTOS</h3>
+              <p>El asistente guiado deja tu PC listo sin configuraciones complicadas.</p>
+            </div>
           </article>
-          <article class="step-card reveal">
-            <span class="step-badge">02</span>
-            <h3>CONDUCE EN FORZA HORIZON 6</h3>
-            <p>Usa tu segundo monitor en modo LIVE. Al detectar el inicio y final de cada carrera (o en grabación manual), se guarda telemetría y video alineados.</p>
+
+          <!-- SECTOR 02: AUTHENTIC LIVE + AUTO-CAPTURE COCKPIT -->
+          <article class="how-card how-card--2">
+            <div class="how-visual how-vis-drive" aria-hidden="true">
+              <div class="hd-cam">
+                <img src="assets/exp-cockpit-2.webp" alt="" loading="lazy" width="540" height="352">
+                <span class="hd-rec"><i></i> REC AUTO</span>
+                <span class="hd-spd">184 <small>KM/H</small></span>
+              </div>
+
+              <div class="hd-strip">
+                <div class="hd-leds">
+                  <i class="l-m"></i><i class="l-m"></i><i class="l-m"></i><i class="l-m"></i>
+                  <i class="l-a"></i><i class="l-a"></i><i class="l-a"></i><i class="l-a"></i>
+                  <i class="l-r"></i><i class="l-r"></i><i class="l-r"></i><i class="l-r"></i>
+                </div>
+                <div class="hd-telemetry">
+                  <span class="hd-gear">5</span>
+                  <div class="hd-car">
+                    <img src="assets/emblem-toyota.svg" alt="" width="22" height="22">
+                    <strong>Toyota GR86</strong>
+                    <span class="live-performance compact-performance" data-class="A"><b>A</b><span>613</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hd-toast"><span>✓</span> Carrera guardada automáticamente</div>
+            </div>
+
+            <div class="how-caption">
+              <span class="how-kicker">02 · SOLO CONDUCE</span>
+              <h3>GRABA SIN TOCAR NADA</h3>
+              <p>Detecta cada carrera y guarda tu video y telemetría sincronizados.</p>
+            </div>
           </article>
-          <article class="step-card reveal">
-            <span class="step-badge">03</span>
-            <h3>ANALIZA DONDE QUIERAS</h3>
-            <p>Sincroniza tus mejores sesiones con tu Google Drive y ábrelas desde <strong>app.vertexlab.racing</strong> en tu laptop, iPhone o Android.</p>
+
+          <!-- SECTOR 03: AUTHENTIC VERTEXLAB GARAGE LIBRARY + MULTI-SCREEN -->
+          <article class="how-card how-card--3">
+            <div class="how-visual how-vis-library" aria-hidden="true">
+              <div class="hl-stack">
+                <div class="hl-item hl-item--back">
+                  <img src="assets/emblem-bmw.svg" alt="" width="22" height="22">
+                  <div class="hl-meta">
+                    <strong>BMW M4 Competition</strong>
+                    <small>1:34.115</small>
+                  </div>
+                  <span class="live-performance compact-performance" data-class="S1"><b>S1</b><span>845</span></span>
+                </div>
+
+                <div class="hl-item hl-item--mid">
+                  <img src="assets/emblem-nissan.svg" alt="" width="22" height="22">
+                  <div class="hl-meta">
+                    <strong>Nissan GT-R Nismo</strong>
+                    <small>1:31.804</small>
+                  </div>
+                  <span class="live-performance compact-performance" data-class="S1"><b>S1</b><span>890</span></span>
+                </div>
+
+                <div class="hl-item hl-item--front">
+                  <img src="assets/emblem-toyota.svg" alt="" width="24" height="24">
+                  <div class="hl-meta">
+                    <strong>2022 Toyota GR86</strong>
+                    <small class="hl-best">★ 1:40.242 · BEST</small>
+                  </div>
+                  <span class="live-performance compact-performance" data-class="A"><b>A</b><span>613</span></span>
+                  <span class="hl-cloud" title="Sincronizado en Drive">☁</span>
+                </div>
+              </div>
+
+              <div class="hl-devices">
+                <span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M2 19h20"/></svg> Laptop</span>
+                <span><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg> iPhone</span>
+                <span><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 18h4"/></svg> Android</span>
+              </div>
+            </div>
+
+            <div class="how-caption">
+              <span class="how-kicker">03 · REVISA DONDE QUIERAS</span>
+              <h3>EN CUALQUIER PANTALLA</h3>
+              <p>Tus sesiones listas al instante desde tu computadora o teléfono.</p>
+            </div>
           </article>
         </div>
       </div>
