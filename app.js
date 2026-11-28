@@ -359,31 +359,18 @@
       const dist = Math.abs(toY - fromY);
       const duration = Math.min(760, Math.max(560, 540 + dist * 0.1));
       const startTime = performance.now();
-      const reenteringPanelsFromBelow = next === 1 && prev >= 2;
-      unlockAt = startTime + duration + (reenteringPanelsFromBelow ? 460 : 150);
+      unlockAt = startTime + duration + 150;
       perfState.slideTransitioning = true;
       if (next >= 2 && perfState.panelsVisible) {
         perfState.panelsVisible = false;
         if (perfState.onVisibilityChange) perfState.onVisibilityChange(false);
       }
 
-      // When returning to Slide 1 (Panels) from below, keep #inicio completely blurred during arrival
-      // and then trigger the full Hero -> Panels unblur reveal animation once it fills the viewport!
-      if (reenteringPanelsFromBelow) {
+      if (next === 0) {
+        // Ensure Hero enters cleanly in its full blurred initial state
         if (hero.classList.contains('is-panels')) parkHeroBlurred();
-        heroReentryTimer = setTimeout(() => {
-          if (slideIndex !== 1) return;
-          perfState.glidingHero = true;
-          hero.classList.add('is-gliding');
-          applyPanelsClass(true);
-          updatePanelsActivity();
-          heroGlideTimer = setTimeout(() => {
-            perfState.glidingHero = false;
-            hero.classList.remove('is-gliding');
-          }, 760);
-        }, Math.round(duration * 0.72));
-      } else if (next === 0) {
-        applyPanelsClass(false);
+      } else if (next === 1) {
+        applyPanelsClass(true);
       }
 
       syncChoreoSlides(next, prev, true, duration);
@@ -434,6 +421,12 @@
       return best;
     }
 
+    function nextSlideIndex(dir) {
+      // Scrolling UP from Experiencia always returns directly to the blurred Hero (Slide 0)
+      if (slideIndex === 2 && dir < 0) return 0;
+      return slideIndex + dir;
+    }
+
     function updateScrollSync() {
       mobileRaf = 0;
       if (reduced.matches) {
@@ -446,7 +439,8 @@
         if (detected !== slideIndex) {
           const prevSlide = slideIndex;
           slideIndex = detected;
-          applyPanelsClass(slideIndex > 0);
+          if (slideIndex >= 2) parkHeroBlurred();
+          else applyPanelsClass(slideIndex === 1);
           syncChoreoSlides(slideIndex, prevSlide, true, 620);
           revealSlide(slideIndex);
           updatePanelsActivity();
@@ -476,7 +470,7 @@
       if (!canAdvanceFromSlide(dir)) return;
 
       e.preventDefault();
-      const target = slideIndex + dir;
+      const target = nextSlideIndex(dir);
       if (target >= 0 && target < slideEls.length) goToSlide(target);
     }, { passive: false });
 
@@ -497,7 +491,7 @@
       const dir = dy > 0 ? 1 : -1;
       if (!canAdvanceFromSlide(dir)) return;
       e.preventDefault();
-      const target = slideIndex + dir;
+      const target = nextSlideIndex(dir);
       if (target >= 0 && target < slideEls.length) goToSlide(target);
     }, { passive: false });
 
@@ -522,7 +516,7 @@
       const dir = isDown ? 1 : -1;
       if (!canAdvanceFromSlide(dir)) return;
       e.preventDefault();
-      const target = slideIndex + dir;
+      const target = nextSlideIndex(dir);
       if (target >= 0 && target < slideEls.length) goToSlide(target);
     });
 
