@@ -365,7 +365,7 @@
         </button>
 
         <!-- DOWN ARROW CUE BELOW REVEALED PANELS (NO TEXT, SIGNALS MORE CONTENT BELOW) -->
-        <button id="panels-next-cue" class="panels-next-cue" type="button" aria-label="Ir a la siguiente sección">
+        <button id="panels-next-cue" class="panels-next-cue section-next-cue" data-next-slide="2" type="button" aria-label="Ir a Experiencia">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path class="chev-top" d="M5 6.5 12 13.5 19 6.5"/>
             <path class="chev-bot" d="M5 12.5 12 19.5 19 12.5"/>
@@ -375,7 +375,7 @@
     </section>
 
     <!-- EXPERIENCIA (ATMOSPHERIC CARDS) -->
-    <section id="experiencia" class="section">
+    <section id="experiencia" class="section deck-slide">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">DISEÑADO PARA PILOTOS</span>
@@ -429,10 +429,16 @@
           </article>
         </div>
       </div>
+      <button class="section-next-cue" data-next-slide="3" type="button" aria-label="Ir a Cómo funciona">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="chev-top" d="M5 6.5 12 13.5 19 6.5"/>
+          <path class="chev-bot" d="M5 12.5 12 19.5 19 12.5"/>
+        </svg>
+      </button>
     </section>
 
     <!-- CÓMO FUNCIONA -->
-    <section id="como-funciona" class="section">
+    <section id="como-funciona" class="section deck-slide">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">FLUJO EN 3 PASOS</span>
@@ -457,10 +463,16 @@
           </article>
         </div>
       </div>
+      <button class="section-next-cue" data-next-slide="4" type="button" aria-label="Ir a Descargar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="chev-top" d="M5 6.5 12 13.5 19 6.5"/>
+          <path class="chev-bot" d="M5 12.5 12 19.5 19 12.5"/>
+        </svg>
+      </button>
     </section>
 
     <!-- DESCARGA -->
-    <section id="descargar" class="section">
+    <section id="descargar" class="section deck-slide">
       <div class="container">
         <div class="download-panel reveal">
           <div class="download-copy">
@@ -492,10 +504,18 @@
           </div>
         </div>
       </div>
+      <button class="section-next-cue" data-next-slide="5" type="button" aria-label="Ir a Apoyar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="chev-top" d="M5 6.5 12 13.5 19 6.5"/>
+          <path class="chev-bot" d="M5 12.5 12 19.5 19 12.5"/>
+        </svg>
+      </button>
     </section>
+  </main>
 
-    <!-- BUY ME A COFFEE -->
-    <section id="apoyar" class="section">
+  <!-- FINAL FULL-VIEWPORT SLIDE: BUY ME A COFFEE + FOOTER -->
+  <div id="cierre" class="deck-slide deck-slide--final">
+    <section id="apoyar" class="section section--support">
       <div class="container">
         <div class="support-panel reveal">
           <div class="support-copy">
@@ -511,40 +531,40 @@
         </div>
       </div>
     </section>
-  </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <a class="wordmark" href="/">VERTEX<span class="brand-accent">LAB</span></a>
-          <p>Telemetría LIVE, captura OBS sincronizada y visor portátil para analizar tus sesiones de conducción desde cualquier pantalla.</p>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <a class="wordmark" href="/">VERTEX<span class="brand-accent">LAB</span></a>
+            <p>Telemetría LIVE, captura OBS sincronizada y visor portátil para analizar tus sesiones de conducción desde cualquier pantalla.</p>
+          </div>
+          <div class="footer-cols">
+            <div class="footer-col">
+              <h4>Producto</h4>
+              <ul>
+                <li><a data-link="app" href="https://app.vertexlab.racing">Visor Web (app.vertexlab.racing)</a></li>
+                <li><a href="#descargar">Descargar para Windows</a></li>
+                <li><a data-link="github" href="https://github.com/Sebaxg86/VertexLab" target="_blank" rel="noopener noreferrer">Código en GitHub</a></li>
+              </ul>
+            </div>
+            <div class="footer-col">
+              <h4>Legal y soporte</h4>
+              <ul>
+                <li><a href="privacy.html">Política de Privacidad</a></li>
+                <li><a href="terms.html">Términos de Servicio</a></li>
+                <li><a data-link="support" href="mailto:support@vertexlab.racing"><span data-text="support-email">support@vertexlab.racing</span></a></li>
+              </ul>
+            </div>
+          </div>
         </div>
-        <div class="footer-cols">
-          <div class="footer-col">
-            <h4>Producto</h4>
-            <ul>
-              <li><a data-link="app" href="https://app.vertexlab.racing">Visor Web (app.vertexlab.racing)</a></li>
-              <li><a href="#descargar">Descargar para Windows</a></li>
-              <li><a data-link="github" href="https://github.com/Sebaxg86/VertexLab" target="_blank" rel="noopener noreferrer">Código en GitHub</a></li>
-            </ul>
-          </div>
-          <div class="footer-col">
-            <h4>Legal y soporte</h4>
-            <ul>
-              <li><a href="privacy.html">Política de Privacidad</a></li>
-              <li><a href="terms.html">Términos de Servicio</a></li>
-              <li><a data-link="support" href="mailto:support@vertexlab.racing"><span data-text="support-email">support@vertexlab.racing</span></a></li>
-            </ul>
-          </div>
+        <div class="footer-bottom">
+          <span>© <span data-text="year">2026</span> VertexLab · vertexlab.racing</span>
+          <span>Proyecto independiente sin afiliación con Microsoft, Xbox Game Studios ni Playground Games.</span>
         </div>
       </div>
-      <div class="footer-bottom">
-        <span>© <span data-text="year">2026</span> VertexLab · vertexlab.racing</span>
-        <span>Proyecto independiente sin afiliación con Microsoft, Xbox Game Studios ni Playground Games.</span>
-      </div>
-    </div>
-  </footer>
+    </footer>
+  </div>
 
   <output id="cmp-hover" class="cmp-hover" aria-live="off" hidden></output>
 

@@ -90,19 +90,29 @@
     requestAnimationFrame(snapTop);
   }
 
-  // 3-Stage one-scroll locked cinematic navigation: Hero <-> Dual Panels <-> Next Section
+  // Full-Page Locked Slide Deck Navigation across ALL sections:
+  // 0: Hero -> 1: Dual Panels -> 2: Experiencia -> 3: Cómo funciona -> 4: Descargar -> 5: Apoyar + Footer
   function initHeroScroll() {
     const hero = document.getElementById('inicio');
-    const nextSection = document.getElementById('experiencia');
     const cue = document.getElementById('hero-scroll-cue');
-    const nextCue = document.getElementById('panels-next-cue');
     const dual = document.querySelector('.dual-stage');
     if (!hero) return;
+
+    const slideIds = ['inicio', 'inicio', 'experiencia', 'como-funciona', 'descargar', 'cierre'];
+    const slideEls = slideIds.map(id => document.getElementById(id));
+    const anchorToSlide = {
+      '#inicio': 0,
+      '#experiencia': 2,
+      '#como-funciona': 3,
+      '#descargar': 4,
+      '#apoyar': 5,
+      '#cierre': 5
+    };
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const desktopMq = matchMedia('(min-width: 1081px)');
 
-    let stage = 'hero'; // 'hero' (y=0, p=0) | 'panels' (y=0, p=1) | 'content' (y >= contentTop, p=1)
+    let slideIndex = 0; // 0..5
     let currentP = 0;
     let isAnimating = false;
     let unlockAt = 0;
@@ -119,9 +129,12 @@
       return hdr ? hdr.offsetHeight : 74;
     }
 
-    function contentTop() {
-      if (!nextSection) return hero.offsetHeight;
-      return Math.max(1, Math.round(nextSection.offsetTop - navHeight()));
+    function slideTop(idx) {
+      if (idx <= 1) return 0;
+      const el = slideEls[idx];
+      if (!el) return 0;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      return Math.min(maxScroll, Math.max(0, Math.round(el.offsetTop - navHeight())));
     }
 
     function instantScrollY(y) {
@@ -132,6 +145,12 @@
       }
     }
 
+    function revealSlide(idx) {
+      const el = slideEls[idx];
+      if (!el) return;
+      el.querySelectorAll('.reveal').forEach(n => n.classList.add('is-visible'));
+    }
+
     function applyP(p, settled = false) {
       currentP = p;
       hero.style.setProperty('--p', p.toFixed(4));
@@ -139,15 +158,17 @@
       hero.classList.toggle('is-settled', settled && p >= 0.999);
     }
 
-    function snapState(nextStage) {
+    function snapToSlide(idx, moveScroll = false) {
       if (animRaf) {
         cancelAnimationFrame(animRaf);
         animRaf = 0;
       }
-      stage = nextStage;
+      slideIndex = Math.max(0, Math.min(slideEls.length - 1, idx));
       isAnimating = false;
       unlockAt = 0;
-      applyP(nextStage === 'hero' ? 0 : 1, nextStage !== 'hero');
+      applyP(slideIndex === 0 ? 0 : 1, slideIndex > 0);
+      if (moveScroll) instantScrollY(slideTop(slideIndex));
+      revealSlide(slideIndex);
     }
 
     function finishLock() {
@@ -159,116 +180,116 @@
       }
     }
 
-    // Animate between 'hero' (p=0, y=0) and 'panels' (p=1, y=0)
-    function animateHeroPanels(nextStage) {
-      if (isAnimating || stage === nextStage) return;
-      stage = nextStage;
+    function goToSlide(targetIdx) {
+      const next = Math.max(0, Math.min(slideEls.length - 1, targetIdx));
+      if (isAnimating || next === slideIndex) return;
+
+      const prev = slideIndex;
+      slideIndex = next;
       isAnimating = true;
-      hero.classList.remove('is-settled');
 
-      const from = currentP;
-      const to = nextStage === 'panels' ? 1 : 0;
-      const duration = nextStage === 'panels' ? 840 : 760;
-      const startTime = performance.now();
-      unlockAt = startTime + duration + 180;
+      // Case 1: Hero (0) <-> Dual Panels (1) at y=0
+      if ((prev === 0 && next === 1) || (prev === 1 && next === 0)) {
+        hero.classList.remove('is-settled');
+        const from = currentP;
+        const to = next === 1 ? 1 : 0;
+        const duration = next === 1 ? 840 : 760;
+        const startTime = performance.now();
+        unlockAt = startTime + duration + 180;
 
-      if (window.scrollY > 0) instantScrollY(0);
+        if (window.scrollY > 0) instantScrollY(0);
 
-      function tick(now) {
-        const t = Math.max(0, Math.min(1, (now - startTime) / duration));
-        applyP(from + (to - from) * easeOutQuart(t), false);
-        if (t < 1) {
-          animRaf = requestAnimationFrame(tick);
-        } else {
-          animRaf = 0;
-          applyP(to, nextStage === 'panels');
-          finishLock();
+        function tickP(now) {
+          const t = Math.max(0, Math.min(1, (now - startTime) / duration));
+          applyP(from + (to - from) * easeOutQuart(t), false);
+          if (t < 1) {
+            animRaf = requestAnimationFrame(tickP);
+          } else {
+            animRaf = 0;
+            applyP(to, next === 1);
+            finishLock();
+          }
         }
+        animRaf = requestAnimationFrame(tickP);
+        return;
       }
 
-      animRaf = requestAnimationFrame(tick);
-    }
-
-    // Animate locked scroll transition between 'panels' (y=0) <-> 'content' (y=contentTop)
-    function animateSectionSnap(nextStage) {
-      if (isAnimating || stage === nextStage) return;
-      stage = nextStage;
-      isAnimating = true;
-      applyP(1, true);
-
+      // Case 2: Scroll transition between any full-screen slides (or jumping via nav links)
       const fromY = window.scrollY;
-      const toY = nextStage === 'content' ? contentTop() : 0;
-      const duration = 780;
+      const toY = slideTop(next);
+      const fromP = currentP;
+      const toP = next === 0 ? 0 : 1;
+      const dist = Math.abs(toY - fromY);
+      const duration = Math.min(920, Math.max(660, 620 + dist * 0.12));
       const startTime = performance.now();
-      unlockAt = startTime + duration + 200;
+      unlockAt = startTime + duration + 190;
 
-      function tick(now) {
+      if (toP === 1 && fromP < 1) applyP(1, true);
+      if (toP === 0) hero.classList.remove('is-settled');
+      revealSlide(next);
+
+      function tickY(now) {
         const t = Math.max(0, Math.min(1, (now - startTime) / duration));
-        instantScrollY(Math.round(fromY + (toY - fromY) * easeOutQuart(t)));
+        const eased = easeOutQuart(t);
+        instantScrollY(Math.round(fromY + (toY - fromY) * eased));
+        if (toP === 0 && fromP > 0) applyP(fromP * (1 - eased), false);
         if (t < 1) {
-          animRaf = requestAnimationFrame(tick);
+          animRaf = requestAnimationFrame(tickY);
         } else {
           animRaf = 0;
           instantScrollY(toY);
+          applyP(toP, toP === 1);
           finishLock();
         }
       }
-
-      animRaf = requestAnimationFrame(tick);
+      animRaf = requestAnimationFrame(tickY);
     }
 
     function isLocked() {
       return isAnimating || performance.now() < unlockAt;
     }
 
-    function handleStepDown() {
-      if (stage === 'hero') {
-        animateHeroPanels('panels');
-        return true;
-      }
-      if (stage === 'panels') {
-        animateSectionSnap('content');
-        return true;
-      }
-      return false;
+    // Safety net: if a slide is taller than a tiny desktop window, allow reaching its edge before snapping
+    function canAdvanceFromSlide(dir) {
+      if (slideIndex <= 1) return true;
+      const el = slideEls[slideIndex];
+      if (!el) return true;
+      const vh = window.innerHeight - navHeight();
+      if (el.offsetHeight <= vh + 12) return true;
+      const top = slideTop(slideIndex);
+      const bottom = Math.max(top, Math.round(el.offsetTop + el.offsetHeight - window.innerHeight));
+      if (dir > 0) return window.scrollY >= bottom - 8;
+      return window.scrollY <= top + 8;
     }
 
-    function handleStepUp(dy = -1) {
-      if (stage === 'panels' && window.scrollY <= 4) {
-        animateHeroPanels('hero');
-        return true;
-      }
-      if (stage === 'content') {
-        const top = contentTop();
-        if (window.scrollY <= top + 18 || (window.scrollY <= top + 160 && window.scrollY + dy < top)) {
-          animateSectionSnap('panels');
-          return true;
-        }
-        // If a massive trackpad flick from deep down would overshoot #experiencia, land cleanly on #experiencia first
-        if (window.scrollY > top + 160 && window.scrollY + dy < top) {
-          instantScrollY(top);
-          unlockAt = performance.now() + 260;
-          return true;
+    function detectCurrentSlide() {
+      const y = window.scrollY;
+      if (y <= 10) return currentP > 0.5 ? 1 : 0;
+      let best = 2;
+      let bestDist = Infinity;
+      for (let i = 2; i < slideEls.length; i++) {
+        const d = Math.abs(y - slideTop(i));
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
         }
       }
-      return false;
+      return best;
     }
 
     function updateScrollSync() {
       mobileRaf = 0;
       if (reduced.matches) {
-        snapState('content');
+        applyP(1, true);
         return;
       }
       if (desktopMq.matches) {
         if (isAnimating) return;
-        const top = contentTop();
-        if (window.scrollY >= top - 10) {
-          if (stage !== 'content') snapState('content');
-        } else if (window.scrollY <= 4) {
-          if (stage === 'content') snapState('panels');
-        } else if (stage === 'hero') {
-          snapState('panels');
+        const detected = detectCurrentSlide();
+        if (detected !== slideIndex) {
+          slideIndex = detected;
+          applyP(slideIndex === 0 ? 0 : 1, slideIndex > 0);
+          revealSlide(slideIndex);
         }
         return;
       }
@@ -283,10 +304,10 @@
       }
     }
 
+    // Locked wheel navigation across ALL slides
     window.addEventListener('wheel', e => {
       if (reduced.matches || !desktopMq.matches) return;
 
-      // Ignore ALL scroll events until the triggered animation completes
       if (isLocked()) {
         e.preventDefault();
         return;
@@ -294,21 +315,18 @@
 
       const dy = e.deltaY;
       if (Math.abs(dy) < 2) return;
+      const dir = dy > 0 ? 1 : -1;
 
-      if (dy > 0) {
-        if (stage === 'hero' || (stage === 'panels' && window.scrollY <= 12)) {
-          e.preventDefault();
-          handleStepDown();
-        }
-      } else {
-        if (stage === 'hero') {
-          e.preventDefault();
-        } else if (handleStepUp(dy)) {
-          e.preventDefault();
-        }
+      if (!canAdvanceFromSlide(dir)) return;
+
+      e.preventDefault();
+      const target = slideIndex + dir;
+      if (target >= 0 && target < slideEls.length) {
+        goToSlide(target);
       }
     }, { passive: false });
 
+    // Locked touch swipe on touch-enabled desktop/hybrid screens
     window.addEventListener('touchstart', e => {
       if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
     }, { passive: true });
@@ -321,45 +339,70 @@
       }
       if (e.target && e.target.closest && e.target.closest('.cmp-map-panel, .cmp-metric-card, .mini-transport')) return;
       const dy = touchStartY - e.touches[0].clientY;
-      if (dy > 16 && (stage === 'hero' || (stage === 'panels' && window.scrollY <= 12))) {
-        e.preventDefault();
-        handleStepDown();
-      } else if (dy < -16 && handleStepUp(dy)) {
-        e.preventDefault();
-      }
+      if (Math.abs(dy) < 18) return;
+      const dir = dy > 0 ? 1 : -1;
+      if (!canAdvanceFromSlide(dir)) return;
+      e.preventDefault();
+      const target = slideIndex + dir;
+      if (target >= 0 && target < slideEls.length) goToSlide(target);
     }, { passive: false });
 
+    // Locked keyboard navigation (ArrowDown/Up, PageDown/Up, Space, Home, End)
     window.addEventListener('keydown', e => {
       if (reduced.matches || !desktopMq.matches) return;
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-      const downKeys = ['ArrowDown', 'PageDown', ' '];
-      const upKeys = ['ArrowUp', 'PageUp'];
-      const isDown = downKeys.includes(e.key) && !(e.key === ' ' && e.shiftKey);
-      const isUp = upKeys.includes(e.key) || (e.key === ' ' && e.shiftKey);
-      if (!isDown && !isUp) return;
+      const isDown = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey);
+      const isUp = e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey);
+      const isHome = e.key === 'Home';
+      const isEnd = e.key === 'End';
+      if (!isDown && !isUp && !isHome && !isEnd) return;
 
       if (isLocked()) {
         e.preventDefault();
         return;
       }
-
-      if (isDown && (stage === 'hero' || (stage === 'panels' && window.scrollY <= 12))) {
+      if (isHome) {
         e.preventDefault();
-        handleStepDown();
-      } else if (isUp && handleStepUp(-120)) {
-        e.preventDefault();
+        goToSlide(0);
+        return;
       }
+      if (isEnd) {
+        e.preventDefault();
+        goToSlide(slideEls.length - 1);
+        return;
+      }
+      const dir = isDown ? 1 : -1;
+      if (!canAdvanceFromSlide(dir)) return;
+      e.preventDefault();
+      const target = slideIndex + dir;
+      if (target >= 0 && target < slideEls.length) goToSlide(target);
     });
 
-    // In-page anchor links unlock cleanly to target section
+    // Smooth locked navigation for all in-page anchor links (#experiencia, #como-funciona, #descargar, #apoyar)
     document.querySelectorAll('a[href^="#"]').forEach(link => {
-      link.addEventListener('click', () => {
+      link.addEventListener('click', e => {
         const href = link.getAttribute('href');
-        if (!href || href === '#') return;
-        if (desktopMq.matches && !reduced.matches && href !== '#inicio') {
-          snapState('content');
+        if (!href || !(href in anchorToSlide)) return;
+        if (desktopMq.matches && !reduced.matches) {
+          e.preventDefault();
+          const targetIdx = anchorToSlide[href];
+          if (isAnimating) snapToSlide(targetIdx, true);
+          else goToSlide(targetIdx);
+        }
+      });
+    });
+
+    // All bottom down-arrow buttons advance cleanly to the next slide
+    document.querySelectorAll('.section-next-cue').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetIdx = Number(btn.dataset.nextSlide);
+        if (desktopMq.matches && !reduced.matches) {
+          goToSlide(Number.isFinite(targetIdx) ? targetIdx : slideIndex + 1);
+        } else {
+          const el = slideEls[targetIdx];
+          if (el) el.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
         }
       });
     });
@@ -368,31 +411,43 @@
       if (!mobileRaf) mobileRaf = requestAnimationFrame(updateScrollSync);
     }
 
+    let resizeTimer = 0;
     window.addEventListener('scroll', scheduleSync, { passive: true });
-    window.addEventListener('resize', scheduleSync, { passive: true });
+    window.addEventListener('resize', () => {
+      scheduleSync();
+      if (desktopMq.matches && !reduced.matches && !isAnimating) {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (desktopMq.matches && !isAnimating) instantScrollY(slideTop(slideIndex));
+        }, 120);
+      }
+    }, { passive: true });
+
     desktopMq.addEventListener('change', () => {
       if (!desktopMq.matches) {
         isAnimating = false;
         unlockAt = 0;
         scheduleSync();
-      } else if (window.scrollY >= contentTop() - 10) {
-        snapState('content');
-      } else if (window.scrollY > 8) {
-        snapState('panels');
       } else {
-        snapState('hero');
+        snapToSlide(detectCurrentSlide(), true);
       }
     });
     reduced.addEventListener('change', () => {
-      if (reduced.matches) snapState('content');
+      if (reduced.matches) applyP(1, true);
     });
 
-    if (reduced.matches || (desktopMq.matches && window.scrollY >= contentTop() - 10)) {
-      snapState('content');
-    } else if (desktopMq.matches && window.scrollY > 8) {
-      snapState('panels');
+    // Initial state on page load (respects direct external #hash links like /#descargar)
+    if (reduced.matches) {
+      applyP(1, true);
     } else if (desktopMq.matches) {
-      snapState('hero');
+      const hashIdx = location.hash in anchorToSlide ? anchorToSlide[location.hash] : null;
+      if (hashIdx !== null && hashIdx > 0) {
+        snapToSlide(hashIdx, true);
+      } else if (window.scrollY > 10) {
+        snapToSlide(detectCurrentSlide(), false);
+      } else {
+        snapToSlide(0, false);
+      }
     } else {
       updateScrollSync();
     }
@@ -400,19 +455,9 @@
     if (cue) {
       cue.addEventListener('click', () => {
         if (desktopMq.matches && !reduced.matches) {
-          animateHeroPanels('panels');
+          goToSlide(1);
         } else if (dual) {
           dual.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
-        }
-      });
-    }
-
-    if (nextCue) {
-      nextCue.addEventListener('click', () => {
-        if (desktopMq.matches && !reduced.matches) {
-          animateSectionSnap('content');
-        } else if (nextSection) {
-          nextSection.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
         }
       });
     }
