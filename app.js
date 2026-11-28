@@ -54,21 +54,59 @@
     });
   }
 
-  // Mobile nav toggle
+  // Shared runtime performance signals between slide deck, nav drawer, modal & dual showcase
+  const perfState = {
+    panelsVisible: true,
+    slideTransitioning: false,
+    glidingHero: false,
+    draggingDeck: false,
+    modalOpen: false,
+    drawerOpen: false,
+    isMobile: false,
+    activeSlide: 0,
+    mobileTab: 'live',
+    closeMobileNav: null,
+    onVisibilityChange: null,
+    onTransitionEnd: null,
+    onCanvasRefresh: null,
+    onStateChange: null
+  };
+
+  function notifyShowcaseState() {
+    if (perfState.onStateChange) perfState.onStateChange();
+  }
+
+  // Mobile nav drawer with smooth backdrop, outside-tap & Escape close, and scroll-leak lock
   function initMobileNav() {
     const btn = document.getElementById('nav-menu-btn');
     const menu = document.getElementById('mobile-nav');
+    const backdrop = document.getElementById('mobile-nav-backdrop');
     if (!btn || !menu) return;
-    btn.addEventListener('click', () => {
-      const open = !menu.classList.contains('is-open');
-      menu.classList.toggle('is-open', open);
-      btn.setAttribute('aria-expanded', String(open));
-    });
+
+    const setOpen = open => {
+      const next = Boolean(open);
+      perfState.drawerOpen = next;
+      menu.classList.toggle('is-open', next);
+      if (backdrop) backdrop.classList.toggle('is-open', next);
+      btn.setAttribute('aria-expanded', String(next));
+      btn.setAttribute('aria-label', next ? 'Cerrar menú' : 'Abrir menú');
+    };
+    perfState.closeMobileNav = () => setOpen(false);
+
+    btn.addEventListener('click', () => setOpen(!perfState.drawerOpen));
+    if (backdrop) {
+      backdrop.addEventListener('click', () => setOpen(false));
+      backdrop.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    }
+    menu.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
     menu.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => {
-        menu.classList.remove('is-open');
-        btn.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', () => setOpen(false));
+    });
+    window.addEventListener('keydown', e => {
+      if (perfState.drawerOpen && e.key === 'Escape') {
+        e.preventDefault();
+        setOpen(false);
+      }
     });
   }
 
@@ -116,32 +154,23 @@
     document.documentElement.classList.remove('hero-boot', 'hero-entered');
   }
 
-  // Shared runtime performance signals between slide deck, modal & dual showcase
-  const perfState = {
-    panelsVisible: true,
-    slideTransitioning: false,
-    glidingHero: false,
-    modalOpen: false,
-    onVisibilityChange: null,
-    onTransitionEnd: null,
-    onCanvasRefresh: null
-  };
-
   // Full-Page Locked Slide Deck Navigation across ALL sections:
   // 0: Hero -> 1: Dual Panels -> 2: Experiencia -> 3: Cómo funciona -> 4: Descargar -> 5: Apoyar + Footer
   function initHeroScroll() {
     const hero = document.getElementById('inicio');
     const cue = document.getElementById('hero-scroll-cue');
     const dual = document.querySelector('.dual-stage');
+    const deckViewport = document.getElementById('deck-viewport');
+    const deckTrack = document.getElementById('deck-track');
     if (!hero) return;
 
     const slideIds = ['inicio', 'inicio', 'experiencia', 'como-funciona', 'descargar', 'cierre'];
     const slideEls = slideIds.map(id => document.getElementById(id));
     const choreoSlides = [
-      { el: slideEls[2], idx: 2, posKey: 'expPos', stateKey: 'expState', glideMs: 1550, glideTimer: 0, enterTimer: 0 },
-      { el: slideEls[3], idx: 3, posKey: 'howPos', stateKey: 'howState', glideMs: 1650, glideTimer: 0, enterTimer: 0 },
-      { el: slideEls[4], idx: 4, posKey: 'dlPos', stateKey: 'dlState', glideMs: 1400, glideTimer: 0, enterTimer: 0 },
-      { el: slideEls[5], idx: 5, posKey: 'supPos', stateKey: 'supState', glideMs: 1450, glideTimer: 0, enterTimer: 0 }
+      { el: slideEls[2], idx: 2, posKey: 'expPos', stateKey: 'expState', glideMs: 1550, mobileGlideMs: 560, glideTimer: 0, enterTimer: 0 },
+      { el: slideEls[3], idx: 3, posKey: 'howPos', stateKey: 'howState', glideMs: 1650, mobileGlideMs: 560, glideTimer: 0, enterTimer: 0 },
+      { el: slideEls[4], idx: 4, posKey: 'dlPos', stateKey: 'dlState', glideMs: 1400, mobileGlideMs: 560, glideTimer: 0, enterTimer: 0 },
+      { el: slideEls[5], idx: 5, posKey: 'supPos', stateKey: 'supState', glideMs: 1450, mobileGlideMs: 560, glideTimer: 0, enterTimer: 0 }
     ];
     const navIndicator = document.getElementById('nav-indicator');
     const navLinks = Array.from(document.querySelectorAll('.nav-links a[data-nav-slide]'));
@@ -158,33 +187,47 @@
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const mobileMq = matchMedia('(max-width: 1080px)');
-    const mobileMenu = document.getElementById('mobile-nav');
     const mobileStageSwitch = document.getElementById('mobile-stage-switch');
 
     function isDeckEnabled() {
       return !reduced.matches;
     }
 
+    function isMobileDeck() {
+      return isDeckEnabled() && mobileMq.matches && Boolean(deckViewport && deckTrack);
+    }
+
     function syncDeckScrollbar() {
       document.documentElement.classList.toggle('is-deck', isDeckEnabled());
+      perfState.isMobile = mobileMq.matches;
     }
     syncDeckScrollbar();
 
     let slideIndex = 0; // 0..5
+    let mobileSlideH = 0;
     let isAnimating = false;
     let unlockAt = 0;
     let animRaf = 0;
     let lockTimer = 0;
+    let trackFinishTimer = 0;
     let heroReentryTimer = 0;
     let heroGlideTimer = 0;
     let scrollRaf = 0;
+
     let touchStartX = 0;
     let touchStartY = 0;
+    let touchLastY = 0;
+    let touchLastTime = 0;
+    let touchVelocityY = 0; // px/ms (>0 = swiping up toward next slide)
     let touchAxis = null; // null | 'x' | 'y'
     let touchInCarousel = false;
     let touchInDualStage = false;
+    let touchInChart = false;
     let touchBlocked = false;
     let touchHandled = false;
+    let touchDraggingTrack = false;
+    let touchDragBaseY = 0;
+    let touchDragDy = 0;
 
     // Mobile Segmented LIVE <-> ANÁLISIS Switcher on Slide 1
     function setMobileStageTab(tab) {
@@ -192,15 +235,18 @@
       const nextTab = tab === 'analysis' ? 'analysis' : 'live';
       if (dual.dataset.mobileTab === nextTab) return;
       dual.dataset.mobileTab = nextTab;
+      perfState.mobileTab = nextTab;
       mobileStageSwitch.querySelectorAll('button[data-mobile-panel]').forEach(btn => {
         const active = btn.dataset.mobilePanel === nextTab;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-selected', String(active));
       });
+      notifyShowcaseState();
       if (nextTab === 'analysis' && perfState.onCanvasRefresh) {
         requestAnimationFrame(() => perfState.onCanvasRefresh());
       }
     }
+    if (dual) perfState.mobileTab = dual.dataset.mobileTab === 'analysis' ? 'analysis' : 'live';
     if (mobileStageSwitch) {
       mobileStageSwitch.querySelectorAll('button[data-mobile-panel]').forEach(btn => {
         btn.addEventListener('click', () => setMobileStageTab(btn.dataset.mobilePanel));
@@ -272,12 +318,55 @@
       return Math.min(maxScroll, Math.max(0, Math.round(el.offsetTop - navHeight())));
     }
 
+    function slideTrackY(idx) {
+      if (idx <= 1) return 0;
+      const el = slideEls[idx];
+      if (el && el.offsetParent === deckTrack) {
+        return Math.round(el.offsetTop);
+      }
+      if (mobileSlideH > 0) return (idx - 1) * mobileSlideH;
+      return el ? Math.round(el.offsetTop) : 0;
+    }
+
+    function setTrackTransform(y, mode = 'animate') {
+      if (!deckTrack) return;
+      deckTrack.classList.toggle('is-dragging', mode === 'drag');
+      deckTrack.classList.toggle('is-instant', mode === 'instant');
+      deckTrack.classList.toggle('is-springing', mode === 'spring');
+      const px = Math.round(y * 2) / 2;
+      deckTrack.style.transform = `translate3d(0, ${-px}px, 0)`;
+    }
+
     function instantScrollY(y) {
       try {
         window.scrollTo({ top: y, left: 0, behavior: 'instant' });
       } catch {
         window.scrollTo(0, y);
       }
+    }
+
+    function syncMobileMetrics(snap = true) {
+      perfState.isMobile = mobileMq.matches;
+      if (isMobileDeck()) {
+        const h = Math.round(deckViewport.clientHeight || (window.visualViewport ? window.visualViewport.height : window.innerHeight));
+        if (h > 100) {
+          mobileSlideH = h;
+          document.documentElement.style.setProperty('--slide-h', h + 'px');
+          document.documentElement.style.setProperty('--deck-vh', Math.round(window.innerHeight) + 'px');
+        }
+        if (window.scrollY !== 0) instantScrollY(0);
+        if (snap && !isAnimating && !perfState.draggingDeck) {
+          setTrackTransform(slideTrackY(slideIndex), 'instant');
+        }
+      } else {
+        mobileSlideH = 0;
+        document.documentElement.style.removeProperty('--slide-h');
+        if (deckTrack) {
+          deckTrack.classList.remove('is-dragging', 'is-instant', 'is-springing');
+          deckTrack.style.transform = '';
+        }
+      }
+      notifyShowcaseState();
     }
 
     function revealSlide(idx) {
@@ -287,11 +376,14 @@
     }
 
     function updatePanelsActivity() {
+      perfState.activeSlide = slideIndex;
       const visible = !isDeckEnabled() || slideIndex <= 1;
-      if (perfState.panelsVisible !== visible) {
-        perfState.panelsVisible = visible;
-        if (perfState.onVisibilityChange) perfState.onVisibilityChange(visible);
-      }
+      const liveRunning = !isDeckEnabled() || (!mobileMq.matches ? slideIndex <= 1 : (slideIndex === 1 && perfState.mobileTab === 'live'));
+      hero.classList.toggle('is-live-running', liveRunning);
+      const changed = perfState.panelsVisible !== visible;
+      perfState.panelsVisible = visible;
+      if (changed && perfState.onVisibilityChange) perfState.onVisibilityChange(visible);
+      notifyShowcaseState();
     }
 
     // Live active navbar pill + sliding crimson/gold laser underline indicator
@@ -336,13 +428,17 @@
       clearTimeout(heroGlideTimer);
       hero.classList.add('is-resetting');
       hero.classList.remove('is-panels', 'is-revealed', 'is-gliding');
-      void hero.offsetWidth;
-      hero.classList.remove('is-resetting');
+      if (isMobileDeck()) {
+        requestAnimationFrame(() => hero.classList.remove('is-resetting'));
+      } else {
+        void hero.offsetWidth;
+        hero.classList.remove('is-resetting');
+      }
     }
 
-    // Bidirectional GPU choreography engine for #experiencia (stamp-in) & #como-funciona (F1 lights + sector rail):
+    // Bidirectional GPU choreography engine for #experiencia, #como-funciona, #descargar & #cierre:
     // - Entering from above or below: arrives empty -> replays signature motorsport entrance
-    // - Leaving up or down: blurs cleanly via focus veil, then silently resets to empty waiting pose off-screen
+    // - Leaving up or down: dims/blurs cleanly via focus veil, then silently resets off-screen
     function resetChoreoToWaiting(item, currentIdx) {
       if (!item.el) return;
       clearTimeout(item.enterTimer);
@@ -369,6 +465,7 @@
     }
 
     function syncChoreoSlides(idx, prevIdx = idx, animate = false, durationMs = 620) {
+      const mobile = isMobileDeck();
       for (const item of choreoSlides) {
         if (!item.el) continue;
         clearTimeout(item.glideTimer);
@@ -392,19 +489,28 @@
           }
           const fromPos = prevIdx > item.idx ? 'above' : 'below';
           item.el.dataset[item.posKey] = fromPos;
-          if (item.el.dataset[item.stateKey] !== 'waiting') {
+          const neededReset = item.el.dataset[item.stateKey] !== 'waiting';
+          if (neededReset) {
             item.el.dataset[item.stateKey] = 'waiting';
-            void item.el.offsetWidth;
+            if (!mobile) void item.el.offsetWidth;
           }
           item.el.classList.add('is-gliding');
-          const enterDelay = Math.abs(idx - prevIdx) > 1 ? Math.max(0, Math.round(durationMs - 620)) : 0;
+          const enterDelay = mobile
+            ? 0
+            : (Math.abs(idx - prevIdx) > 1 ? Math.max(0, Math.round(durationMs - 620)) : 0);
+          const glideDuration = mobile ? item.mobileGlideMs : item.glideMs;
           const triggerEnter = () => {
             item.el.dataset[item.stateKey] = 'active';
             item.el.classList.add('is-active');
-            item.glideTimer = setTimeout(() => item.el.classList.remove('is-gliding'), item.glideMs);
+            item.glideTimer = setTimeout(() => item.el.classList.remove('is-gliding'), glideDuration);
           };
-          if (enterDelay > 0) item.enterTimer = setTimeout(triggerEnter, enterDelay);
-          else requestAnimationFrame(triggerEnter);
+          if (enterDelay > 0) {
+            item.enterTimer = setTimeout(triggerEnter, enterDelay);
+          } else if (mobile && neededReset) {
+            requestAnimationFrame(() => requestAnimationFrame(triggerEnter));
+          } else {
+            requestAnimationFrame(triggerEnter);
+          }
           continue;
         }
 
@@ -420,30 +526,52 @@
       }
     }
 
+    function cancelMobileDrag(spring = true) {
+      const wasDragging = touchDraggingTrack || perfState.draggingDeck;
+      touchDraggingTrack = false;
+      perfState.draggingDeck = false;
+      touchDragDy = 0;
+      if (wasDragging && isMobileDeck() && !isAnimating) {
+        setTrackTransform(slideTrackY(slideIndex), spring ? 'spring' : 'instant');
+        notifyShowcaseState();
+      }
+    }
+
     function snapToSlide(idx, moveScroll = false) {
       if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
       clearTimeout(lockTimer);
+      clearTimeout(trackFinishTimer);
       clearTimeout(heroReentryTimer);
       clearTimeout(heroGlideTimer);
       if (idx > 0) clearHeroBootClasses();
       slideIndex = Math.max(0, Math.min(slideEls.length - 1, idx));
+      perfState.activeSlide = slideIndex;
       isAnimating = false;
       perfState.slideTransitioning = false;
       perfState.glidingHero = false;
+      perfState.draggingDeck = false;
+      touchDraggingTrack = false;
       hero.classList.remove('is-gliding');
       unlockAt = 0;
       if (slideIndex >= 2) parkHeroBlurred();
       else applyPanelsClass(slideIndex === 1);
       syncChoreoSlides(slideIndex, slideIndex, false);
       updateActiveNav(slideIndex);
-      if (moveScroll) instantScrollY(slideTop(slideIndex));
+      if (isMobileDeck()) {
+        if (window.scrollY !== 0) instantScrollY(0);
+        setTrackTransform(slideTrackY(slideIndex), 'instant');
+      } else if (moveScroll) {
+        instantScrollY(slideTop(slideIndex));
+      }
       revealSlide(slideIndex);
       updatePanelsActivity();
     }
 
     function finishLock() {
+      clearTimeout(trackFinishTimer);
       perfState.slideTransitioning = false;
       perfState.glidingHero = false;
+      perfState.draggingDeck = false;
       if (slideIndex >= 2) {
         parkHeroBlurred();
       } else if (slideIndex === 0) {
@@ -472,19 +600,30 @@
       clearHeroBootClasses();
       clearTimeout(heroReentryTimer);
       clearTimeout(heroGlideTimer);
+      clearTimeout(trackFinishTimer);
       const prev = slideIndex;
       slideIndex = next;
+      perfState.activeSlide = next;
       isAnimating = true;
+      perfState.draggingDeck = false;
+      touchDraggingTrack = false;
       updateActiveNav(next);
+
+      const mobile = isMobileDeck();
 
       // Case 1: Hero (0) <-> Dual Panels (1) — 100% GPU CSS transition (ZERO JS style mutations per frame!)
       if ((prev === 0 && next === 1) || (prev === 1 && next === 0)) {
-        const duration = 740;
-        unlockAt = performance.now() + duration + 140;
-        if (window.scrollY > 0) instantScrollY(0);
+        const duration = mobile ? 520 : 740;
+        unlockAt = performance.now() + (mobile ? 430 : duration + 140);
+        if (mobile) {
+          setTrackTransform(0, 'instant');
+        } else if (window.scrollY > 0) {
+          instantScrollY(0);
+        }
         perfState.glidingHero = true;
         hero.classList.add('is-gliding');
         applyPanelsClass(next === 1);
+        notifyShowcaseState();
         clearTimeout(lockTimer);
         lockTimer = setTimeout(() => {
           hero.classList.remove('is-gliding');
@@ -493,7 +632,32 @@
         return;
       }
 
-      // Case 2: Smooth locked section scroll (pauses off-screen canvas/videos during glide for 120fps!)
+      // Case 2A: Mobile GPU-composited .deck-track glide (ZERO window.scrollTo, locked 60/120fps on iOS Safari!)
+      if (mobile) {
+        const duration = 480;
+        const startTime = performance.now();
+        unlockAt = startTime + 400;
+        perfState.slideTransitioning = true;
+        if (next >= 2 && perfState.panelsVisible) {
+          perfState.panelsVisible = false;
+          if (perfState.onVisibilityChange) perfState.onVisibilityChange(false);
+        }
+        notifyShowcaseState();
+
+        if (next === 0) {
+          if (hero.classList.contains('is-panels')) parkHeroBlurred();
+        } else if (next === 1) {
+          applyPanelsClass(true);
+        }
+
+        syncChoreoSlides(next, prev, true, duration);
+        revealSlide(next);
+        setTrackTransform(slideTrackY(next), 'animate');
+        trackFinishTimer = setTimeout(finishLock, duration);
+        return;
+      }
+
+      // Case 2B: Desktop smooth locked section scroll (pauses off-screen canvas/videos during glide for 120fps!)
       const fromY = window.scrollY;
       const toY = slideTop(next);
       const dist = Math.abs(toY - fromY);
@@ -505,6 +669,7 @@
         perfState.panelsVisible = false;
         if (perfState.onVisibilityChange) perfState.onVisibilityChange(false);
       }
+      notifyShowcaseState();
 
       if (next === 0) {
         // Ensure Hero enters cleanly in its full blurred initial state
@@ -535,6 +700,7 @@
     }
 
     function canAdvanceFromSlide(dir) {
+      if (isMobileDeck()) return true;
       if (slideIndex <= 1) return true;
       const el = slideEls[slideIndex];
       if (!el) return true;
@@ -573,12 +739,18 @@
         applyPanelsClass(true);
         return;
       }
+      if (isMobileDeck()) {
+        // Keep root document pinned at 0 on mobile GPU deck (guards against iOS focus-scroll drift)
+        if (window.scrollY !== 0) instantScrollY(0);
+        return;
+      }
       if (isAnimating) return;
       const detected = detectCurrentSlide();
       const targetY = slideTop(detected);
       if (detected !== slideIndex) {
         const prevSlide = slideIndex;
         slideIndex = detected;
+        perfState.activeSlide = slideIndex;
         if (slideIndex >= 2) parkHeroBlurred();
         else applyPanelsClass(slideIndex === 1);
         syncChoreoSlides(slideIndex, prevSlide, true, 620);
@@ -599,8 +771,17 @@
       }
     });
 
+    // Block accidental iOS Safari pinch-zoom gestures on the locked mobile slide deck
+    const blockPinchGesture = e => {
+      if (isMobileDeck() && !perfState.modalOpen) {
+        e.preventDefault();
+      }
+    };
+    window.addEventListener('gesturestart', blockPinchGesture, { passive: false });
+    window.addEventListener('gesturechange', blockPinchGesture, { passive: false });
+
     window.addEventListener('wheel', e => {
-      if (perfState.modalOpen || !isDeckEnabled()) return;
+      if (perfState.modalOpen || perfState.drawerOpen || !isDeckEnabled()) return;
       if (isLocked()) {
         e.preventDefault();
         return;
@@ -615,34 +796,74 @@
       if (target >= 0 && target < slideEls.length) goToSlide(target);
     }, { passive: false });
 
-    // Axis-locked native-feel touch swipe controller (works seamlessly on iOS Safari & Android Chrome!)
-    window.addEventListener('touchstart', e => {
-      if (e.touches.length !== 1) return;
-      const t = e.touches[0];
-      touchStartX = t.clientX;
-      touchStartY = t.clientY;
+    // Native-feel tactile touch swipe controller (GPU drag preview + elastic edge lock + velocity flick + multi-touch safe!)
+    function resetTouchState() {
       touchAxis = null;
       touchHandled = false;
+      touchBlocked = false;
+      touchInCarousel = false;
+      touchInDualStage = false;
+      touchInChart = false;
+      touchVelocityY = 0;
+      touchDragDy = 0;
+    }
+
+    window.addEventListener('touchstart', e => {
+      if (e.touches.length > 1) {
+        cancelMobileDrag(true);
+        touchBlocked = true;
+        touchHandled = true;
+        touchAxis = null;
+        return;
+      }
+      const t = e.touches[0];
+      const now = performance.now();
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+      touchLastY = t.clientY;
+      touchLastTime = now;
+      touchVelocityY = 0;
+      touchAxis = null;
+      touchHandled = false;
+      touchDraggingTrack = false;
+      touchDragDy = 0;
+
       const target = e.target;
-      const inDrawer = Boolean(mobileMenu && mobileMenu.classList.contains('is-open'));
-      touchBlocked = perfState.modalOpen || inDrawer || Boolean(
-        target && target.closest && target.closest('.cmp-map-panel, .cmp-metric-card, .mini-transport, #cmp-time, select')
+      touchBlocked = perfState.modalOpen || perfState.drawerOpen || Boolean(
+        target && target.closest && target.closest('.cmp-map-panel, #cmp-time, select')
       );
       touchInCarousel = Boolean(mobileMq.matches && target && target.closest && target.closest('.exp-bento, .how-grid'));
       touchInDualStage = Boolean(mobileMq.matches && slideIndex === 1 && target && target.closest && target.closest('.dual-stage'));
+      touchInChart = Boolean(mobileMq.matches && slideIndex === 1 && target && target.closest && target.closest('.cmp-metric-card canvas'));
+      touchDragBaseY = isMobileDeck() ? slideTrackY(slideIndex) : 0;
     }, { passive: true });
 
     window.addEventListener('touchmove', e => {
-      if (!isDeckEnabled() || touchBlocked || e.touches.length !== 1) return;
+      if (!isDeckEnabled()) return;
+      if (e.touches.length > 1) {
+        if (isMobileDeck() && !perfState.modalOpen) e.preventDefault();
+        cancelMobileDrag(true);
+        touchBlocked = true;
+        touchHandled = true;
+        return;
+      }
+      if (touchBlocked || e.touches.length !== 1) return;
+
       const t = e.touches[0];
+      const now = performance.now();
       const dx = touchStartX - t.clientX;
       const dy = touchStartY - t.clientY;
       const adx = Math.abs(dx);
       const ady = Math.abs(dy);
+      const dt = Math.max(1, now - touchLastTime);
+      const instVy = (touchLastY - t.clientY) / dt;
+      touchVelocityY = touchVelocityY * 0.55 + instVy * 0.45;
+      touchLastY = t.clientY;
+      touchLastTime = now;
 
       if (!touchAxis) {
-        if (adx < 8 && ady < 8) return;
-        if ((touchInCarousel || touchInDualStage) && adx > ady * 1.08) {
+        if (adx < 6 && ady < 6) return;
+        if ((touchInCarousel || touchInChart || touchInDualStage) && adx > ady * 1.15) {
           touchAxis = 'x';
         } else {
           touchAxis = 'y';
@@ -650,31 +871,103 @@
       }
 
       if (touchAxis === 'x') {
+        if (touchInChart) return;
         // Horizontal swipe on mobile Slide 1 flips smoothly between TABLERO LIVE <-> ANÁLISIS!
-        if (touchInDualStage && !touchHandled && adx >= 44) {
+        if (touchInDualStage && !touchHandled && adx >= 48) {
           touchHandled = true;
           setMobileStageTab(dx > 0 ? 'analysis' : 'live');
         }
         return; // Let native horizontal scroll-snap handle carousels cleanly!
       }
 
-      // Vertical slide navigation: block native page rubber-band bounce completely
+      // Vertical slide navigation: block native page rubber-band / pull-to-refresh completely
       e.preventDefault();
-      if (touchHandled || isLocked() || ady < 30) return;
+      if (touchHandled || isLocked()) return;
+
       const dir = dy > 0 ? 1 : -1;
+
+      if (isMobileDeck()) {
+        touchDragDy = dy;
+        const target = nextSlideIndex(dir);
+        const isHeroPanelsToggle = (slideIndex === 0 && dir > 0) || (slideIndex === 1 && dir < 0);
+
+        if (isHeroPanelsToggle) {
+          if (ady >= 34) {
+            touchHandled = true;
+            goToSlide(target);
+          }
+          return;
+        }
+
+        // Elastic edge lock when pulling past Slide 0 top or Slide 5 bottom (zero Safari glitch!)
+        if (target < 0 || target >= slideEls.length) {
+          if (!touchDraggingTrack) {
+            touchDraggingTrack = true;
+            perfState.draggingDeck = true;
+            notifyShowcaseState();
+          }
+          const resist = Math.min(28, Math.pow(ady, 0.72) * 1.12) * dir;
+          setTrackTransform(touchDragBaseY + resist, 'drag');
+          return;
+        }
+
+        // Smooth tactile finger-following drag preview between physical slides
+        const maxPreview = Math.min(112, (mobileSlideH || 600) * 0.18);
+        const offset = Math.min(maxPreview, ady * 0.44) * dir;
+        if (!touchDraggingTrack) {
+          touchDraggingTrack = true;
+          perfState.draggingDeck = true;
+          notifyShowcaseState();
+        }
+        setTrackTransform(touchDragBaseY + offset, 'drag');
+
+        if (ady >= 92) {
+          touchHandled = true;
+          touchDraggingTrack = false;
+          perfState.draggingDeck = false;
+          goToSlide(target);
+        }
+        return;
+      }
+
+      if (ady < 30) return;
       if (!canAdvanceFromSlide(dir)) return;
       touchHandled = true;
       const target = nextSlideIndex(dir);
       if (target >= 0 && target < slideEls.length) goToSlide(target);
     }, { passive: false });
 
-    window.addEventListener('touchend', () => {
-      touchAxis = null;
-      touchHandled = false;
+    window.addEventListener('touchend', e => {
+      if (isMobileDeck() && !touchHandled && !touchBlocked && touchAxis === 'y' && !isLocked()) {
+        const ct = e.changedTouches && e.changedTouches[0];
+        const finalDy = ct ? (touchStartY - ct.clientY) : touchDragDy;
+        const absDy = Math.abs(finalDy);
+        const dir = finalDy > 0 ? 1 : -1;
+        const target = nextSlideIndex(dir);
+        const canMove = target >= 0 && target < slideEls.length;
+        const isFlick = Math.abs(touchVelocityY) >= 0.28 && Math.sign(touchVelocityY) === dir && absDy >= 16;
+        const isFarEnough = absDy >= 38;
+
+        if (canMove && (isFarEnough || isFlick)) {
+          touchHandled = true;
+          touchDraggingTrack = false;
+          perfState.draggingDeck = false;
+          goToSlide(target);
+          resetTouchState();
+          return;
+        }
+      }
+      cancelMobileDrag(true);
+      resetTouchState();
+    }, { passive: true });
+
+    window.addEventListener('touchcancel', () => {
+      cancelMobileDrag(true);
+      resetTouchState();
     }, { passive: true });
 
     window.addEventListener('keydown', e => {
-      if (perfState.modalOpen || !isDeckEnabled()) return;
+      if (perfState.modalOpen || perfState.drawerOpen || !isDeckEnabled()) return;
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -699,6 +992,7 @@
 
     if (headerWordmark) {
       headerWordmark.addEventListener('click', e => {
+        if (perfState.closeMobileNav) perfState.closeMobileNav();
         if (isDeckEnabled()) {
           e.preventDefault();
           if (slideIndex === 0) return;
@@ -712,6 +1006,7 @@
       link.addEventListener('click', e => {
         const href = link.getAttribute('href');
         if (!href || !(href in anchorToSlide)) return;
+        if (perfState.closeMobileNav) perfState.closeMobileNav();
         if (isDeckEnabled()) {
           e.preventDefault();
           const targetIdx = anchorToSlide[href];
@@ -738,46 +1033,68 @@
     }
 
     let resizeTimer = 0;
-    window.addEventListener('scroll', scheduleSync, { passive: true });
-    window.addEventListener('resize', () => {
+    function handleViewportChange() {
       scheduleSync();
       updateActiveNav(slideIndex);
+      if (isMobileDeck()) {
+        syncMobileMetrics(true);
+      }
       if (isDeckEnabled() && !isAnimating) {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
-          if (isDeckEnabled() && !isAnimating) instantScrollY(slideTop(slideIndex));
+          if (!isDeckEnabled() || isAnimating) return;
+          if (isMobileDeck()) {
+            syncMobileMetrics(true);
+          } else {
+            instantScrollY(slideTop(slideIndex));
+          }
           updateActiveNav(slideIndex);
           if (perfState.onCanvasRefresh) perfState.onCanvasRefresh();
         }, 120);
       }
-    }, { passive: true });
+    }
+
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', handleViewportChange, { passive: true });
+    window.addEventListener('orientationchange', handleViewportChange, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', handleViewportChange, { passive: true });
+    }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => updateActiveNav(slideIndex));
     }
 
     mobileMq.addEventListener('change', () => {
+      if (!mobileMq.matches && perfState.closeMobileNav) perfState.closeMobileNav();
+      syncMobileMetrics(true);
       if (isDeckEnabled() && !isAnimating) {
-        instantScrollY(slideTop(slideIndex));
+        if (!isMobileDeck()) instantScrollY(slideTop(slideIndex));
         updateActiveNav(slideIndex);
+        updatePanelsActivity();
         if (perfState.onCanvasRefresh) perfState.onCanvasRefresh();
       }
     });
     reduced.addEventListener('change', () => {
       syncDeckScrollbar();
+      syncMobileMetrics(true);
       if (reduced.matches) {
         applyPanelsClass(true);
         syncChoreoSlides(slideIndex, slideIndex, false);
+        updatePanelsActivity();
       }
     });
+
+    syncMobileMetrics(false);
 
     if (reduced.matches) {
       applyPanelsClass(true);
       syncChoreoSlides(slideIndex, slideIndex, false);
+      updatePanelsActivity();
     } else {
       const hashIdx = location.hash in anchorToSlide ? anchorToSlide[location.hash] : null;
       if (hashIdx !== null && hashIdx > 0) {
         snapToSlide(hashIdx, true);
-      } else if (window.scrollY > 10) {
+      } else if (!isMobileDeck() && window.scrollY > 10) {
         snapToSlide(detectCurrentSlide(), false);
       } else {
         snapToSlide(0, false);
@@ -982,9 +1299,13 @@
     }
     const mapCenter = [(xmin + xmax) / 2, (zmin + zmax) / 2];
 
-    // Preload both tiny MP4s as in-memory Blob URLs slightly after Hero first paint
-    // so LCP (fonts, FH6 logo, hero headline) gets 100% initial bandwidth on slower networks!
-    function loadShowcaseVideos() {
+    // Preload both tiny MP4s as in-memory Blob URLs:
+    // - Desktop: immediately after Hero first paint via idle callback
+    // - Mobile: lazily when entering Slide 1 so Hero (Slide 0) has zero wasted video decode/bandwidth!
+    let videosRequested = false;
+    function ensureVideosLoaded() {
+      if (videosRequested) return;
+      videosRequested = true;
       for (const lap of laps) {
         const v = vidMap.get(lap.id);
         if (!v) continue;
@@ -1002,10 +1323,12 @@
           });
       }
     }
-    if (typeof requestIdleCallback === 'function') {
-      requestIdleCallback(loadShowcaseVideos, { timeout: 350 });
-    } else {
-      setTimeout(loadShowcaseVideos, 250);
+    if (!perfState.isMobile || perfState.activeSlide === 1 || reduced.matches) {
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(ensureVideosLoaded, { timeout: 350 });
+      } else {
+        setTimeout(ensureVideosLoaded, 250);
+      }
     }
 
     function activeLaps() {
@@ -1107,13 +1430,37 @@
       return v && v.readyState >= 1 && v.seekable && v.seekable.length > 0 && v.seekable.end(0) > 0.5;
     }
 
+    function shouldPlayVideos() {
+      if (document.hidden || !playing || scrubbing || perfState.slideTransitioning || perfState.draggingDeck) return false;
+      if (perfState.isMobile && !reduced.matches) {
+        return perfState.activeSlide === 1 && perfState.mobileTab === 'analysis' && !perfState.glidingHero;
+      }
+      return perfState.panelsVisible;
+    }
+
+    function shouldRunTick() {
+      if (document.hidden || perfState.slideTransitioning || perfState.draggingDeck) return false;
+      if (perfState.isMobile && !reduced.matches) {
+        if (perfState.activeSlide !== 1 || perfState.glidingHero) return false;
+        return playing || Boolean(revSweepState?.active);
+      }
+      return perfState.panelsVisible;
+    }
+
     function syncVideos(forceSeek = false) {
+      const allowPlay = shouldPlayVideos();
       const target = Math.max(0, Math.min(winDur - 0.03, elapsed - winStart));
       for (const lap of laps) {
         const v = vidMap.get(lap.id);
         if (!v) continue;
-        if (!selected.has(lap.id)) {
+        if (!selected.has(lap.id) || !allowPlay) {
           if (!v.paused) v.pause();
+          if (selected.has(lap.id) && forceSeek && canSeekVideo(v)) {
+            const drift = Math.abs(v.currentTime - target);
+            if (drift > 0.02) {
+              try { v.currentTime = target; } catch {}
+            }
+          }
           continue;
         }
         if (Math.abs(v.playbackRate - rate) > 0.01) v.playbackRate = rate;
@@ -1125,13 +1472,9 @@
           }
         }
 
-        if (playing && !scrubbing) {
-          if (v.paused) {
-            const pr = v.play();
-            if (pr && pr.catch) pr.catch(() => {});
-          }
-        } else if (!v.paused) {
-          v.pause();
+        if (v.paused) {
+          const pr = v.play();
+          if (pr && pr.catch) pr.catch(() => {});
         }
       }
     }
@@ -1151,6 +1494,7 @@
       playBtn.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
       playBtn.setAttribute('aria-label', playing ? 'Pausar comparación' : 'Reproducir comparación');
       syncVideos(next);
+      syncRuntimeState();
       paintAll();
     }
 
@@ -1168,6 +1512,7 @@
     function setScrubbing(active) {
       scrubbing = active;
       if (liveShell) liveShell.classList.toggle('is-scrubbing', active);
+      syncRuntimeState();
     }
 
     function updateLapVisibility() {
@@ -1383,31 +1728,43 @@
       }
     }
 
-    function paintAll(now = performance.now()) {
-      setText(clockEl, formatLapClock(elapsed));
-      if (!scrubbing) timeSlider.value = elapsed.toFixed(2);
+    function paintAll(now = performance.now(), forceAll = false) {
+      const mobileScoped = perfState.isMobile && !reduced.matches && !forceAll;
+      const paintLive = !mobileScoped || perfState.mobileTab === 'live';
+      const paintAnalysis = !mobileScoped || perfState.mobileTab === 'analysis';
 
       const s4 = sampleAt(laps[0].samples, elapsed);
       const s5 = sampleAt(laps[1].samples, elapsed);
-      if (s4) {
-        setText(dom.th4, Math.round(s4[3]) + '%');
-        setText(dom.br4, Math.round(s4[4]) + '%');
+
+      if (paintLive) {
+        const ref = referenceLap();
+        const refSample = ref.id === 4 ? s4 : s5;
+        // Synchronize LEFT LIVE Dashboard to the exact same frame & reference lap!
+        paintLiveInstruments(refSample, now);
       }
-      if (s5) {
-        setText(dom.th5, Math.round(s5[3]) + '%');
-        setText(dom.br5, Math.round(s5[4]) + '%');
+
+      if (paintAnalysis) {
+        setText(clockEl, formatLapClock(elapsed));
+        if (!scrubbing) timeSlider.value = elapsed.toFixed(2);
+        if (s4) {
+          setText(dom.th4, Math.round(s4[3]) + '%');
+          setText(dom.br4, Math.round(s4[4]) + '%');
+        }
+        if (s5) {
+          setText(dom.th5, Math.round(s5[3]) + '%');
+          setText(dom.br5, Math.round(s5[4]) + '%');
+        }
+        const ref = referenceLap();
+        const refSample = ref.id === 4 ? s4 : s5;
+        setText(mapSpeedEl, refSample ? `${Math.round(refSample[5])} km/h` : '— km/h');
+
+        drawMetricChart(throttleCanvas, 3);
+        drawMetricChart(brakeCanvas, 4);
+        // Skip hidden Track Map redraws on narrow mobile phones (<= 600px)
+        if (mapCanvas.offsetParent !== null) {
+          drawTrackMap();
+        }
       }
-
-      const ref = referenceLap();
-      const refSample = ref.id === 4 ? s4 : s5;
-      setText(mapSpeedEl, refSample ? `${Math.round(refSample[5])} km/h` : '— km/h');
-
-      // Synchronize LEFT LIVE Dashboard to the exact same frame & reference lap!
-      paintLiveInstruments(refSample, now);
-
-      drawMetricChart(throttleCanvas, 3);
-      drawMetricChart(brakeCanvas, 4);
-      drawTrackMap();
     }
 
     // ---- Interactive Controls ----
@@ -1469,6 +1826,11 @@
 
     function bindChartInteraction(canvas, colIdx, label) {
       let dragging = false;
+      let touchMode = null; // null | 'scrub' | 'vertical'
+      let startX = 0;
+      let startY = 0;
+      let touchPointerId = null;
+
       function elapsedFromEvent(e) {
         const rect = canvas.getBoundingClientRect();
         const left = 24, right = rect.width - 6;
@@ -1476,6 +1838,7 @@
         return winStart + frac * winDur;
       }
       function updateTooltip(e, targetE) {
+        if (e.pointerType === 'touch') return;
         const parts = [`<b>${label} · ${formatLapClock(targetE)}</b>`];
         for (const lap of activeLaps()) {
           const s = sampleAt(lap.samples, targetE);
@@ -1485,6 +1848,13 @@
       }
 
       canvas.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch') {
+          startX = e.clientX;
+          startY = e.clientY;
+          touchMode = null;
+          touchPointerId = e.pointerId;
+          return;
+        }
         dragging = true;
         setScrubbing(true);
         canvas.setPointerCapture(e.pointerId);
@@ -1494,20 +1864,57 @@
         updateTooltip(e, te);
       });
       canvas.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') {
+          if (touchPointerId !== e.pointerId) return;
+          const adx = Math.abs(e.clientX - startX);
+          const ady = Math.abs(e.clientY - startY);
+          if (!touchMode) {
+            if (adx < 6 && ady < 6) return;
+            if (adx >= ady) {
+              touchMode = 'scrub';
+              dragging = true;
+              setScrubbing(true);
+              try { canvas.setPointerCapture(e.pointerId); } catch {}
+            } else {
+              touchMode = 'vertical';
+              return;
+            }
+          }
+          if (touchMode === 'scrub') {
+            const te = elapsedFromEvent(e);
+            seekTo(te, true);
+          }
+          return;
+        }
         const te = elapsedFromEvent(e);
         hoverState = { kind: 'chart', elapsed: te };
         if (dragging) seekTo(te, true);
         else paintAll();
         updateTooltip(e, te);
       });
-      const finish = () => {
+      const finish = e => {
+        if (e.pointerType === 'touch') {
+          if (touchPointerId === e.pointerId && !touchMode) {
+            // Clean single tap on chart seeks directly without showing hover tooltip
+            seekTo(elapsedFromEvent(e), false);
+          }
+          touchPointerId = null;
+          touchMode = null;
+        }
         if (!dragging) return;
         dragging = false;
         setScrubbing(false);
         syncVideos(true);
       };
       canvas.addEventListener('pointerup', finish);
-      canvas.addEventListener('pointercancel', finish);
+      canvas.addEventListener('pointercancel', e => {
+        touchPointerId = null;
+        touchMode = null;
+        if (!dragging) return;
+        dragging = false;
+        setScrubbing(false);
+        syncVideos(true);
+      });
       canvas.addEventListener('pointerleave', () => {
         if (!dragging) {
           hideHover();
@@ -1591,7 +1998,9 @@
       measureCanvas(mapCanvas);
       measureCanvas(throttleCanvas);
       measureCanvas(brakeCanvas);
-      paintAll();
+      if (!perfState.isMobile || perfState.mobileTab === 'analysis' || reduced.matches) {
+        paintAll();
+      }
     }
     perfState.onCanvasRefresh = refreshAllCanvasSizes;
     window.addEventListener('resize', refreshAllCanvasSizes, { passive: true });
@@ -1603,72 +2012,122 @@
             canvasSizeCache.set(entry.target, { w: cr.width, h: cr.height });
           }
         }
-        if (!perfState.slideTransitioning) paintAll();
+        if (perfState.slideTransitioning || perfState.draggingDeck) return;
+        if (!perfState.isMobile || (perfState.activeSlide === 1 && perfState.mobileTab === 'analysis') || reduced.matches) {
+          paintAll();
+        }
       });
       ro.observe(mapCanvas);
       ro.observe(throttleCanvas);
       ro.observe(brakeCanvas);
     }
 
-    // Automatically pause/resume videos when scrolling away from slides 0..1 so below-the-fold animations stay 120fps
+    // Master clock synchronized across BOTH Left LIVE Dashboard & Right Dual Videos + Charts + Track Map
+    // Self-pauses completely (0 rAF wakeups) on mobile Slide 0, off-screen slides 2..5, and active transitions!
+    let tickRaf = 0;
+    let lastPaintAt = 0;
+
+    function stopTickLoop() {
+      if (tickRaf) {
+        cancelAnimationFrame(tickRaf);
+        tickRaf = 0;
+      }
+    }
+
+    function ensureTickLoop() {
+      if (tickRaf || !shouldRunTick()) return;
+      lastTick = performance.now();
+      tickRaf = requestAnimationFrame(tick);
+    }
+
+    function syncRuntimeState() {
+      if (!perfState.isMobile || perfState.activeSlide === 1 || reduced.matches) {
+        ensureVideosLoaded();
+      }
+      if (!shouldRunTick()) {
+        stopTickLoop();
+      } else {
+        ensureTickLoop();
+      }
+      syncVideos(false);
+    }
+
+    // Automatically pause/resume videos & rAF loop across slides, mobile tabs, and transitions
     perfState.onVisibilityChange = visible => {
       if (!visible) {
+        stopTickLoop();
         for (const v of vidMap.values()) {
           if (v && !v.paused) v.pause();
         }
       } else {
         lastTick = performance.now();
+        syncRuntimeState();
+        if (!perfState.isMobile || perfState.activeSlide === 1) {
+          syncVideos(true);
+          paintAll();
+        }
+      }
+    };
+    perfState.onTransitionEnd = () => {
+      syncRuntimeState();
+      if (!perfState.isMobile || perfState.activeSlide === 1) {
         syncVideos(true);
         paintAll();
       }
     };
-    perfState.onTransitionEnd = () => {
-      syncVideos(false);
-      paintAll();
+    perfState.onStateChange = () => {
+      syncRuntimeState();
+      if (perfState.isMobile && perfState.activeSlide === 1 && !perfState.slideTransitioning && !perfState.glidingHero && !perfState.draggingDeck) {
+        paintAll();
+      }
     };
+    document.addEventListener('visibilitychange', syncRuntimeState);
 
-    // Master clock synchronized across BOTH Left LIVE Dashboard & Right Dual Videos + Charts + Track Map
-    let lastPaintAt = 0;
     function tick(now) {
-      requestAnimationFrame(tick);
+      tickRaf = 0;
       const dt = Math.min(0.1, Math.max(0, (now - lastTick) / 1000));
       lastTick = now;
-      if (document.hidden || !perfState.panelsVisible) return;
-      // Pause canvas/DOM redraws completely during full-page section scrolls
-      if (perfState.slideTransitioning) return;
+      if (!shouldRunTick()) return;
 
       const minInterval = perfState.glidingHero ? 50 : 30;
       if (playing && !scrubbing) {
-        if (now - lastPaintAt < minInterval) return;
-        lastPaintAt = now;
+        if (now - lastPaintAt >= minInterval) {
+          lastPaintAt = now;
 
-        let wrapped = false;
-        const refVid = vidMap.get(referenceLap().id);
-        if (refVid && canSeekVideo(refVid) && !refVid.paused && !refVid.seeking) {
-          if (refVid.ended || refVid.currentTime >= winDur - 0.04) {
-            elapsed = winStart;
-            wrapped = true;
+          let wrapped = false;
+          const refVid = vidMap.get(referenceLap().id);
+          if (shouldPlayVideos() && refVid && canSeekVideo(refVid) && !refVid.paused && !refVid.seeking) {
+            if (refVid.ended || refVid.currentTime >= winDur - 0.04) {
+              elapsed = winStart;
+              wrapped = true;
+            } else {
+              elapsed = Math.max(winStart, Math.min(winEnd, winStart + refVid.currentTime));
+            }
           } else {
-            elapsed = Math.max(winStart, Math.min(winEnd, winStart + refVid.currentTime));
+            elapsed += dt * rate;
+            if (elapsed >= winEnd) {
+              elapsed = winStart + (elapsed - winEnd);
+              wrapped = true;
+            }
           }
-        } else {
-          elapsed += dt * rate;
-          if (elapsed >= winEnd) {
-            elapsed = winStart + (elapsed - winEnd);
-            wrapped = true;
-          }
+          syncVideos(wrapped);
+          paintAll(now);
         }
-        syncVideos(wrapped);
-        paintAll(now);
       } else if (revSweepState?.active && now - lastPaintAt >= 30) {
         lastPaintAt = now;
         paintAll(now);
       }
+
+      if (shouldRunTick()) {
+        tickRaf = requestAnimationFrame(tick);
+      }
     }
 
     updateLapVisibility();
+    // Paint one crisp initial frame for Hero background silhouette before pausing idle mobile loop
+    paintAll(performance.now(), true);
     setPlaying(true);
-    requestAnimationFrame(tick);
+    syncRuntimeState();
   }
 
   function bootShowcases() {
@@ -1790,6 +2249,7 @@
     let startTimer = 0;
     function openModal() {
       clearTimeout(startTimer);
+      if (perfState.closeMobileNav) perfState.closeMobileNav();
       modal.hidden = false;
       modal.classList.remove('is-open', 'is-started', 'is-pending-release');
       perfState.modalOpen = true;

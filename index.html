@@ -76,6 +76,9 @@
       if (!reduced) {
         document.documentElement.classList.add('is-deck');
       }
+      if (window.innerHeight) {
+        document.documentElement.style.setProperty('--deck-vh', window.innerHeight + 'px');
+      }
       if (atTop && !reduced) {
         document.documentElement.classList.add('hero-boot');
         setTimeout(function () {
@@ -88,6 +91,7 @@
 </head>
 <body>
   <div class="site-bg-grid" aria-hidden="true"></div>
+  <div id="mobile-nav-backdrop" class="mobile-nav-backdrop" aria-hidden="true"></div>
 
   <header class="site-header">
     <div class="container nav-inner">
@@ -118,7 +122,9 @@
     </nav>
   </header>
 
-  <main>
+  <div id="deck-viewport" class="deck-viewport">
+    <div id="deck-track" class="deck-track">
+      <main>
     <!-- CINEMATIC FULL-SCREEN HERO + SCROLL-REVEAL DUAL LIVE & ANALYSIS STAGE -->
     <section id="inicio" class="hero-cinematic">
       <div class="hero-sticky">
@@ -1101,6 +1107,8 @@
         </div>
       </div>
     </footer>
+  </div>
+    </div>
   </div>
 
   <output id="cmp-hover" class="cmp-hover" aria-live="off" hidden></output>

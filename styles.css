@@ -5204,19 +5204,60 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
 }
 .reveal.is-visible { opacity: 1; transform: none; }
 
-/* Mobile drawer */
-.mobile-nav {
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px calc(20px + var(--safe-right)) calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));
-  border-top: 1px solid #2b212a;
-  background: #0b090ef5;
+/* Mobile drawer + dim backdrop */
+.mobile-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: #050408c2;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  touch-action: none;
+  transition: opacity .24s ease, visibility 0s linear .24s;
 }
-.mobile-nav.is-open { display: flex; }
+.mobile-nav-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .24s ease, visibility 0s linear 0s;
+}
+.mobile-nav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px calc(20px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(20px + var(--safe-left));
+  border-top: 1px solid #2b212a;
+  border-bottom: 1px solid #3a2330;
+  background: #0b090efa;
+  box-shadow: 0 24px 56px #000d;
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+  visibility: hidden;
+  pointer-events: none;
+  touch-action: none;
+  transition: opacity .22s ease, transform .26s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .26s;
+}
+.mobile-nav.is-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .22s ease, transform .26s cubic-bezier(.22, 1, .36, 1), visibility 0s linear 0s;
+}
+@media (min-width: 1081px) {
+  .mobile-nav,
+  .mobile-nav-backdrop {
+    display: none !important;
+  }
+}
 .mobile-nav a {
   text-decoration: none;
-  padding: 10px 8px;
+  padding: 11px 10px;
   font-family: var(--font-ui);
   font-size: 14px;
   letter-spacing: 1.4px;
@@ -5225,6 +5266,9 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   border-bottom: 1px solid #221b22;
   border-left: 2px solid transparent;
   transition: color .2s, border-color .2s, background .2s;
+}
+.mobile-nav a:last-child {
+  border-bottom: 0;
 }
 .mobile-nav a.is-active {
   color: #fff;
@@ -5235,6 +5279,14 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   border-left-color: #f5b84b;
   background: #f5b84b14;
 }
+.nav-menu-btn {
+  transition: border-color .2s ease, background .2s ease, color .2s ease;
+}
+.nav-menu-btn[aria-expanded="true"] {
+  border-color: var(--crimson-bright);
+  background: #2b121c;
+  color: #fff;
+}
 
 /* =========================================================
    RESPONSIVE FULL-VIEWPORT NATIVE MOBILE SLIDE DECK (<= 1080px)
@@ -5244,17 +5296,227 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   .nav-links { display: none; }
   .nav-menu-btn { display: inline-flex; }
 
+  /* Hard-lock viewport on mobile slide deck so iOS Safari never rubber-bands,
+     never triggers pull-to-refresh, and never shifts the URL bar mid-swipe! */
+  html.is-deck,
+  html.is-deck body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    scroll-behavior: auto;
+    padding-top: 0;
+  }
+  html.is-deck .deck-viewport {
+    position: fixed;
+    top: var(--header-total);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    touch-action: none;
+    overscroll-behavior: none;
+    contain: layout size style;
+  }
+  html.is-deck .deck-track {
+    position: relative;
+    width: 100%;
+    transform: translate3d(0, 0, 0);
+    transition: transform .48s cubic-bezier(.22, 1, .36, 1);
+    will-change: transform;
+  }
+  html.is-deck .deck-track.is-dragging,
+  html.is-deck .deck-track.is-instant {
+    transition: none !important;
+  }
+  html.is-deck .deck-track.is-springing {
+    transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  /* Exact viewport-fit slides (zero min-height overflow deadlock on compact phones) */
+  html.is-deck .hero-cinematic,
+  html.is-deck .deck-slide,
+  html.is-deck #experiencia.exp-section,
+  html.is-deck #como-funciona.how-section,
+  html.is-deck #descargar.dl-section,
+  html.is-deck #cierre.sup-section {
+    height: var(--slide-h, calc(var(--deck-vh, 100dvh) - var(--header-total)));
+    min-height: 0;
+  }
+
+  /* 60/120fps iOS GPU budget: eliminate heavy multi-layer backdrop-filter blurs
+     and per-frame SVG drop-shadows / box-shadow transitions on mobile */
+  .site-header {
+    background: #08080bf5;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .hero-veil {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background:
+      radial-gradient(ellipse 76% 66% at 50% 45%, #08080aec 0%, #08080ad4 56%, #08080aa4 100%);
+    transition: opacity .42s var(--ease-cinematic), visibility 0s linear 0s;
+  }
+  .hero-cinematic.is-panels .hero-veil {
+    transition: opacity .38s var(--ease-cinematic), visibility 0s linear .38s;
+  }
+  .exp-focus-veil,
+  .how-focus-veil,
+  .dl-focus-veil,
+  .sup-focus-veil {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: radial-gradient(ellipse 76% 66% at 50% 50%, #08080aa8 0%, #08080ae6 100%);
+  }
+  .dl-modal-backdrop {
+    background: #060509e6;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .cmp-hover { display: none !important; }
+  .demo-leds i,
+  .demo-leds.is-sweeping i,
+  .demo-leds.is-sweeping i.lit {
+    transition: opacity 45ms linear;
+  }
+  .demo-leds i.lit {
+    box-shadow: none;
+  }
+  .demo-g-dot,
+  .demo-steer-wrap svg,
+  .demo-tire[data-slipping="true"] svg,
+  .section-next-cue svg,
+  .carousel-arrow svg {
+    filter: none;
+  }
+  .hero-cinematic.is-panels .hero-scroll-cue svg,
+  .hero-cinematic:not(.is-panels) .panels-next-cue svg,
+  .hero-cinematic:not(.is-panels) .panels-next-cue path,
+  .hero-cinematic:not(.is-live-running) .mini-live-dot,
+  .hero-cinematic:not(.is-live-running) .mini-live-dot::after,
+  .hero-cinematic:not(.is-live-running) .live-dot,
+  .deck-slide:not(.is-active) .section-next-cue svg,
+  .deck-slide:not(.is-active) .section-next-cue path {
+    animation-play-state: paused;
+  }
+
+  /* Snappier mobile Hero <-> Panels transition timings */
+  .hero-atmosphere::before {
+    transition: opacity .5s var(--ease-cinematic), transform .5s var(--ease-cinematic);
+  }
+  .dual-stage {
+    transition: transform .5s var(--ease-cinematic), opacity .42s var(--ease-cinematic);
+  }
+  .hero-copy {
+    transition: transform .5s var(--ease-cinematic);
+  }
+  .hero-title {
+    transition: transform .5s var(--ease-cinematic);
+  }
+  .hero-game-badge {
+    transition: opacity .26s ease, transform .4s var(--ease-cinematic);
+  }
+  .hero-points {
+    transition: opacity .24s ease, transform .36s var(--ease-cinematic);
+  }
+
+  /* Snappier mobile choreography for slides 2..5 (settles crisply on arrival) */
+  html.is-deck #experiencia[data-exp-state="active"] .exp-head {
+    transition: opacity .28s ease .10s, transform .38s cubic-bezier(.16, 1, .3, 1) .10s;
+  }
+  html.is-deck #experiencia[data-exp-state="active"] .exp-card:nth-child(1),
+  html.is-deck #experiencia[data-exp-state="active"] .exp-card:nth-child(2),
+  html.is-deck #experiencia[data-exp-state="active"] .exp-card:nth-child(3),
+  html.is-deck #experiencia[data-exp-state="active"] .exp-card:nth-child(4) {
+    transition: opacity .3s ease .16s, transform .4s cubic-bezier(.16, 1, .3, 1) .16s;
+  }
+  html.is-deck #experiencia[data-exp-state="active"] .mobile-pager {
+    transition: opacity .28s ease .24s, transform .36s cubic-bezier(.16, 1, .3, 1) .24s;
+  }
+  html.is-deck #experiencia[data-exp-state="active"] .section-next-cue {
+    transition: opacity .28s ease .34s, transform .34s cubic-bezier(.16, 1, .3, 1) .34s;
+  }
+
+  html.is-deck #como-funciona[data-how-state="active"] .how-top {
+    transition: opacity .28s ease .10s, transform .38s cubic-bezier(.16, 1, .3, 1) .10s;
+  }
+  html.is-deck #como-funciona[data-how-state="active"] .how-card--1,
+  html.is-deck #como-funciona[data-how-state="active"] .how-card--2,
+  html.is-deck #como-funciona[data-how-state="active"] .how-card--3 {
+    transition: opacity .3s ease .16s, transform .4s cubic-bezier(.16, 1, .3, 1) .16s;
+  }
+  html.is-deck #como-funciona[data-how-state="active"] .mobile-pager {
+    transition: opacity .28s ease .24s, transform .36s cubic-bezier(.16, 1, .3, 1) .24s;
+  }
+  html.is-deck #como-funciona[data-how-state="active"] .section-next-cue {
+    transition: opacity .28s ease .34s, transform .34s cubic-bezier(.16, 1, .3, 1) .34s;
+  }
+
+  html.is-deck #descargar[data-dl-state="active"] .dl-bay {
+    transition: opacity .3s ease .08s, transform .42s cubic-bezier(.16, 1, .3, 1) .08s;
+  }
+  html.is-deck #descargar[data-dl-state="active"] .dl-laser {
+    transition: transform .42s cubic-bezier(.22, 1, .36, 1) .14s;
+  }
+  html.is-deck #descargar[data-dl-state="active"] .dl-showcase {
+    transition: opacity .3s ease .16s, transform .4s cubic-bezier(.16, 1, .3, 1) .16s;
+  }
+  html.is-deck #descargar[data-dl-state="active"] .dl-cta-bay {
+    transition: opacity .3s ease .22s, transform .4s cubic-bezier(.16, 1, .3, 1) .22s;
+  }
+  html.is-deck #descargar[data-dl-state="active"] .dl-trust-chip--1 {
+    transition: opacity .24s ease .26s, transform .32s cubic-bezier(.16, 1, .3, 1) .26s;
+  }
+  html.is-deck #descargar[data-dl-state="active"] .dl-trust-chip--2 {
+    transition: opacity .24s ease .32s, transform .32s cubic-bezier(.16, 1, .3, 1) .32s;
+  }
+  html.is-deck #descargar[data-dl-state="active"] .dl-trust-chip--3 {
+    transition: opacity .24s ease .38s, transform .32s cubic-bezier(.16, 1, .3, 1) .38s;
+  }
+  html.is-deck #descargar[data-dl-state="active"] .section-next-cue {
+    transition: opacity .28s ease .40s, transform .34s cubic-bezier(.16, 1, .3, 1) .40s;
+  }
+
+  html.is-deck #cierre[data-sup-state="active"] .sup-bay {
+    transition: opacity .3s ease .08s, transform .42s cubic-bezier(.16, 1, .3, 1) .08s;
+  }
+  html.is-deck #cierre[data-sup-state="active"] .sup-laser {
+    transition: transform .42s cubic-bezier(.22, 1, .36, 1) .14s;
+  }
+  html.is-deck #cierre[data-sup-state="active"] .sup-visual {
+    transition: opacity .3s ease .16s, transform .4s cubic-bezier(.16, 1, .3, 1) .16s;
+  }
+  html.is-deck #cierre[data-sup-state="active"] .sup-copy {
+    transition: opacity .3s ease .22s, transform .4s cubic-bezier(.16, 1, .3, 1) .22s;
+  }
+  html.is-deck #cierre[data-sup-state="active"] .sup-perk--1 {
+    transition: opacity .24s ease .26s, transform .32s cubic-bezier(.16, 1, .3, 1) .26s;
+  }
+  html.is-deck #cierre[data-sup-state="active"] .sup-perk--2 {
+    transition: opacity .24s ease .32s, transform .32s cubic-bezier(.16, 1, .3, 1) .32s;
+  }
+  html.is-deck #cierre[data-sup-state="active"] .sup-perk--3 {
+    transition: opacity .24s ease .38s, transform .32s cubic-bezier(.16, 1, .3, 1) .38s;
+  }
+  html.is-deck #cierre[data-sup-state="active"] .site-footer {
+    transition: opacity .34s ease .28s, transform .4s cubic-bezier(.16, 1, .3, 1) .28s;
+  }
+
   /* Full-screen Hero + Unblurring Interactive Mobile LIVE / ANÁLISIS Switcher */
   .hero-cinematic {
-    height: calc(100dvh - var(--header-total));
-    min-height: 520px;
+    height: var(--slide-h, calc(var(--deck-vh, 100dvh) - var(--header-total)));
+    min-height: 0;
   }
   .hero-overlay {
     --title-fs: clamp(27px, 6.8vw, 48px);
     top: clamp(8px, 1.5dvh, 14px);
   }
   .hero-copy {
-    transform: translate3d(0, clamp(50px, calc(26dvh - 115px), 115px), 0);
+    transform: translate3d(0, clamp(64px, calc(26dvh - 108px), 115px), 0);
   }
   /* Crucial: release pointer-events on docked title in Slide 1 so mobile LIVE/ANÁLISIS tabs are 100% clickable! */
   .hero-cinematic.is-panels .hero-copy {
@@ -5264,14 +5526,14 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
     z-index: 4;
   }
   .hero-game-badge {
-    bottom: calc(100% + 22px);
+    bottom: calc(100% + 20px);
     gap: 10px;
     padding: 8px 16px;
   }
   .hero-fh6-logo { height: 22px; }
   .hero-game-role { font-size: 9.5px; letter-spacing: 1.7px; }
   .hero-points {
-    top: calc(100% + 22px);
+    top: calc(100% + 20px);
     gap: 10px;
     width: min(560px, 100%);
   }
@@ -5285,11 +5547,11 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   .hero-point-icon svg { width: 13px; height: 13px; }
   .hero-ctas {
     gap: 14px 16px;
-    transform: translate3d(0, 178px, 0) scale(1);
-    transition: transform .72s var(--ease-cinematic), opacity .34s ease;
+    transform: translate3d(0, 174px, 0) scale(1);
+    transition: transform .5s var(--ease-cinematic), opacity .28s ease;
   }
   html.hero-boot .hero-cinematic .hero-ctas {
-    transform: translate3d(0, 192px, 0);
+    transform: translate3d(0, 188px, 0);
   }
   /* In mobile Panels view, hide Hero CTAs smoothly so 80% of phone screen belongs to LIVE / Análisis! */
   .hero-cinematic.is-panels .hero-ctas {
@@ -5429,6 +5691,7 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   .cmp-map-tools #cmp-map-fit { display: none; }
   .cmp-map-foot > span { display: none; }
   .mini-timeline-times span:nth-child(2) { display: none; }
+  #cmp-time { touch-action: pan-x; }
 
   /* Mobile Horizontal Snap Carousel for Experiencia (4 full-focus cards) & Cómo funciona (3 full-focus cards) */
   html.is-deck #experiencia.exp-section,
@@ -5459,7 +5722,9 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: none;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     gap: 12px;
@@ -5610,6 +5875,9 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   .dl-modal-card {
     max-height: 88dvh;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
     padding: 18px;
     gap: 13px;
   }
@@ -5632,8 +5900,8 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
     gap: 10px;
   }
   .sup-mug-wrap { width: 68px; height: 68px; }
-  .sup-mug-svg { width: 48px; height: 48px; }
-  .sup-pb-pill { font-size: 8.5px; padding: 1px 5px; }
+  .sup-mug-svg { width: 44px; height: 44px; transform: translateY(-4px); }
+  .sup-pb-pill { left: 50%; right: auto; bottom: 3px; transform: translateX(-50%); white-space: nowrap; font-size: 7.5px; padding: 1px 4px; }
   .sup-pit-meta strong { font-size: 19px; }
   .sup-perks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .sup-perk { padding: 6px 7px; flex-direction: column; align-items: flex-start; gap: 3px; }
@@ -5704,10 +5972,73 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   .cmp-workspace-row { grid-template-columns: 1fr; }
   .cmp-telemetry-col { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; }
   .cmp-map-panel { display: none; }
+  #cmp-time { touch-action: pan-x; }
+}
+
+/* Compact short mobile viewports (iPhone SE / Safari toolbars expanded) */
+@media (max-width: 1080px) and (max-height: 700px) {
+  .hero-overlay { --title-fs: clamp(24px, 6.2vw, 34px); }
+  .hero-copy { transform: translate3d(0, 56px, 0); }
+  .hero-game-badge { bottom: calc(100% + 12px); padding: 6px 12px; }
+  .hero-fh6-logo { height: 19px; }
+  .hero-points { top: calc(100% + 12px); gap: 7px; }
+  .hero-point { padding: 7px 8px; gap: 7px; font-size: 10.5px; line-height: 1.22; }
+  .hero-point-icon { width: 20px; height: 20px; }
+  .hero-point-icon svg { width: 11px; height: 11px; }
+  .hero-ctas { transform: translate3d(0, 148px, 0) scale(1); gap: 9px; }
+  html.hero-boot .hero-cinematic .hero-ctas { transform: translate3d(0, 160px, 0); }
+  .hero-ctas .btn-plate { padding: 8px 14px; }
+  .hero-ctas .btn-stack strong { font-size: 15.5px; }
+  .hero-ctas .btn-stack small { font-size: 8.5px; }
+  .hero-scroll-cue { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); font-size: 9px; gap: 2px; }
+
+  .dl-bay { gap: 10px; padding: 12px 14px; }
+  .dl-showcase { padding-bottom: 8px; gap: 7px; }
+  .dl-emblem-ring { width: 46px; height: 46px; }
+  .dl-emblem-ring img { width: 34px; height: 34px; }
+  .dl-app-title strong { font-size: 19px; }
+  .dl-mod-preview, .dl-mod-icons { height: 48px; }
+  .dl-title { font-size: 25px; }
+  .dl-lead { font-size: 12px; }
+  .dl-actions .btn-plate { padding: 9px 14px; font-size: 15px; }
+  .dl-actions .btn-stack strong { font-size: 15.5px; }
+
+  .sup-bay { gap: 9px; padding: 12px 14px; }
+  .sup-visual { padding-bottom: 8px; gap: 7px; }
+  .sup-mug-wrap { width: 54px; height: 54px; }
+  .sup-mug-svg { width: 34px; height: 34px; transform: translateY(-4px); }
+  .sup-pb-pill { font-size: 6.5px; padding: 1px 3px; bottom: 2px; }
+  .sup-pit-meta strong { font-size: 16px; }
+  .sup-title { font-size: 23px; }
+  .sup-lead { font-size: 12px; }
+  .sup-coffee-btn { padding: 9px 14px; }
+  .sup-coffee-btn .btn-stack strong { font-size: 15.5px; }
+  html.is-deck #cierre .site-footer { padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Prevent sticky :hover states on touch screens */
+@media (hover: none) and (pointer: coarse) {
+  .btn-plate:hover { transform: none; filter: none; }
+  .btn-plate:hover::before { transform: translateX(-115%); }
+  .exp-card:hover,
+  .how-card:hover { border-color: #3c2b36; box-shadow: 0 22px 60px #000a; }
+  .section-next-cue:hover { transform: translateX(-50%); filter: none; }
+  .wordmark:hover { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  html.is-deck,
+  html.is-deck body,
+  html.is-deck .deck-viewport,
+  html.is-deck .deck-track {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+    transform: none !important;
+    transition: none !important;
+    touch-action: auto !important;
+  }
   .hero-cinematic { height: auto !important; --p: 1 !important; }
   .hero-sticky { position: relative !important; top: 0 !important; height: auto !important; display: flex; flex-direction: column; gap: 28px; padding: 48px 0 40px; }
   .hero-overlay { order: 1 !important; position: relative !important; top: auto !important; transform: none !important; padding: 0 !important; pointer-events: auto !important; }
