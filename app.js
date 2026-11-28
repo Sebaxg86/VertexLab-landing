@@ -219,7 +219,7 @@
         const triggerStamp = () => {
           expEl.dataset.expState = 'active';
           expEl.classList.add('is-active');
-          expGlideTimer = setTimeout(() => expEl.classList.remove('is-gliding'), 1040);
+          expGlideTimer = setTimeout(() => expEl.classList.remove('is-gliding'), 1550);
         };
         if (enterDelayMs > 0) {
           expEnterTimer = setTimeout(triggerStamp, enterDelayMs);
@@ -313,7 +313,7 @@
       }
 
       applyPanelsClass(next > 0);
-      const expEnterDelay = next === 2 && Math.abs(next - prev) > 1 ? Math.max(0, Math.round(duration - 540)) : 0;
+      const expEnterDelay = next === 2 && Math.abs(next - prev) > 1 ? Math.max(0, Math.round(duration - 620)) : 0;
       syncExpFocus(next, prev, prev === 2 || next === 2, expEnterDelay);
       revealSlide(next);
 
