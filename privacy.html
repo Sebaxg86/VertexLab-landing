@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Política de Privacidad — VertexLab</title>
+  <meta name="description" content="Política de Privacidad de VertexLab y divulgación de uso de datos de Google API (Google Drive drive.file y autenticación).">
+  <meta name="theme-color" content="#08080a">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="shortcut icon" href="assets/favicon.ico">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="site-bg-grid" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="wordmark" href="/" aria-label="VertexLab inicio">VERTEX<span class="brand-accent">LAB</span></a>
+      <div class="nav-actions">
+        <a class="btn-plate btn-plate--dark btn-plate--sm" data-link="app" href="https://app.vertexlab.racing">
+          <span>Abrir Visor</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <div class="container">
+      <article class="legal-shell">
+        <a class="legal-back" href="/">← Volver a vertexlab.racing</a>
+        <span class="eyebrow">DOCUMENTACIÓN LEGAL · GOOGLE OAUTH</span>
+        <h1>POLÍTICA DE PRIVACIDAD</h1>
+        <p class="legal-updated">Última actualización: 27 de noviembre de 2026 · Aplica a vertexlab.racing, app.vertexlab.racing y VertexLab para Windows.</p>
+
+        <p>En <strong>VertexLab</strong> respetamos tu privacidad. Esta política describe qué datos recopilamos, cómo utilizamos los permisos de Google que tú autorizas de forma opcional, cómo protegemos tu información y cómo puedes revocar el acceso o eliminar tus datos en cualquier momento.</p>
+
+        <h2>1. Qué datos recopilamos</h2>
+        <ul>
+          <li><strong>Sin iniciar sesión:</strong> puedes usar VertexLab en Windows, probar el modo LIVE DEMO o abrir archivos locales <code>.vrtx</code> en el visor web sin crear una cuenta. Los archivos locales que abres en el visor se procesan directamente en tu navegador y no se suben a nuestros servidores.</li>
+          <li><strong>Cuenta de VertexLab (Google Sign-In vía Supabase Auth):</strong> cuando decides iniciar sesión con Google, solicitamos únicamente los permisos básicos de identidad (<code>openid</code>, <code>email</code> y <code>profile</code>) para identificar tu cuenta y asociar el nombre de usuario (<code>@username</code>) que tú elijas.</li>
+          <li><strong>Sincronización opcional con Google Drive (<code>drive.file</code>):</strong> solo cuando vinculas explícitamente tu cuenta de Google Drive, solicitamos el permiso restringido por archivo <code>https://www.googleapis.com/auth/drive.file</code>. Este permiso permite a VertexLab crear, leer, reproducir y eliminar <strong>únicamente</strong> las carpetas y archivos de sesión de VertexLab (metadatos, telemetría y video grabado) que tú eliges subir o abrir mediante la aplicación. VertexLab nunca accede al resto de los archivos de tu Google Drive.</li>
+          <li><strong>Índice de sesiones en la nube:</strong> para mostrar tu biblioteca en tus distintos dispositivos sin descargar tus videos completos, guardamos en Supabase los metadatos mínimos de cada sesión sincronizada (identificador de sesión, nombre, vehículo, fecha, duración, resumen de trazada e identificadores de los archivos creados en tu carpeta de Google Drive).</li>
+        </ul>
+
+        <h2>2. Cómo usamos y protegemos tus datos</h2>
+        <ul>
+          <li>Usamos tus datos exclusivamente para brindarte las funciones de cuenta, sincronización de biblioteca y reproducción de tus sesiones en tus propios dispositivos.</li>
+          <li>Tus grabaciones de video y telemetría se almacenan directamente en <strong>tu propio Google Drive</strong>, no en servidores de almacenamiento de terceros administrados por nosotros.</li>
+          <li>Para evitar que tengas que volver a autorizar Google Drive en cada dispositivo, el token de actualización (<em>refresh token</em>) de Drive se cifra en servidor con <strong>AES-256-GCM</strong> y se guarda en un esquema privado inaccesible públicamente; las solicitudes de acceso validan tu sesión autenticada en cada llamada.</li>
+          <li><strong>Nunca</strong> vendemos tus datos, no mostramos publicidad dirigida, no compartimos datos de usuarios de Google con corredores de datos ni utilizamos información proveniente de APIs de Google para entrenar modelos de inteligencia artificial o aprendizaje automático.</li>
+        </ul>
+
+        <div class="legal-callout">
+          <strong>Google API Services User Data Policy — Limited Use Disclosure</strong>
+          <p>El uso y la transferencia a cualquier otra aplicación por parte de VertexLab de la información recibida desde las APIs de Google se ajustarán estrictamente a la <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Política de Datos de Usuario de los Servicios de API de Google</a>, incluidos los requisitos de <strong>Uso Limitado (Limited Use)</strong>.</p>
+          <p><em>VertexLab's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements. VertexLab only accesses Google Drive files created or opened by the user through the <code>drive.file</code> scope to back up, stream, download, or delete the user's own telemetry and video sessions, and does not share Google user data with third parties or use it for advertising or AI/ML model training.</em></p>
+        </div>
+
+        <h2>3. Proveedores de infraestructura</h2>
+        <p>Para operar el servicio web y la autenticación empleamos únicamente los siguientes proveedores técnicos:</p>
+        <ul>
+          <li><strong>Supabase:</strong> autenticación de cuentas, almacenamiento del perfil (<code>@username</code>), índice de sesiones sincronizadas y gestión cifrada de tokens de Google Drive.</li>
+          <li><strong>Google Drive API:</strong> almacenamiento y reproducción por rangos de tus sesiones dentro de tu propia cuenta de Google Drive.</li>
+          <li><strong>Cloudflare Pages / GitHub Pages:</strong> entrega estática segura (HTTPS) del sitio oficial y del visor web.</li>
+        </ul>
+
+        <h2>4. Retención, revocación y eliminación de datos</h2>
+        <p>Tienes control total sobre tu información en todo momento:</p>
+        <ul>
+          <li><strong>Desconectar Google Drive:</strong> desde el menú de tu perfil en VertexLab puedes desconectar Google Drive en un clic. Esto elimina de inmediato el token cifrado almacenado en servidor; los archivos que ya guardaste en tu Drive permanecen bajo tu control.</li>
+          <li><strong>Revocar permisos desde Google:</strong> también puedes revocar el acceso de VertexLab en cualquier momento desde <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">myaccount.google.com/permissions</a>.</li>
+          <li><strong>Eliminar sesiones o tu cuenta:</strong> puedes eliminar copias locales o respaldos en Drive directamente desde la Biblioteca de VertexLab. Para solicitar la eliminación completa de tu cuenta y metadatos en Supabase, escríbenos a <a data-link="support" href="mailto:support@vertexlab.racing"><span data-text="support-email">support@vertexlab.racing</span></a> desde el correo asociado a tu cuenta.</li>
+        </ul>
+
+        <h2>5. Cambios y contacto</h2>
+        <p>Podemos actualizar esta política cuando incorporemos nuevas funciones o requisitos regulatorios; cualquier cambio se publicará en esta misma dirección con su fecha de actualización. Si tienes preguntas sobre privacidad o tus datos, contáctanos en <a data-link="support" href="mailto:support@vertexlab.racing"><span data-text="support-email">support@vertexlab.racing</span></a>.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© <span data-text="year">2026</span> VertexLab · vertexlab.racing</span>
+        <span><a href="/">Inicio</a> · <a href="privacy.html">Privacidad</a> · <a href="terms.html">Términos</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

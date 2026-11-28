@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>VertexLab — Telemetría LIVE y análisis sincronizado para Forza</title>
+  <meta name="description" content="Telemetría real en segundo monitor, grabación sincronizada con OBS, respaldo privado en tu Google Drive y análisis móvil para Forza Horizon.">
+  <meta name="theme-color" content="#08080a">
+  <meta property="og:title" content="VertexLab — Telemetría y análisis para Forza">
+  <meta property="og:description" content="Conduce con telemetría LIVE en tiempo real y analiza cada vuelta con video sincronizado desde tu PC o iPhone.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://vertexlab.racing/">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="shortcut icon" href="assets/favicon.ico">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="site-bg-grid" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="wordmark" href="/" aria-label="VertexLab inicio">VERTEX<span class="brand-accent">LAB</span></a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#experiencia">Experiencia</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#descargar">Descargar</a>
+        <a href="#apoyar">Apoyar</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn-plate btn-plate--dark btn-plate--sm" data-link="app" href="https://app.vertexlab.racing">
+          <span>Abrir Visor</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </a>
+        <button id="nav-menu-btn" class="nav-menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-nav">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Navegación móvil">
+      <a href="#experiencia">Experiencia</a>
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#descargar">Descargar para Windows</a>
+      <a href="#apoyar">Apoyar el proyecto</a>
+      <a href="privacy.html">Política de Privacidad</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="inicio" class="hero">
+      <div class="hero-atmosphere" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><i class="live-dot" aria-hidden="true"></i> TELEMETRÍA PARA FORZA HORIZON</span>
+          <h1 class="hero-title">
+            CONDUCE EN VIVO.
+            <span class="line-accent">ANALIZA CADA VUELTA.</span>
+          </h1>
+          <p class="hero-subtitle">
+            Tablero LIVE de segundo monitor, captura automática con OBS sincronizada por tramos y tu biblioteca privada en tu propio Google Drive para estudiar cada frenada en escritorio o iPhone.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn-plate" data-link="app" href="https://app.vertexlab.racing">
+              <span class="btn-stack">
+                <small>SIN INSTALAR · INCLUYE LIVE DEMO</small>
+                <strong>ABRIR VISOR WEB <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></strong>
+              </span>
+            </a>
+            <a class="btn-plate btn-plate--dark" href="#descargar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
+              <span class="btn-stack">
+                <small>WINDOWS 10 / 11 · GRATIS</small>
+                <strong>DESCARGAR APP</strong>
+              </span>
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span><i aria-hidden="true"></i>UDP Data Out en tiempo real</span>
+            <span><i aria-hidden="true"></i>Streaming directo desde tu Google Drive</span>
+            <span><i aria-hidden="true"></i>Instalable como PWA en iOS y Android</span>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE TELEMETRY PREVIEW (REAL GR86 TELEMETRY + NATIVE VIDEO SLOT) -->
+        <div class="stage-shell" aria-label="Vista previa interactiva de VertexLab con telemetría real">
+          <div class="stage-top">
+            <div class="stage-car">
+              <i class="live-dot" aria-hidden="true"></i>
+              <strong>2022 Toyota GR86 · Telemetría real</strong>
+              <span class="stage-pi"><b>A</b><span>800</span></span>
+            </div>
+            <div class="stage-tabs" role="tablist" aria-label="Modos de vista previa">
+              <button class="stage-tab" type="button" role="tab" data-tab="live" aria-selected="true">LIVE</button>
+              <button class="stage-tab" type="button" role="tab" data-tab="analysis" aria-selected="false">Análisis</button>
+              <button class="stage-tab" type="button" role="tab" data-tab="mobile" aria-selected="false">Móvil</button>
+            </div>
+          </div>
+
+          <div class="stage-body">
+            <!-- TAB 1: LIVE -->
+            <div id="panel-live" class="stage-panel" role="tabpanel">
+              <div class="demo-live-grid">
+                <article class="demo-card demo-motor">
+                  <h3>MOTOR · TELEMETRÍA EN VIVO</h3>
+                  <div id="demo-leds" class="demo-leds" aria-hidden="true"></div>
+                  <div class="demo-motor-main">
+                    <div class="demo-gear-wrap">
+                      <output id="demo-gear" class="demo-gear">4</output>
+                      <small>MARCHA</small>
+                    </div>
+                    <span class="demo-motor-divider" aria-hidden="true"></span>
+                    <div class="demo-rpm-speed">
+                      <output id="demo-rpm" class="demo-rpm">6,931</output>
+                      <span class="demo-rpm-unit">RPM</span>
+                      <div class="demo-speed-line">
+                        <output id="demo-speed" class="demo-speed">160</output>
+                        <small>km/h</small>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="demo-rpm-bar"><i id="demo-rpm-fill"></i></div>
+                </article>
+
+                <article class="demo-card">
+                  <h3>FUERZAS G</h3>
+                  <div class="demo-g-wrap">
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                      <circle cx="50" cy="50" r="40" class="demo-g-ring"/>
+                      <circle cx="50" cy="50" r="20" class="demo-g-ring"/>
+                      <path d="M10 50h80M50 10v80" class="demo-g-axis"/>
+                      <circle id="demo-g-dot" cx="50" cy="50" r="4.5" class="demo-g-dot"/>
+                    </svg>
+                    <output id="demo-g-total" class="demo-g-total">0.00 G</output>
+                  </div>
+                  <div class="demo-g-cards">
+                    <span>Lateral <b id="demo-g-lat">0.00 G</b></span>
+                    <span>Long. <b id="demo-g-lon">0.00 G</b></span>
+                  </div>
+                </article>
+
+                <article class="demo-card">
+                  <h3>DIRECCIÓN</h3>
+                  <div class="demo-steer-wrap">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                      <circle cx="60" cy="60" r="52" fill="none" stroke="#362b36" stroke-width="1.5"/>
+                      <g id="demo-steer-wheel">
+                        <circle cx="60" cy="60" r="42" fill="none" stroke="#b9c0cc" stroke-width="7"/>
+                        <path d="M22 60h76M60 60v38" stroke="#858c99" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M54 18h12" stroke="#ff4657" stroke-width="6" stroke-linecap="round"/>
+                        <circle cx="60" cy="60" r="7" fill="#23222b" stroke="#ff4657" stroke-width="2"/>
+                      </g>
+                    </svg>
+                    <output id="demo-steer-val" class="demo-steer-val">0%</output>
+                  </div>
+                  <div class="demo-pedals">
+                    <div class="demo-pedal demo-pedal--throttle">
+                      <span>ACEL</span>
+                      <div class="demo-pedal-track"><i id="demo-throttle-bar"></i></div>
+                      <output id="demo-throttle-val">0%</output>
+                    </div>
+                    <div class="demo-pedal demo-pedal--brake">
+                      <span>FRENO</span>
+                      <div class="demo-pedal-track"><i id="demo-brake-bar"></i></div>
+                      <output id="demo-brake-val">0%</output>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="demo-card demo-tires-card">
+                  <h3>NEUMÁTICOS · °C / SLIP</h3>
+                  <div class="demo-tires">
+                    <div id="demo-tire-0" class="demo-tire">
+                      <svg viewBox="0 0 24 44" aria-hidden="true"><rect x="2" y="2" width="20" height="40" rx="6" fill="#09090c" stroke="currentColor" stroke-width="2"/><path d="M9 5v34M15 5v34" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>
+                      <span class="t-pos">DI</span><output class="t-temp">—</output><div class="t-bar"><i></i></div>
+                    </div>
+                    <div id="demo-tire-1" class="demo-tire">
+                      <svg viewBox="0 0 24 44" aria-hidden="true"><rect x="2" y="2" width="20" height="40" rx="6" fill="#09090c" stroke="currentColor" stroke-width="2"/><path d="M9 5v34M15 5v34" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>
+                      <span class="t-pos">DD</span><output class="t-temp">—</output><div class="t-bar"><i></i></div>
+                    </div>
+                    <div id="demo-tire-2" class="demo-tire">
+                      <svg viewBox="0 0 24 44" aria-hidden="true"><rect x="2" y="2" width="20" height="40" rx="6" fill="#09090c" stroke="currentColor" stroke-width="2"/><path d="M9 5v34M15 5v34" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>
+                      <span class="t-pos">TI</span><output class="t-temp">—</output><div class="t-bar"><i></i></div>
+                    </div>
+                    <div id="demo-tire-3" class="demo-tire">
+                      <svg viewBox="0 0 24 44" aria-hidden="true"><rect x="2" y="2" width="20" height="40" rx="6" fill="#09090c" stroke="currentColor" stroke-width="2"/><path d="M9 5v34M15 5v34" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>
+                      <span class="t-pos">TD</span><output class="t-temp">—</output><div class="t-bar"><i></i></div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <!-- TAB 2: ANALYSIS + NATIVE VIDEO SLOT -->
+            <div id="panel-analysis" class="stage-panel" role="tabpanel" hidden>
+              <div class="demo-analysis-grid">
+                <div class="demo-video-box">
+                  <div id="demo-video-stage" class="demo-video-stage">
+                    <div class="demo-video-overlay">
+                      <span class="demo-video-chip">OBS SYNC · HTTP 206 STREAM</span>
+                      <strong>VIDEO + TELEMETRÍA AL MILISEGUNDO</strong>
+                      <p>Compara hasta dos vueltas con video simultáneo y trazada sincronizada directo desde tu Google Drive.</p>
+                    </div>
+                  </div>
+                  <div class="demo-scrub-bar">
+                    <div class="demo-scrub-times">
+                      <output id="demo-clock">0.00 s</output>
+                      <span id="demo-duration">35.99 s</span>
+                    </div>
+                    <div class="demo-scrub-track"><i id="demo-scrub-fill"></i></div>
+                  </div>
+                </div>
+                <div class="demo-charts-col">
+                  <div class="demo-chart-card">
+                    <div class="demo-chart-head">
+                      <span>VELOCIDAD</span>
+                      <output id="demo-chart-speed-val">— km/h</output>
+                    </div>
+                    <canvas id="demo-chart-speed" aria-label="Curva real de velocidad"></canvas>
+                  </div>
+                  <div class="demo-chart-card">
+                    <div class="demo-chart-head">
+                      <span>ACELERADOR Y FRENO</span>
+                      <output id="demo-chart-pedal-val">—</output>
+                    </div>
+                    <canvas id="demo-chart-pedals" aria-label="Curvas reales de acelerador y freno"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: MOBILE PWA -->
+            <div id="panel-mobile" class="stage-panel" role="tabpanel" hidden>
+              <div class="demo-mobile-stage">
+                <div class="iphone-frame" aria-hidden="true">
+                  <div class="iphone-island"></div>
+                  <div class="iphone-header">
+                    <span class="iphone-home-btn"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5"/></svg></span>
+                    <span class="iphone-title">ANÁLISIS <i class="live-dot"></i></span>
+                    <span style="width:24px"></span>
+                  </div>
+                  <div class="iphone-video">
+                    <span>2022 GR86</span>
+                    <output id="iphone-clock">0.00 s</output>
+                  </div>
+                  <div class="iphone-card">
+                    <div class="iphone-motor-row">
+                      <output id="iphone-gear" class="iphone-gear">4</output>
+                      <div class="iphone-speed">
+                        <strong id="iphone-speed">160 km/h</strong>
+                        <small id="iphone-rpm">6,931 RPM</small>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="iphone-two-col">
+                    <div class="iphone-mini"><span>FUERZAS G</span><b id="iphone-g">0.00 G</b></div>
+                    <div class="iphone-mini"><span>DIRECCIÓN</span><b id="iphone-steer">0%</b></div>
+                  </div>
+                  <div class="iphone-home-bar"></div>
+                </div>
+                <div class="demo-mobile-copy">
+                  <span class="eyebrow">EXPERIENCIA MÓVIL · PWA</span>
+                  <h4>TUS CARRERAS EN TU BOLSILLO</h4>
+                  <p>Instala VertexLab directo en la pantalla de inicio de tu iPhone o Android y revisa cada vuelta con el video siempre fijo arriba.</p>
+                  <ul class="demo-mobile-list">
+                    <li>Video sincronizado en streaming desde tu Drive sin llenar la memoria.</li>
+                    <li>Enfoque táctil de 3 niveles para navegar gráficas sin bloquear el scroll.</li>
+                    <li>Barra de reproducción fluida diseñada para el pulgar.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-foot">
+            <span>DATOS REALES CAPTURADOS EN FORZA HORIZON</span>
+            <a data-link="app" href="https://app.vertexlab.racing">Probar el tablero completo →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCIA (ATMOSPHERIC CARDS) -->
+    <section id="experiencia" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">DISEÑADO PARA PILOTOS</span>
+          <h2 class="section-title">TODO EL ANÁLISIS, SIN DISTRACCIONES</h2>
+          <p class="section-lead">Desde el instante en que pisas el acelerador hasta que comparas tus dos mejores vueltas milisegundo a milisegundo.</p>
+        </div>
+
+        <div class="atmosphere-grid">
+          <article class="atmo-card atmo-card--track reveal">
+            <span class="atmo-num" aria-hidden="true">01</span>
+            <span class="eyebrow"><i class="live-dot" aria-hidden="true"></i> SEGUNDO MONITOR</span>
+            <h3>TABLERO LIVE EN TIEMPO REAL</h3>
+            <p>Recibe la señal UDP Data Out de Forza con barra de 16 LEDs de cambio, marcha enmarcada, fuerzas G, ángulo de dirección y estado térmico y de slip en los cuatro neumáticos.</p>
+            <div class="feature-pills">
+              <span>60 Hz reales</span>
+              <span>LEDs de corte</span>
+              <span>Temperatura y slip</span>
+              <span>Detección automática de carrera</span>
+            </div>
+          </article>
+
+          <article class="atmo-card atmo-card--garage reveal">
+            <span class="atmo-num" aria-hidden="true">02</span>
+            <span class="eyebrow">ANÁLISIS + OBS</span>
+            <h3>VIDEO SINCRONIZADO POR TRAMOS</h3>
+            <p>VertexConnect coordina OBS automáticamente al iniciar, pausar y terminar cada carrera. Compara vueltas lado a lado con doble video en escritorio, trazada interactiva y 7 gráficas con zoom.</p>
+            <div class="feature-pills">
+              <span>OBS WebSocket</span>
+              <span>Doble video simultáneo</span>
+              <span>Comparador de vueltas</span>
+              <span>Exportación .vrtx</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="subfeature-grid">
+          <article class="subfeature-card reveal">
+            <div class="subfeature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M6 18a4 4 0 0 1-.3-8A6.5 6.5 0 0 1 18 8a5 5 0 0 1 0 10Z"/><path d="M12 11v6m-2.5-3.5L12 11l2.5 2.5"/></svg>
+            </div>
+            <h3>TU PROPIA NUBE EN GOOGLE DRIVE</h3>
+            <p>Tus sesiones y videos pesados se guardan directamente en una carpeta de tu Google Drive usando el permiso privado <code>drive.file</code>. El visor reproduce videos de varios gigabytes por streaming HTTP 206 sin obligarte a descargarlos.</p>
+          </article>
+
+          <article class="subfeature-card reveal">
+            <div class="subfeature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></svg>
+            </div>
+            <h3>VISOR WEB Y APP MÓVIL (PWA)</h3>
+            <p>Abre <strong>app.vertexlab.racing</strong> desde Chrome o Safari e instálala como app a pantalla completa. Pensada para analizar desde el sillón o comparar trazadas con amigos sin depender de tu PC.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CÓMO FUNCIONA -->
+    <section id="como-funciona" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">FLUJO EN 3 PASOS</span>
+          <h2 class="section-title">DE LA PISTA A TU TELÉFONO EN AUTOMÁTICO</h2>
+          <p class="section-lead">Sin hojas de cálculo ni archivos sueltos: VertexConnect se encarga de capturar y empaquetar cada sesión mientras tú solo conduces.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card reveal">
+            <span class="step-badge">01</span>
+            <h3>INSTALA EN WINDOWS</h3>
+            <p>Descarga VertexLab + VertexConnect. El asistente guiado te ayuda a activar Data Out en Forza y conectar OBS WebSocket en un par de minutos.</p>
+          </article>
+          <article class="step-card reveal">
+            <span class="step-badge">02</span>
+            <h3>CONDUCE EN FORZA</h3>
+            <p>Usa tu segundo monitor en modo LIVE. Al detectar el inicio y final de cada carrera (o en grabación manual), se guarda telemetría y video alineados.</p>
+          </article>
+          <article class="step-card reveal">
+            <span class="step-badge">03</span>
+            <h3>ANALIZA DONDE QUIERAS</h3>
+            <p>Sincroniza tus mejores sesiones con tu Google Drive y ábrelas desde <strong>app.vertexlab.racing</strong> en tu laptop, iPhone o Android.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- DESCARGA -->
+    <section id="descargar" class="section">
+      <div class="container">
+        <div class="download-panel reveal">
+          <div class="download-copy">
+            <span class="eyebrow">APLICACIÓN DE ESCRITORIO · WINDOWS</span>
+            <h2>DESCARGA VERTEX<span class="brand-accent">LAB</span> + CONNECT</h2>
+            <p>Incluye la estación completa de captura en Windows con servidor local, asistente de configuración de Forza y OBS, biblioteca local y sincronización con Google Drive.</p>
+            <ul class="download-specs">
+              <li>Windows 10 / 11 (64-bit)</li>
+              <li>Compatible con Forza Horizon (UDP)</li>
+              <li>Grabación opcional con OBS Studio</li>
+              <li>100% gratis · Sin anuncios</li>
+            </ul>
+          </div>
+          <div class="download-actions">
+            <a class="btn-plate" data-link="download" href="https://github.com/Sebaxg86/VertexLab/releases/latest" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
+              <span class="btn-stack">
+                <small>INSTALADOR OFICIAL · <span data-text="desktop-version">v0.2.13</span></small>
+                <strong>DESCARGAR PARA WINDOWS</strong>
+              </span>
+            </a>
+            <a class="btn-plate btn-plate--dark" data-link="app" href="https://app.vertexlab.racing">
+              <span>PROBAR LIVE DEMO EN EL NAVEGADOR</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+            </a>
+            <div class="download-version">
+              ¿Buscas versiones anteriores o notas de cambio? <a data-link="releases" href="https://github.com/Sebaxg86/VertexLab/releases" target="_blank" rel="noopener noreferrer">Ver Releases en GitHub</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUY ME A COFFEE -->
+    <section id="apoyar" class="section">
+      <div class="container">
+        <div class="support-panel reveal">
+          <div class="support-copy">
+            <span class="eyebrow">PROYECTO INDEPENDIENTE</span>
+            <h2>¿TE AYUDÓ A BAJAR TUS TIEMPOS?</h2>
+            <p>VertexLab nace de la pasión por el sim-racing y se mantiene gratuito para la comunidad. Si disfrutas analizar tus vueltas con la app, puedes invitar un café para apoyar el dominio, mejoras y nuevas funciones.</p>
+            <p id="coffee-pending-note" class="support-note" hidden></p>
+          </div>
+          <a class="btn-plate btn-plate--coffee" data-link="coffee" href="#apoyar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3M10 2v3M14 2v3"/></svg>
+            <span>BUY ME A COFFEE</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a class="wordmark" href="/">VERTEX<span class="brand-accent">LAB</span></a>
+          <p>Telemetría LIVE, captura OBS sincronizada y visor portátil para analizar tus sesiones de conducción desde cualquier pantalla.</p>
+        </div>
+        <div class="footer-cols">
+          <div class="footer-col">
+            <h4>Producto</h4>
+            <ul>
+              <li><a data-link="app" href="https://app.vertexlab.racing">Visor Web (app.vertexlab.racing)</a></li>
+              <li><a href="#descargar">Descargar para Windows</a></li>
+              <li><a data-link="github" href="https://github.com/Sebaxg86/VertexLab" target="_blank" rel="noopener noreferrer">Código en GitHub</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Legal y soporte</h4>
+            <ul>
+              <li><a href="privacy.html">Política de Privacidad</a></li>
+              <li><a href="terms.html">Términos de Servicio</a></li>
+              <li><a data-link="support" href="mailto:support@vertexlab.racing"><span data-text="support-email">support@vertexlab.racing</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-text="year">2026</span> VertexLab · vertexlab.racing</span>
+        <span>Proyecto independiente sin afiliación con Microsoft, Xbox Game Studios ni Playground Games.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
