@@ -339,26 +339,40 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: clamp(180px, calc(114px + 10vh), 236px) 0 clamp(14px, 2.5vh, 30px);
+  padding: clamp(196px, calc(122px + 10.6vh), 244px) 0 clamp(14px, 2.5vh, 28px);
   pointer-events: none;
 }
 .hero-cinematic.is-revealed .dual-stage-layer {
   pointer-events: auto;
 }
 .dual-stage-wrap {
-  width: min(1420px, calc(100% - 32px));
+  width: min(1460px, calc(100% - 32px));
 }
 .dual-stage {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: clamp(28px, 3vw, 44px);
   align-items: stretch;
-  height: clamp(446px, 61vh, 630px);
+  height: clamp(424px, 58vh, 610px);
   filter: blur(calc((1 - var(--p)) * 13px)) brightness(calc(.74 + var(--p) * .26)) saturate(calc(1.22 - var(--p) * .22));
   opacity: calc(.84 + var(--p) * .16);
   transform: translateY(calc((1 - var(--p)) * -10vh)) scale(calc(1.07 - var(--p) * .07));
   transform-origin: center center;
   will-change: transform, filter, opacity;
+}
+.dual-stage::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  bottom: 6%;
+  width: 1px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, #5e2c3a 18%, #ff455d80 50%, #5e2c3a 82%, transparent 100%);
+  box-shadow: 0 0 12px #ff394524;
+  opacity: var(--p);
 }
 /* Drop GPU filter & will-change once settled at p=1 so hardware videos + canvases never flash borders */
 .hero-cinematic.is-settled .dual-stage {
@@ -366,6 +380,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   opacity: 1;
   transform: none;
   will-change: auto;
+}
+.hero-cinematic.is-settled .dual-stage::after {
+  opacity: 1;
 }
 
 /* Layer 2: Protective radial vignette behind Hero headline at p=0 (lets blurred live telemetry glow through edges) */
@@ -385,7 +402,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   position: absolute;
   left: 0;
   right: 0;
-  top: calc((1 - var(--p)) * 47% + var(--p) * clamp(12px, calc(10vh - 54px), 56px));
+  top: calc((1 - var(--p)) * 47% + var(--p) * clamp(10px, calc(7vh - 38px), 34px));
   z-index: 3;
   display: flex;
   justify-content: center;
@@ -554,8 +571,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-top: calc(22px - var(--p) * 12px);
+  gap: 16px 28px;
+  margin-top: calc(30px - var(--p) * 8px);
   transform: scale(calc(1 - var(--p) * .16));
   transform-origin: center top;
 }
@@ -2313,12 +2330,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   }
   .dual-stage {
     grid-template-columns: 1fr;
+    gap: 18px;
     height: auto;
     min-height: 0;
     filter: blur(calc((1 - var(--mp, 1)) * 10px));
     opacity: calc(.65 + var(--mp, 1) * .35);
     transform: translateY(calc((1 - var(--mp, 1)) * 18px));
   }
+  .dual-stage::after { display: none; }
   .cmp-video-split { height: clamp(160px, 34vw, 240px); }
   .cmp-workspace-row { min-height: 240px; }
   .download-panel { grid-template-columns: 1fr; }
