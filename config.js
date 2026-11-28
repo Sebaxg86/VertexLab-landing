@@ -7,12 +7,12 @@ window.VERTEX_SITE = {
   githubRepo: 'Sebaxg86/VertexLab',
   // Opcional: URL directa al .exe (si se deja vacío, la landing busca automáticamente el último .exe en GitHub Releases)
   installerUrl: '',
-  installerFilename: 'VertexLab-Setup-0.2.17.exe',
+  installerFilename: 'VertexLab-Setup-0.2.18.exe',
   releasesUrl: 'https://github.com/Sebaxg86/VertexLab/releases',
   githubUrl: 'https://github.com/Sebaxg86/VertexLab',
   buyMeACoffeeUrl: 'https://buymeacoffee.com/sebaschairez',
   // Correo creado con Cloudflare Email Routing
   supportEmail: 'support@vertexlab.racing',
   // Versión mostrada en la sección de descarga de Windows (se actualiza sola si existe un Release con .exe)
-  desktopVersion: '0.2.17'
+  desktopVersion: '0.2.18'
 };
