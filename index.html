@@ -770,35 +770,95 @@
       </button>
     </section>
 
-    <!-- DESCARGA -->
-    <section id="descargar" class="section deck-slide">
-      <div class="container">
-        <div class="download-panel reveal">
-          <div class="download-copy">
-            <span class="eyebrow">APLICACIÓN DE ESCRITORIO · WINDOWS</span>
-            <h2>DESCARGA VERTEX<span class="brand-accent">LAB</span> + CONNECT</h2>
-            <p>Incluye la estación completa de captura en Windows con servidor local, asistente de configuración de Forza y OBS, biblioteca local y sincronización con Google Drive.</p>
-            <ul class="download-specs">
-              <li>Windows 10 / 11 (64-bit)</li>
-              <li>Diseñado para Forza Horizon 6 (UDP)</li>
-              <li>Grabación opcional con OBS Studio</li>
-              <li>100% gratis · Sin anuncios</li>
-            </ul>
+    <!-- DESCARGA (PIT-LANE LAUNCH BAY + DIRECT INSTALLER + MOTORSPORT MODAL) -->
+    <section id="descargar" class="section deck-slide dl-section" data-dl-pos="below" data-dl-state="waiting">
+      <div class="dl-focus-veil" aria-hidden="true"></div>
+      <div class="container dl-stage">
+        <div class="dl-bay">
+          <span class="dl-laser" aria-hidden="true"></span>
+
+          <!-- LEFT: VISUAL WINDOWS SUITE SHOWCASE -->
+          <div class="dl-showcase" aria-hidden="true">
+            <div class="dl-app-hero">
+              <div class="dl-emblem-ring">
+                <span class="dl-ring-arc"></span>
+                <img src="assets/icon-192.png" alt="" width="64" height="64">
+              </div>
+              <div class="dl-app-title">
+                <span class="dl-win-tag">WINDOWS 10 / 11 · 64-BIT</span>
+                <strong>VERTEX<span class="brand-accent">LAB</span> SUITE</strong>
+                <div class="dl-app-meta">
+                  <span class="dl-ver-pill" data-text="desktop-version">v0.2.13</span>
+                  <span class="dl-size-pill" data-text="installer-size">Instalador oficial .exe</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- TWO REAL INCLUDED MODULES -->
+            <div class="dl-modules">
+              <div class="dl-mod dl-mod--lab">
+                <div class="dl-mod-preview">
+                  <img src="assets/exp-cockpit.webp" alt="" loading="lazy" width="540" height="352">
+                  <span class="dl-mod-badge"><i class="live-dot"></i> LIVE + VISOR</span>
+                </div>
+                <div class="dl-mod-info">
+                  <strong>VertexLab</strong>
+                  <small>Tablero en vivo y análisis</small>
+                </div>
+              </div>
+
+              <div class="dl-mod dl-mod--connect">
+                <div class="dl-mod-icons">
+                  <svg class="dl-mod-forza" viewBox="0 0 28 24"><path d="M2 5h24l-3 4H8L5 13H1Zm8 6h12l-3 4h-6l-5 7H3Z" fill="currentColor"/></svg>
+                  <span class="dl-mod-plus">+</span>
+                  <svg class="dl-mod-obs" viewBox="0 0 28 28">
+                    <circle cx="14" cy="14" r="11.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    <g fill="currentColor">
+                      <path id="dl-obs-blade" d="M14 4a8 8 0 0 1 7 12c1-5-2-7-5-6-3 1-5-1-2-6Z"/>
+                      <use href="#dl-obs-blade" transform="rotate(120 14 14)"/>
+                      <use href="#dl-obs-blade" transform="rotate(240 14 14)"/>
+                    </g>
+                  </svg>
+                </div>
+                <div class="dl-mod-info">
+                  <strong>VertexConnect</strong>
+                  <small>Captura automática</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 CRISP VISUAL TRUST CHIPS -->
+            <div class="dl-trust">
+              <span class="dl-trust-chip dl-trust-chip--1"><i>✓</i> 100% gratis · Sin anuncios</span>
+              <span class="dl-trust-chip dl-trust-chip--2"><i>✓</i> Instalación en 1 clic</span>
+              <span class="dl-trust-chip dl-trust-chip--3"><i>✓</i> Listo para Forza Horizon 6</span>
+            </div>
           </div>
-          <div class="download-actions">
-            <a class="btn-plate" data-link="download" href="https://github.com/Sebaxg86/VertexLab/releases/latest" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
-              <span class="btn-stack">
-                <small>INSTALADOR OFICIAL · <span data-text="desktop-version">v0.2.13</span></small>
-                <strong>DESCARGAR PARA WINDOWS</strong>
-              </span>
-            </a>
-            <a class="btn-plate btn-plate--dark" data-link="app" href="https://app.vertexlab.racing">
-              <span>PROBAR LIVE DEMO EN EL NAVEGADOR</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-            </a>
-            <div class="download-version">
-              ¿Buscas versiones anteriores o notas de cambio? <a data-link="releases" href="https://github.com/Sebaxg86/VertexLab/releases" target="_blank" rel="noopener noreferrer">Ver Releases en GitHub</a>
+
+          <!-- RIGHT: LAUNCH CTA BAY -->
+          <div class="dl-cta-bay">
+            <span class="eyebrow">LISTO PARA SALIR A PISTA</span>
+            <h2 class="dl-title">DESCARGA <span class="brand-accent">VERTEXLAB</span></h2>
+            <p class="dl-lead">Un solo instalador oficial para Windows. Sin cuentas obligatorias ni pasos raros.</p>
+
+            <div class="dl-actions">
+              <button id="btn-direct-download" class="btn-plate dl-primary-btn" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
+                <span class="btn-stack">
+                  <small>DESCARGA DIRECTA · <span data-text="desktop-version">v0.2.13</span></small>
+                  <strong>DESCARGAR PARA WINDOWS</strong>
+                </span>
+              </button>
+
+              <a class="btn-plate btn-plate--dark" data-link="app" href="https://app.vertexlab.racing">
+                <span>PROBAR VISOR EN EL NAVEGADOR</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </a>
+            </div>
+
+            <div class="dl-footnote">
+              <span>Windows 10 / 11 · Descarga directa del instalador</span>
+              <a data-link="releases" href="https://github.com/Sebaxg86/VertexLab/releases" target="_blank" rel="noopener noreferrer">Notas de versión</a>
             </div>
           </div>
         </div>
@@ -866,6 +926,80 @@
   </div>
 
   <output id="cmp-hover" class="cmp-hover" aria-live="off" hidden></output>
+
+  <!-- MOTORSPORT DIRECT-DOWNLOAD THANK-YOU MODAL -->
+  <div id="download-modal" class="dl-modal" role="dialog" aria-modal="true" aria-labelledby="dl-modal-title" hidden>
+    <div class="dl-modal-backdrop" data-close-modal></div>
+    <div class="dl-modal-card">
+      <div class="dl-modal-progress" aria-hidden="true"><i id="dl-modal-bar"></i></div>
+      <button id="dl-modal-close" class="dl-modal-close" type="button" aria-label="Cerrar ventana" data-close-modal>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+
+      <div class="dl-modal-head">
+        <div class="dl-modal-icon">
+          <img src="assets/icon-192.png" alt="VertexLab" width="52" height="52">
+          <span id="dl-modal-pulse" class="dl-modal-badge" aria-hidden="true">↓</span>
+        </div>
+        <div>
+          <span class="eyebrow">GRACIAS POR PROBAR VERTEXLAB</span>
+          <h2 id="dl-modal-title">¡NOS VEMOS EN LA PISTA!</h2>
+          <p id="dl-modal-status" class="dl-modal-status">Tu descarga comenzará en un instante…</p>
+        </div>
+      </div>
+
+      <div class="dl-modal-file">
+        <div class="dl-modal-file-main">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M12 11v6m-2.5-2.5L12 17l2.5-2.5"/></svg>
+          <div>
+            <strong id="dl-modal-filename">VertexLab-Setup-0.2.13.exe</strong>
+            <small id="dl-modal-filemeta">Instalador oficial para Windows 10 / 11 (64-bit)</small>
+          </div>
+        </div>
+        <span id="dl-modal-state-pill" class="dl-modal-state-pill">PREPARANDO</span>
+      </div>
+
+      <div class="dl-modal-steps">
+        <div class="dl-mstep">
+          <span>01</span>
+          <div>
+            <strong>Abre el instalador</strong>
+            <small>Doble clic en tu carpeta de Descargas.</small>
+          </div>
+        </div>
+        <div class="dl-mstep">
+          <span>02</span>
+          <div>
+            <strong>Conecta Forza y OBS</strong>
+            <small>VertexConnect te guía en 2 minutos.</small>
+          </div>
+        </div>
+        <div class="dl-mstep">
+          <span>03</span>
+          <div>
+            <strong>¡Sal a correr!</strong>
+            <small>Cada sesión se guarda automáticamente.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="dl-modal-tip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></svg>
+        <p><strong>Tip de Windows:</strong> si aparece el aviso de SmartScreen por ser una app independiente, pulsa <em>Más información → Ejecutar de todas formas</em>.</p>
+      </div>
+
+      <div class="dl-modal-foot">
+        <a id="dl-modal-retry" class="dl-modal-retry" href="#">¿No empezó la descarga? Reintentar descarga directa</a>
+        <div class="dl-modal-btns">
+          <a class="btn-plate btn-plate--dark btn-plate--sm" data-link="app" href="https://app.vertexlab.racing">
+            <span>Abrir Visor</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+          <button class="btn-plate btn-plate--sm" type="button" data-close-modal>LISTO</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="config.js"></script>
   <script src="app.js"></script>

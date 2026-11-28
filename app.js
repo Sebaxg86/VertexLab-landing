@@ -90,11 +90,12 @@
     requestAnimationFrame(snapTop);
   }
 
-  // Shared runtime performance signals between slide deck & dual showcase
+  // Shared runtime performance signals between slide deck, modal & dual showcase
   const perfState = {
     panelsVisible: true,
     slideTransitioning: false,
     glidingHero: false,
+    modalOpen: false,
     onVisibilityChange: null,
     onTransitionEnd: null
   };
@@ -111,7 +112,8 @@
     const slideEls = slideIds.map(id => document.getElementById(id));
     const choreoSlides = [
       { el: slideEls[2], idx: 2, posKey: 'expPos', stateKey: 'expState', glideMs: 1550, glideTimer: 0, enterTimer: 0 },
-      { el: slideEls[3], idx: 3, posKey: 'howPos', stateKey: 'howState', glideMs: 1650, glideTimer: 0, enterTimer: 0 }
+      { el: slideEls[3], idx: 3, posKey: 'howPos', stateKey: 'howState', glideMs: 1650, glideTimer: 0, enterTimer: 0 },
+      { el: slideEls[4], idx: 4, posKey: 'dlPos', stateKey: 'dlState', glideMs: 1400, glideTimer: 0, enterTimer: 0 }
     ];
     const anchorToSlide = {
       '#inicio': 0,
@@ -392,6 +394,7 @@
     }
 
     window.addEventListener('wheel', e => {
+      if (perfState.modalOpen) return;
       if (reduced.matches || !desktopMq.matches) return;
       if (isLocked()) {
         e.preventDefault();
@@ -412,6 +415,7 @@
     }, { passive: true });
 
     window.addEventListener('touchmove', e => {
+      if (perfState.modalOpen) return;
       if (reduced.matches || !desktopMq.matches || e.touches.length !== 1) return;
       if (isLocked()) {
         e.preventDefault();
@@ -428,6 +432,7 @@
     }, { passive: false });
 
     window.addEventListener('keydown', e => {
+      if (perfState.modalOpen) return;
       if (reduced.matches || !desktopMq.matches) return;
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -1417,10 +1422,185 @@
       .catch(() => {});
   }
 
+  // =========================================================================
+  // DIRECT INSTALLER DOWNLOAD + MOTORSPORT THANK-YOU MODAL (ZERO GITHUB UI!)
+  // =========================================================================
+  function initDirectDownload() {
+    const triggerBtn = document.getElementById('btn-direct-download');
+    const modal = document.getElementById('download-modal');
+    if (!triggerBtn || !modal) return;
+
+    const statusEl = document.getElementById('dl-modal-status');
+    const filenameEl = document.getElementById('dl-modal-filename');
+    const filemetaEl = document.getElementById('dl-modal-filemeta');
+    const statePillEl = document.getElementById('dl-modal-state-pill');
+    const pulseEl = document.getElementById('dl-modal-pulse');
+    const retryLink = document.getElementById('dl-modal-retry');
+
+    const repo = cfg.githubRepo || 'Sebaxg86/VertexLab';
+    const fallbackVersion = 'v' + String(cfg.desktopVersion || '0.2.13').replace(/^v/i, '');
+    const fallbackName = cfg.installerFilename || `VertexLab-Setup-${fallbackVersion.replace(/^v/i, '')}.exe`;
+
+    const installer = {
+      url: (cfg.installerUrl || '').trim(),
+      name: fallbackName,
+      version: fallbackVersion,
+      sizeLabel: 'Instalador oficial .exe',
+      ready: Boolean((cfg.installerUrl || '').trim())
+    };
+
+    function applyMetaToPage() {
+      document.querySelectorAll('[data-text="desktop-version"]').forEach(el => {
+        el.textContent = installer.version;
+      });
+      document.querySelectorAll('[data-text="installer-size"]').forEach(el => {
+        el.textContent = installer.sizeLabel;
+      });
+      if (filenameEl) filenameEl.textContent = installer.name;
+      if (filemetaEl) {
+        filemetaEl.textContent = `${installer.version} · ${installer.sizeLabel} · Windows 10 / 11 (64-bit)`;
+      }
+      if (retryLink) {
+        retryLink.href = installer.url || cfg.releasesUrl || `https://github.com/${repo}/releases`;
+      }
+    }
+
+    function pickExeAsset(release) {
+      if (!release || !Array.isArray(release.assets)) return null;
+      return release.assets.find(a => /\.exe$/i.test(a.name || '')) || null;
+    }
+
+    // Auto-discover the latest .exe installer directly from GitHub Releases API (so future versions work automatically!)
+    let discoveryPromise = null;
+    function discoverLatestInstaller() {
+      if (installer.ready) return Promise.resolve(installer);
+      if (discoveryPromise) return discoveryPromise;
+
+      const applyRelease = (rel, asset) => {
+        installer.url = asset.browser_download_url;
+        installer.name = asset.name || fallbackName;
+        installer.version = rel.tag_name || fallbackVersion;
+        installer.sizeLabel = asset.size ? `${(asset.size / 1048576).toFixed(1)} MB` : 'Instalador oficial .exe';
+        installer.ready = true;
+        applyMetaToPage();
+        return installer;
+      };
+
+      discoveryPromise = fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+        headers: { Accept: 'application/vnd.github+json' }
+      })
+        .then(r => r.ok ? r.json() : null)
+        .then(rel => {
+          const asset = pickExeAsset(rel);
+          if (asset) return applyRelease(rel, asset);
+          return fetch(`https://api.github.com/repos/${repo}/releases?per_page=6`, {
+            headers: { Accept: 'application/vnd.github+json' }
+          })
+            .then(r => r.ok ? r.json() : [])
+            .then(list => {
+              if (Array.isArray(list)) {
+                for (const item of list) {
+                  const found = pickExeAsset(item);
+                  if (found) return applyRelease(item, found);
+                }
+              }
+              return installer;
+            });
+        })
+        .catch(() => installer);
+
+      return discoveryPromise;
+    }
+
+    function fireDirectDownload(url, filename) {
+      if (!url) return false;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || '';
+      a.rel = 'noopener noreferrer';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 250);
+      return true;
+    }
+
+    let startTimer = 0;
+    function openModal() {
+      clearTimeout(startTimer);
+      modal.hidden = false;
+      modal.classList.remove('is-open', 'is-started', 'is-pending-release');
+      perfState.modalOpen = true;
+      applyMetaToPage();
+      if (statusEl) statusEl.textContent = 'Tu descarga comenzará en un instante…';
+      if (statePillEl) statePillEl.textContent = 'PREPARANDO';
+      if (pulseEl) pulseEl.textContent = '↓';
+
+      requestAnimationFrame(() => modal.classList.add('is-open'));
+
+      discoverLatestInstaller().then(info => {
+        if (modal.hidden) return;
+        applyMetaToPage();
+        startTimer = setTimeout(() => {
+          if (modal.hidden) return;
+          if (info.url) {
+            fireDirectDownload(info.url, info.name);
+            modal.classList.add('is-started');
+            if (statusEl) statusEl.textContent = 'Descarga iniciada — revisa tu carpeta de Descargas.';
+            if (statePillEl) statePillEl.textContent = 'DESCARGANDO ✓';
+            if (pulseEl) pulseEl.textContent = '✓';
+          } else {
+            modal.classList.add('is-pending-release');
+            if (statusEl) {
+              statusEl.textContent = 'Instalador listo para vincular: sube el .exe a un Release en GitHub (o pega su URL en config.js) y se descargará directo aquí.';
+            }
+            if (statePillEl) statePillEl.textContent = 'PENDIENTE .EXE';
+            if (pulseEl) pulseEl.textContent = '!';
+          }
+        }, 650);
+      });
+    }
+
+    function closeModal() {
+      clearTimeout(startTimer);
+      modal.classList.remove('is-open');
+      perfState.modalOpen = false;
+      setTimeout(() => {
+        if (!perfState.modalOpen) modal.hidden = true;
+      }, 240);
+    }
+
+    triggerBtn.addEventListener('click', openModal);
+    modal.querySelectorAll('[data-close-modal]').forEach(el => {
+      el.addEventListener('click', closeModal);
+    });
+    if (retryLink) {
+      retryLink.addEventListener('click', e => {
+        if (installer.url) {
+          e.preventDefault();
+          fireDirectDownload(installer.url, installer.name);
+        } else {
+          retryLink.target = '_blank';
+          retryLink.rel = 'noopener noreferrer';
+        }
+      });
+    }
+    window.addEventListener('keydown', e => {
+      if (perfState.modalOpen && e.key === 'Escape') {
+        e.preventDefault();
+        closeModal();
+      }
+    });
+
+    applyMetaToPage();
+    discoverLatestInstaller();
+  }
+
   initTopOnReload();
   bindConfig();
   initMobileNav();
   initHeroScroll();
   initReveal();
+  initDirectDownload();
   bootShowcases();
 })();
