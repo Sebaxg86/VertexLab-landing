@@ -6,3 +6,10 @@
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/demo/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Access-Control-Allow-Headers: Range
+  Access-Control-Expose-Headers: Content-Length, Content-Range, Accept-Ranges
+  Cache-Control: public, max-age=86400
