@@ -448,7 +448,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .hero-cinematic.is-panels .dual-stage {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: none;
 }
 .dual-stage::after {
   content: '';
@@ -489,15 +489,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   transition: opacity .52s var(--ease-cinematic), visibility 0s linear .52s;
 }
 
-/* Promote animated hero layers to GPU ONLY during the 740ms glide (zero flicker & zero idle VRAM!) */
-.hero-cinematic.is-gliding .dual-stage,
-.hero-cinematic.is-gliding .hero-copy,
-.hero-cinematic.is-gliding .hero-title,
-.hero-cinematic.is-gliding .hero-ctas,
-.hero-cinematic.is-gliding .hero-game-badge,
-.hero-cinematic.is-gliding .hero-points,
+/* Keep will-change strictly on the veil opacity — NEVER on text/cards (prevents Chromium low-DPI bitmap snap!) */
 .hero-cinematic.is-gliding .hero-veil {
-  will-change: transform, opacity;
+  will-change: opacity;
 }
 
 /* Instant silent reset off-screen so returning to Hero/Panels from below always enters blurred first */
@@ -583,7 +577,7 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   transition: transform .72s var(--ease-cinematic);
 }
 .hero-cinematic.is-panels .hero-copy {
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 .hero-title-anchor {
   position: relative;
@@ -666,12 +660,12 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   text-transform: uppercase;
   color: #fff;
   text-shadow: 0 12px 45px #000d;
-  transform: translateZ(0) scale(1);
+  transform: none;
   transform-origin: center top;
   transition: transform .72s var(--ease-cinematic);
 }
 .hero-cinematic.is-panels .hero-title {
-  transform: translateZ(0) scale(.58);
+  transform: scale(.58);
 }
 .hero-title .line-accent {
   display: block;
@@ -2097,7 +2091,7 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
     justify-content: center;
     gap: clamp(12px, 1.8vh, 22px);
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
   /* State 1: WAITING (clean empty canvas off-screen — poised to stamp onto screen!) */
   #experiencia[data-exp-state="waiting"] .exp-stage,
@@ -2110,18 +2104,18 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   #experiencia[data-exp-state="waiting"] .exp-head {
     opacity: 0;
     transform-origin: left center;
-    transform: translate3d(0, 14px, 0) scale(1.16);
+    transform: translate3d(0, 14px, 0) scale(1.06);
   }
   #experiencia[data-exp-state="waiting"][data-exp-pos="above"] .exp-head {
-    transform: translate3d(0, -14px, 0) scale(1.16);
+    transform: translate3d(0, -14px, 0) scale(1.06);
   }
   #experiencia[data-exp-state="waiting"] .exp-card {
     opacity: 0;
     transform-origin: center center;
-    transform: translate3d(0, 22px, 0) scale(1.12);
+    transform: translate3d(0, 22px, 0) scale(1.05);
   }
   #experiencia[data-exp-state="waiting"][data-exp-pos="above"] .exp-card {
-    transform: translate3d(0, -22px, 0) scale(1.12);
+    transform: translate3d(0, -22px, 0) scale(1.05);
   }
   #experiencia[data-exp-state="waiting"] .section-next-cue {
     opacity: 0;
@@ -2129,17 +2123,17 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
     pointer-events: none;
   }
 
-  /* State 2: ACTIVE (arrives empty -> stamps Title first, then Cards 1..4 cleanly one by one!) */
+  /* State 2: ACTIVE (arrives empty -> stamps Title first, then Cards 1..4 cleanly one by one in native HD!) */
   #experiencia[data-exp-state="active"] .exp-head {
     opacity: 1;
     transform-origin: left center;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .36s ease .32s, transform .48s cubic-bezier(.16, 1, .3, 1) .32s;
   }
   #experiencia[data-exp-state="active"] .exp-card {
     opacity: 1;
     transform-origin: center center;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
   #experiencia[data-exp-state="active"] .exp-card:nth-child(1) {
     transition: opacity .36s ease .50s, transform .50s cubic-bezier(.16, 1, .3, 1) .50s, border-color .28s ease, box-shadow .28s ease;
@@ -2173,11 +2167,8 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
     transition: opacity .2s ease;
   }
 
-  #experiencia.is-gliding .exp-stage,
-  #experiencia.is-gliding .exp-head,
-  #experiencia.is-gliding .exp-card,
   #experiencia.is-gliding .exp-focus-veil {
-    will-change: transform, opacity;
+    will-change: opacity;
   }
   #experiencia .exp-bento {
     flex: 1;
@@ -2200,7 +2191,7 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
     justify-content: center;
     gap: clamp(14px, 2.2vh, 26px);
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
   #como-funciona .how-grid {
     flex: 1;
@@ -2220,21 +2211,21 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   }
   #como-funciona[data-how-state="waiting"] .how-top {
     opacity: 0;
-    transform: translate3d(-30px, 0, 0) scale(1.04);
+    transform: translate3d(-28px, 0, 0);
   }
   #como-funciona[data-how-state="waiting"] .how-node {
     opacity: 0;
-    transform: scale(.7);
+    transform: scale(.75);
   }
   #como-funciona[data-how-state="waiting"] .how-track-fill {
     transform: scaleX(0);
   }
   #como-funciona[data-how-state="waiting"] .how-card {
     opacity: 0;
-    transform: translate3d(-38px, 12px, 0) skewX(-3deg) scale(1.06);
+    transform: translate3d(-34px, 10px, 0) skewX(-2deg);
   }
   #como-funciona[data-how-state="waiting"][data-how-pos="above"] .how-card {
-    transform: translate3d(-38px, -12px, 0) skewX(-3deg) scale(1.06);
+    transform: translate3d(-34px, -10px, 0) skewX(-2deg);
   }
   #como-funciona[data-how-state="waiting"] .section-next-cue {
     opacity: 0;
@@ -2245,17 +2236,17 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   /* State 2: ACTIVE (Header -> Pod 1 + Card 01 -> Rail 1->2 -> Pod 2 + Card 02 -> Rail 2->3 -> Pod 3 + Card 03 -> GREEN GO!) */
   #como-funciona[data-how-state="active"] .how-top {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .36s ease .28s, transform .50s cubic-bezier(.16, 1, .3, 1) .28s;
   }
   #como-funciona[data-how-state="active"] .how-node--1 {
     opacity: 1;
-    transform: scale(1);
+    transform: skewX(-12deg);
     transition: opacity .28s ease .42s, transform .38s cubic-bezier(.16, 1, .3, 1) .42s;
   }
   #como-funciona[data-how-state="active"] .how-card--1 {
     opacity: 1;
-    transform: translate3d(0, 0, 0) skewX(0deg) scale(1);
+    transform: none;
     transition: opacity .38s ease .44s, transform .52s cubic-bezier(.16, 1, .3, 1) .44s, border-color .28s ease, box-shadow .28s ease;
   }
   #como-funciona[data-how-state="active"] .how-track--1 .how-track-fill {
@@ -2264,12 +2255,12 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   }
   #como-funciona[data-how-state="active"] .how-node--2 {
     opacity: 1;
-    transform: scale(1);
+    transform: skewX(-12deg);
     transition: opacity .28s ease .66s, transform .38s cubic-bezier(.16, 1, .3, 1) .66s;
   }
   #como-funciona[data-how-state="active"] .how-card--2 {
     opacity: 1;
-    transform: translate3d(0, 0, 0) skewX(0deg) scale(1);
+    transform: none;
     transition: opacity .38s ease .68s, transform .52s cubic-bezier(.16, 1, .3, 1) .68s, border-color .28s ease, box-shadow .28s ease;
   }
   #como-funciona[data-how-state="active"] .how-track--2 .how-track-fill {
@@ -2278,12 +2269,12 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   }
   #como-funciona[data-how-state="active"] .how-node--3 {
     opacity: 1;
-    transform: scale(1);
+    transform: skewX(-12deg);
     transition: opacity .28s ease .90s, transform .38s cubic-bezier(.16, 1, .3, 1) .90s;
   }
   #como-funciona[data-how-state="active"] .how-card--3 {
     opacity: 1;
-    transform: translate3d(0, 0, 0) skewX(0deg) scale(1);
+    transform: none;
     transition: opacity .38s ease .92s, transform .52s cubic-bezier(.16, 1, .3, 1) .92s, border-color .28s ease, box-shadow .28s ease;
   }
   #como-funciona[data-how-state="active"] .section-next-cue {
@@ -2305,11 +2296,8 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
     opacity: 0;
     transition: opacity .2s ease;
   }
-  #como-funciona.is-gliding .how-stage,
-  #como-funciona.is-gliding .how-top,
-  #como-funciona.is-gliding .how-card,
   #como-funciona.is-gliding .how-focus-veil {
-    will-change: transform, opacity;
+    will-change: opacity;
   }
 
   /* DESCARGAR — Full-Viewport Pit-Lane Launch Bay & Spotlight Lock-In */
@@ -2325,7 +2313,7 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
     align-items: center;
     justify-content: center;
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 
   /* State 1: WAITING (empty dark garage bay poised for spotlight ignition!) */
@@ -2341,25 +2329,25 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   }
   #descargar[data-dl-state="waiting"] .dl-bay {
     opacity: 0;
-    transform: translate3d(0, 26px, 0) scale(.94);
+    transform: translate3d(0, 24px, 0) scale(.96);
   }
   #descargar[data-dl-state="waiting"][data-dl-pos="above"] .dl-bay {
-    transform: translate3d(0, -26px, 0) scale(.94);
+    transform: translate3d(0, -24px, 0) scale(.96);
   }
   #descargar[data-dl-state="waiting"] .dl-laser {
     transform: scaleX(0);
   }
   #descargar[data-dl-state="waiting"] .dl-showcase {
     opacity: 0;
-    transform: translate3d(-36px, 0, 0) scale(1.04);
+    transform: translate3d(-32px, 0, 0);
   }
   #descargar[data-dl-state="waiting"] .dl-cta-bay {
     opacity: 0;
-    transform: translate3d(36px, 0, 0) scale(1.04);
+    transform: translate3d(32px, 0, 0);
   }
   #descargar[data-dl-state="waiting"] .dl-trust-chip {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(.94);
+    transform: translate3d(0, 12px, 0);
   }
   #descargar[data-dl-state="waiting"] .section-next-cue {
     opacity: 0;
@@ -2370,7 +2358,7 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   /* State 2: ACTIVE (Bay locks in -> Top Laser sweeps -> Left Rig & Right Launch CTA snap in -> Trust chips pop!) */
   #descargar[data-dl-state="active"] .dl-bay {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .42s ease .26s, transform .58s cubic-bezier(.16, 1, .3, 1) .26s;
   }
   #descargar[data-dl-state="active"] .dl-laser {
@@ -2379,27 +2367,27 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   }
   #descargar[data-dl-state="active"] .dl-showcase {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .42s ease .44s, transform .54s cubic-bezier(.16, 1, .3, 1) .44s;
   }
   #descargar[data-dl-state="active"] .dl-cta-bay {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .42s ease .56s, transform .54s cubic-bezier(.16, 1, .3, 1) .56s;
   }
   #descargar[data-dl-state="active"] .dl-trust-chip--1 {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .3s ease .72s, transform .42s cubic-bezier(.16, 1, .3, 1) .72s;
   }
   #descargar[data-dl-state="active"] .dl-trust-chip--2 {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .3s ease .82s, transform .42s cubic-bezier(.16, 1, .3, 1) .82s;
   }
   #descargar[data-dl-state="active"] .dl-trust-chip--3 {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .3s ease .92s, transform .42s cubic-bezier(.16, 1, .3, 1) .92s;
   }
   #descargar[data-dl-state="active"] .section-next-cue {
@@ -2421,12 +2409,8 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
     opacity: 0;
     transition: opacity .2s ease;
   }
-  #descargar.is-gliding .dl-stage,
-  #descargar.is-gliding .dl-bay,
-  #descargar.is-gliding .dl-showcase,
-  #descargar.is-gliding .dl-cta-bay,
   #descargar.is-gliding .dl-focus-veil {
-    will-change: transform, opacity;
+    will-change: opacity;
   }
 
   /* APOYAR + FOOTER — Full-Viewport Pit-Stop Finale & Warm Gold Spotlight Reveal */
@@ -2461,22 +2445,22 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   }
   #cierre[data-sup-state="waiting"] .sup-bay {
     opacity: 0;
-    transform: translate3d(0, 26px, 0) scale(.95);
+    transform: translate3d(0, 24px, 0) scale(.96);
   }
   #cierre[data-sup-state="waiting"] .sup-laser {
     transform: scaleX(0);
   }
   #cierre[data-sup-state="waiting"] .sup-visual {
     opacity: 0;
-    transform: translate3d(-28px, 0, 0) scale(1.03);
+    transform: translate3d(-26px, 0, 0);
   }
   #cierre[data-sup-state="waiting"] .sup-copy {
     opacity: 0;
-    transform: translate3d(28px, 0, 0) scale(1.03);
+    transform: translate3d(26px, 0, 0);
   }
   #cierre[data-sup-state="waiting"] .sup-perk {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(.95);
+    transform: translate3d(0, 12px, 0);
   }
   #cierre[data-sup-state="waiting"] .site-footer {
     opacity: 0;
@@ -2486,7 +2470,7 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   /* State 2: ACTIVE (Pit-Stop Bay -> Golden Laser -> Coffee Visual & CTA -> 3 Perks -> Footer!) */
   #cierre[data-sup-state="active"] .sup-bay {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .42s ease .26s, transform .58s cubic-bezier(.16, 1, .3, 1) .26s;
   }
   #cierre[data-sup-state="active"] .sup-laser {
@@ -2495,32 +2479,32 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   }
   #cierre[data-sup-state="active"] .sup-visual {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .42s ease .44s, transform .54s cubic-bezier(.16, 1, .3, 1) .44s;
   }
   #cierre[data-sup-state="active"] .sup-copy {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .42s ease .54s, transform .54s cubic-bezier(.16, 1, .3, 1) .54s;
   }
   #cierre[data-sup-state="active"] .sup-perk--1 {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .32s ease .68s, transform .42s cubic-bezier(.16, 1, .3, 1) .68s;
   }
   #cierre[data-sup-state="active"] .sup-perk--2 {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .32s ease .78s, transform .42s cubic-bezier(.16, 1, .3, 1) .78s;
   }
   #cierre[data-sup-state="active"] .sup-perk--3 {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
     transition: opacity .32s ease .88s, transform .42s cubic-bezier(.16, 1, .3, 1) .88s;
   }
   #cierre[data-sup-state="active"] .site-footer {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
     transition: opacity .48s ease .74s, transform .54s cubic-bezier(.16, 1, .3, 1) .74s;
   }
 
@@ -2531,12 +2515,8 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
     transform: translate3d(0, 26px, 0) scale(.965);
     transition: opacity .44s ease, transform .52s cubic-bezier(.22, 1, .36, 1);
   }
-  #cierre.is-gliding .sup-bay,
-  #cierre.is-gliding .sup-visual,
-  #cierre.is-gliding .sup-copy,
-  #cierre.is-gliding .site-footer,
   #cierre.is-gliding .sup-focus-veil {
-    will-change: transform, opacity;
+    will-change: opacity;
   }
 }
 .section-head {
