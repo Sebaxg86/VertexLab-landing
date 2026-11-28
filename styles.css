@@ -392,7 +392,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   align-items: center;
   text-align: center;
   gap: 0;
-  max-width: 960px;
+  max-width: 1120px;
   pointer-events: auto;
 }
 .hero-game-badge {
@@ -461,15 +461,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-family: var(--font-display);
   font-style: italic;
   font-weight: 700;
-  font-size: clamp(46px, 6vw, 88px);
-  line-height: .95;
-  letter-spacing: 1.8px;
+  font-size: clamp(38px, 5.4vw, 80px);
+  line-height: .96;
+  letter-spacing: 1.6px;
   text-transform: uppercase;
   color: #fff;
   text-shadow: 0 12px 45px #000d;
-  transform: scale(calc(1 - var(--p) * .44));
+  transform: scale(calc(1 - var(--p) * .42));
   transform-origin: center top;
-  margin-bottom: calc(var(--p) * -.83em);
+  margin-bottom: calc(var(--p) * -.80em);
   will-change: transform;
 }
 .hero-title .line-accent {
