@@ -109,6 +109,7 @@
 
     const slideIds = ['inicio', 'inicio', 'experiencia', 'como-funciona', 'descargar', 'cierre'];
     const slideEls = slideIds.map(id => document.getElementById(id));
+    const expEl = slideEls[2];
     const anchorToSlide = {
       '#inicio': 0,
       '#experiencia': 2,
@@ -126,6 +127,7 @@
     let unlockAt = 0;
     let animRaf = 0;
     let lockTimer = 0;
+    let expGlideTimer = 0;
     let mobileRaf = 0;
     let touchStartY = 0;
 
@@ -173,6 +175,27 @@
       hero.classList.toggle('is-revealed', on);
     }
 
+    // Direction-aware blur <-> unblur focus reveal for #experiencia (entering/leaving from above or below)
+    function syncExpFocus(idx, animate = false) {
+      if (!expEl) return;
+      clearTimeout(expGlideTimer);
+      if (reduced.matches || !desktopMq.matches) {
+        expEl.classList.add('is-active');
+        expEl.classList.remove('is-gliding');
+        expEl.dataset.expPos = 'active';
+        return;
+      }
+      const active = idx === 2;
+      if (animate) {
+        expEl.classList.add('is-gliding');
+        expGlideTimer = setTimeout(() => expEl.classList.remove('is-gliding'), 960);
+      } else {
+        expEl.classList.remove('is-gliding');
+      }
+      expEl.classList.toggle('is-active', active);
+      expEl.dataset.expPos = idx < 2 ? 'below' : idx > 2 ? 'above' : 'active';
+    }
+
     function snapToSlide(idx, moveScroll = false) {
       if (animRaf) { cancelAnimationFrame(animRaf); animRaf = 0; }
       clearTimeout(lockTimer);
@@ -183,6 +206,7 @@
       hero.classList.remove('is-gliding');
       unlockAt = 0;
       applyPanelsClass(slideIndex > 0);
+      syncExpFocus(slideIndex, false);
       if (moveScroll) instantScrollY(slideTop(slideIndex));
       revealSlide(slideIndex);
       updatePanelsActivity();
@@ -240,6 +264,7 @@
       }
 
       applyPanelsClass(next > 0);
+      syncExpFocus(next, prev === 2 || next === 2);
       revealSlide(next);
 
       function tickY(now) {
@@ -297,8 +322,10 @@
         if (isAnimating) return;
         const detected = detectCurrentSlide();
         if (detected !== slideIndex) {
+          const prevSlide = slideIndex;
           slideIndex = detected;
           applyPanelsClass(slideIndex > 0);
+          syncExpFocus(slideIndex, prevSlide === 2 || slideIndex === 2);
           revealSlide(slideIndex);
           updatePanelsActivity();
         }
@@ -420,6 +447,7 @@
         isAnimating = false;
         perfState.slideTransitioning = false;
         unlockAt = 0;
+        syncExpFocus(2, false);
         updatePanelsActivity();
         scheduleSync();
       } else {
@@ -427,11 +455,15 @@
       }
     });
     reduced.addEventListener('change', () => {
-      if (reduced.matches) applyPanelsClass(true);
+      if (reduced.matches) {
+        applyPanelsClass(true);
+        syncExpFocus(2, false);
+      }
     });
 
     if (reduced.matches) {
       applyPanelsClass(true);
+      syncExpFocus(2, false);
     } else if (desktopMq.matches) {
       const hashIdx = location.hash in anchorToSlide ? anchorToSlide[location.hash] : null;
       if (hashIdx !== null && hashIdx > 0) {
@@ -442,6 +474,7 @@
         snapToSlide(0, false);
       }
     } else {
+      syncExpFocus(2, false);
       updateScrollSync();
     }
 
