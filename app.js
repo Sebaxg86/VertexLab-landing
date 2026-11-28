@@ -90,27 +90,46 @@
     requestAnimationFrame(snapTop);
   }
 
-  // One-scroll triggered cinematic reveal with full input lock during transition
+  // 3-Stage one-scroll locked cinematic navigation: Hero <-> Dual Panels <-> Next Section
   function initHeroScroll() {
     const hero = document.getElementById('inicio');
+    const nextSection = document.getElementById('experiencia');
     const cue = document.getElementById('hero-scroll-cue');
+    const nextCue = document.getElementById('panels-next-cue');
     const dual = document.querySelector('.dual-stage');
     if (!hero) return;
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const desktopMq = matchMedia('(min-width: 1081px)');
 
-    let stage = 'hero';
+    let stage = 'hero'; // 'hero' (y=0, p=0) | 'panels' (y=0, p=1) | 'content' (y >= contentTop, p=1)
     let currentP = 0;
     let isAnimating = false;
     let unlockAt = 0;
     let animRaf = 0;
     let mobileRaf = 0;
-    let lastNonZeroScrollAt = 0;
     let touchStartY = 0;
 
     function easeOutQuart(t) {
       return 1 - Math.pow(1 - t, 4);
+    }
+
+    function navHeight() {
+      const hdr = document.querySelector('.site-header');
+      return hdr ? hdr.offsetHeight : 74;
+    }
+
+    function contentTop() {
+      if (!nextSection) return hero.offsetHeight;
+      return Math.max(1, Math.round(nextSection.offsetTop - navHeight()));
+    }
+
+    function instantScrollY(y) {
+      try {
+        window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+      } catch {
+        window.scrollTo(0, y);
+      }
     }
 
     function applyP(p, settled = false) {
@@ -128,10 +147,20 @@
       stage = nextStage;
       isAnimating = false;
       unlockAt = 0;
-      applyP(nextStage === 'panels' ? 1 : 0, nextStage === 'panels');
+      applyP(nextStage === 'hero' ? 0 : 1, nextStage !== 'hero');
     }
 
-    function animateTo(nextStage) {
+    function finishLock() {
+      const remaining = Math.max(0, unlockAt - performance.now());
+      if (remaining > 0) {
+        setTimeout(() => { isAnimating = false; }, remaining);
+      } else {
+        isAnimating = false;
+      }
+    }
+
+    // Animate between 'hero' (p=0, y=0) and 'panels' (p=1, y=0)
+    function animateHeroPanels(nextStage) {
       if (isAnimating || stage === nextStage) return;
       stage = nextStage;
       isAnimating = true;
@@ -139,35 +168,49 @@
 
       const from = currentP;
       const to = nextStage === 'panels' ? 1 : 0;
-      const duration = nextStage === 'panels' ? 860 : 760;
+      const duration = nextStage === 'panels' ? 840 : 760;
       const startTime = performance.now();
-      unlockAt = startTime + duration + 160;
+      unlockAt = startTime + duration + 180;
 
-      if (window.scrollY > 0) {
-        try {
-          window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        } catch {
-          window.scrollTo(0, 0);
-        }
-      }
+      if (window.scrollY > 0) instantScrollY(0);
 
       function tick(now) {
-        const elapsed = now - startTime;
-        const t = Math.max(0, Math.min(1, elapsed / duration));
-        const val = from + (to - from) * easeOutQuart(t);
-        applyP(val, false);
-
+        const t = Math.max(0, Math.min(1, (now - startTime) / duration));
+        applyP(from + (to - from) * easeOutQuart(t), false);
         if (t < 1) {
           animRaf = requestAnimationFrame(tick);
         } else {
           animRaf = 0;
           applyP(to, nextStage === 'panels');
-          const remaining = Math.max(0, unlockAt - performance.now());
-          if (remaining > 0) {
-            setTimeout(() => { isAnimating = false; }, remaining);
-          } else {
-            isAnimating = false;
-          }
+          finishLock();
+        }
+      }
+
+      animRaf = requestAnimationFrame(tick);
+    }
+
+    // Animate locked scroll transition between 'panels' (y=0) <-> 'content' (y=contentTop)
+    function animateSectionSnap(nextStage) {
+      if (isAnimating || stage === nextStage) return;
+      stage = nextStage;
+      isAnimating = true;
+      applyP(1, true);
+
+      const fromY = window.scrollY;
+      const toY = nextStage === 'content' ? contentTop() : 0;
+      const duration = 780;
+      const startTime = performance.now();
+      unlockAt = startTime + duration + 200;
+
+      function tick(now) {
+        const t = Math.max(0, Math.min(1, (now - startTime) / duration));
+        instantScrollY(Math.round(fromY + (toY - fromY) * easeOutQuart(t)));
+        if (t < 1) {
+          animRaf = requestAnimationFrame(tick);
+        } else {
+          animRaf = 0;
+          instantScrollY(toY);
+          finishLock();
         }
       }
 
@@ -178,16 +221,54 @@
       return isAnimating || performance.now() < unlockAt;
     }
 
-    function updateMobile() {
+    function handleStepDown() {
+      if (stage === 'hero') {
+        animateHeroPanels('panels');
+        return true;
+      }
+      if (stage === 'panels') {
+        animateSectionSnap('content');
+        return true;
+      }
+      return false;
+    }
+
+    function handleStepUp(dy = -1) {
+      if (stage === 'panels' && window.scrollY <= 4) {
+        animateHeroPanels('hero');
+        return true;
+      }
+      if (stage === 'content') {
+        const top = contentTop();
+        if (window.scrollY <= top + 18 || (window.scrollY <= top + 160 && window.scrollY + dy < top)) {
+          animateSectionSnap('panels');
+          return true;
+        }
+        // If a massive trackpad flick from deep down would overshoot #experiencia, land cleanly on #experiencia first
+        if (window.scrollY > top + 160 && window.scrollY + dy < top) {
+          instantScrollY(top);
+          unlockAt = performance.now() + 260;
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function updateScrollSync() {
       mobileRaf = 0;
       if (reduced.matches) {
-        snapState('panels');
+        snapState('content');
         return;
       }
       if (desktopMq.matches) {
-        if (window.scrollY > 8) {
-          lastNonZeroScrollAt = performance.now();
-          if (stage === 'hero' && !isAnimating) snapState('panels');
+        if (isAnimating) return;
+        const top = contentTop();
+        if (window.scrollY >= top - 10) {
+          if (stage !== 'content') snapState('content');
+        } else if (window.scrollY <= 4) {
+          if (stage === 'content') snapState('panels');
+        } else if (stage === 'hero') {
+          snapState('panels');
         }
         return;
       }
@@ -205,6 +286,7 @@
     window.addEventListener('wheel', e => {
       if (reduced.matches || !desktopMq.matches) return;
 
+      // Ignore ALL scroll events until the triggered animation completes
       if (isLocked()) {
         e.preventDefault();
         return;
@@ -213,16 +295,16 @@
       const dy = e.deltaY;
       if (Math.abs(dy) < 2) return;
 
-      if (stage === 'hero' && window.scrollY <= 12) {
-        e.preventDefault();
-        if (dy > 0) animateTo('panels');
-        return;
-      }
-
-      if (stage === 'panels' && window.scrollY <= 2 && dy < 0) {
-        if (performance.now() - lastNonZeroScrollAt > 360) {
+      if (dy > 0) {
+        if (stage === 'hero' || (stage === 'panels' && window.scrollY <= 12)) {
           e.preventDefault();
-          animateTo('hero');
+          handleStepDown();
+        }
+      } else {
+        if (stage === 'hero') {
+          e.preventDefault();
+        } else if (handleStepUp(dy)) {
+          e.preventDefault();
         }
       }
     }, { passive: false });
@@ -239,12 +321,11 @@
       }
       if (e.target && e.target.closest && e.target.closest('.cmp-map-panel, .cmp-metric-card, .mini-transport')) return;
       const dy = touchStartY - e.touches[0].clientY;
-      if (stage === 'hero' && window.scrollY <= 12 && dy > 14) {
+      if (dy > 16 && (stage === 'hero' || (stage === 'panels' && window.scrollY <= 12))) {
         e.preventDefault();
-        animateTo('panels');
-      } else if (stage === 'panels' && window.scrollY <= 2 && dy < -18 && performance.now() - lastNonZeroScrollAt > 360) {
+        handleStepDown();
+      } else if (dy < -16 && handleStepUp(dy)) {
         e.preventDefault();
-        animateTo('hero');
       }
     }, { passive: false });
 
@@ -264,36 +345,38 @@
         return;
       }
 
-      if (stage === 'hero' && window.scrollY <= 12 && isDown) {
+      if (isDown && (stage === 'hero' || (stage === 'panels' && window.scrollY <= 12))) {
         e.preventDefault();
-        animateTo('panels');
-      } else if (stage === 'panels' && window.scrollY <= 2 && isUp && performance.now() - lastNonZeroScrollAt > 360) {
+        handleStepDown();
+      } else if (isUp && handleStepUp(-120)) {
         e.preventDefault();
-        animateTo('hero');
       }
     });
 
+    // In-page anchor links unlock cleanly to target section
     document.querySelectorAll('a[href^="#"]').forEach(link => {
       link.addEventListener('click', () => {
         const href = link.getAttribute('href');
         if (!href || href === '#') return;
         if (desktopMq.matches && !reduced.matches && href !== '#inicio') {
-          snapState('panels');
+          snapState('content');
         }
       });
     });
 
-    function scheduleMobile() {
-      if (!mobileRaf) mobileRaf = requestAnimationFrame(updateMobile);
+    function scheduleSync() {
+      if (!mobileRaf) mobileRaf = requestAnimationFrame(updateScrollSync);
     }
 
-    window.addEventListener('scroll', scheduleMobile, { passive: true });
-    window.addEventListener('resize', scheduleMobile, { passive: true });
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
     desktopMq.addEventListener('change', () => {
       if (!desktopMq.matches) {
         isAnimating = false;
         unlockAt = 0;
-        scheduleMobile();
+        scheduleSync();
+      } else if (window.scrollY >= contentTop() - 10) {
+        snapState('content');
       } else if (window.scrollY > 8) {
         snapState('panels');
       } else {
@@ -301,23 +384,35 @@
       }
     });
     reduced.addEventListener('change', () => {
-      if (reduced.matches) snapState('panels');
+      if (reduced.matches) snapState('content');
     });
 
-    if (reduced.matches || (desktopMq.matches && window.scrollY > 8)) {
+    if (reduced.matches || (desktopMq.matches && window.scrollY >= contentTop() - 10)) {
+      snapState('content');
+    } else if (desktopMq.matches && window.scrollY > 8) {
       snapState('panels');
     } else if (desktopMq.matches) {
       snapState('hero');
     } else {
-      updateMobile();
+      updateScrollSync();
     }
 
     if (cue) {
       cue.addEventListener('click', () => {
         if (desktopMq.matches && !reduced.matches) {
-          animateTo('panels');
+          animateHeroPanels('panels');
         } else if (dual) {
           dual.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    if (nextCue) {
+      nextCue.addEventListener('click', () => {
+        if (desktopMq.matches && !reduced.matches) {
+          animateSectionSnap('content');
+        } else if (nextSection) {
+          nextSection.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
         }
       });
     }
