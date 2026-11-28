@@ -13,3 +13,6 @@
   Access-Control-Allow-Headers: Range
   Access-Control-Expose-Headers: Content-Length, Content-Range, Accept-Ranges
   Cache-Control: public, max-age=86400
+
+/demo/*.meta.json
+  Cache-Control: public, max-age=300
