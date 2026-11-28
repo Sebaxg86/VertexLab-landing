@@ -17,7 +17,7 @@
     <div class="container nav-inner">
       <a class="wordmark" href="/" aria-label="VertexLab inicio">VERTEX<span class="brand-accent">LAB</span></a>
       <div class="nav-actions">
-        <a class="btn-plate btn-plate--dark btn-plate--sm" data-link="app" href="https://app.vertexlab.racing">
+        <a class="btn-plate btn-plate--dark btn-plate--sm" data-link="app" href="https://app.vertexlab.racing" target="_blank" rel="noopener noreferrer">
           <span>Abrir Visor</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
@@ -28,12 +28,24 @@
   <main class="legal-main">
     <div class="container">
       <article class="legal-shell">
-        <a class="legal-back" href="/">← Volver a vertexlab.racing</a>
-        <span class="eyebrow">DOCUMENTACIÓN LEGAL</span>
-        <h1>TÉRMINOS DE SERVICIO</h1>
-        <p class="legal-updated">Última actualización: 27 de noviembre de 2026 · vertexlab.racing y app.vertexlab.racing.</p>
+        <div class="legal-topbar">
+          <a class="legal-back" href="/">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+            <span>Volver a vertexlab.racing</span>
+          </a>
+          <nav class="legal-tabs" aria-label="Documentos legales">
+            <a href="privacy.html">Privacidad</a>
+            <a class="is-active" href="terms.html" aria-current="page">Términos</a>
+          </nav>
+        </div>
 
-        <p>Al utilizar el sitio oficial <strong>vertexlab.racing</strong>, el visor web <strong>app.vertexlab.racing</strong> o la aplicación de escritorio <strong>VertexLab + VertexConnect</strong> para Windows, aceptas los siguientes términos.</p>
+        <header class="legal-header">
+          <span class="eyebrow">DOCUMENTACIÓN LEGAL</span>
+          <h1>TÉRMINOS DE SERVICIO</h1>
+          <p class="legal-updated">Última actualización: 27 de noviembre de 2026 · Operado por <strong>Sebastián Cháirez</strong> · vertexlab.racing y app.vertexlab.racing.</p>
+        </header>
+
+        <p>Al utilizar el sitio oficial <strong>vertexlab.racing</strong>, el visor web <strong>app.vertexlab.racing</strong> o la aplicación de escritorio <strong>VertexLab + VertexConnect</strong> para Windows (desarrollados por <strong>Sebastián Cháirez</strong>), aceptas los siguientes términos.</p>
 
         <h2>1. Descripción del servicio</h2>
         <p>VertexLab es una herramienta independiente de telemetría en tiempo real, grabación sincronizada con OBS y análisis de sesiones para videojuegos de conducción compatibles con salida de datos UDP (como Forza Horizon). El visor web permite inspeccionar archivos locales <code>.vrtx</code>, probar el modo LIVE DEMO y sincronizar sesiones de forma opcional con tu propia cuenta de Google Drive.</p>
