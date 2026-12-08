@@ -47,7 +47,7 @@
       el.textContent = cfg.supportEmail || 'support@vertexlab.racing';
     });
     document.querySelectorAll('[data-text="desktop-version"]').forEach(el => {
-      el.textContent = 'v' + (cfg.desktopVersion || '0.2.13');
+      el.textContent = 'v' + (cfg.desktopVersion || '0.3.0');
     });
     document.querySelectorAll('[data-text="year"]').forEach(el => {
       el.textContent = String(new Date().getFullYear());
@@ -2156,7 +2156,7 @@
     const retryLink = document.getElementById('dl-modal-retry');
 
     const repo = cfg.githubRepo || 'Sebaxg86/VertexLab';
-    const fallbackVersion = 'v' + String(cfg.desktopVersion || '0.2.13').replace(/^v/i, '');
+    const fallbackVersion = 'v' + String(cfg.desktopVersion || '0.3.0').replace(/^v/i, '');
     const fallbackName = cfg.installerFilename || `VertexLab-Setup-${fallbackVersion.replace(/^v/i, '')}.exe`;
 
     const installer = {

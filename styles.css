@@ -646,6 +646,17 @@ html.hero-entered .hero-cinematic .hero-scroll-cue {
   display: block;
   filter: drop-shadow(0 2px 12px #e833823d);
 }
+.hero-sim-mark {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: 1.6px;
+  color: #fff;
+  text-shadow: 0 2px 14px #ff394555;
+  white-space: nowrap;
+}
 .hero-game-sep {
   width: 1px;
   height: 22px;
@@ -5531,6 +5542,7 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
     padding: 8px 16px;
   }
   .hero-fh6-logo { height: 22px; }
+  .hero-sim-mark { font-size: 17px; letter-spacing: 1.2px; }
   .hero-game-role { font-size: 9.5px; letter-spacing: 1.7px; }
   .hero-points {
     top: calc(100% + 20px);
@@ -5981,6 +5993,7 @@ html.is-deck #cierre.is-gliding .sup-focus-veil {
   .hero-copy { transform: translate3d(0, 56px, 0); }
   .hero-game-badge { bottom: calc(100% + 12px); padding: 6px 12px; }
   .hero-fh6-logo { height: 19px; }
+  .hero-sim-mark { font-size: 15px; letter-spacing: 1px; }
   .hero-points { top: calc(100% + 12px); gap: 7px; }
   .hero-point { padding: 7px 8px; gap: 7px; font-size: 10.5px; line-height: 1.22; }
   .hero-point-icon { width: 20px; height: 20px; }
